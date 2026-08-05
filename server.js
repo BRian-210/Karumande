@@ -173,7 +173,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'Public')));
+app.use('/Portal', express.static(path.join(__dirname, 'Portal')));
+app.use('/admin', express.static(path.join(__dirname, 'Portal', 'admin')));
 
 // ========================
 
@@ -275,12 +277,33 @@ app.use((err, req, res, next) => {
 // ========================
 // SPA Fallback
 // ========================
-// SPA Fallback: handle non-API routes by sending the frontend index
 app.use((req, res) => {
   if (req.path.startsWith('/api')) {
     return res.status(404).json({ message: 'Route not found' });
   }
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+
+  // Prefer real files over the SPA shell
+  const tryFiles = [
+    path.join(__dirname, 'Public', req.path),
+    path.join(__dirname, 'public', req.path),
+    path.join(__dirname, 'Portal', req.path.replace(/^\/Portal\/?/, '')),
+    path.join(__dirname, 'Portal', 'admin', req.path.replace(/^\/admin\/?/, '')),
+  ];
+
+  for (const file of tryFiles) {
+    try {
+      if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+        return res.sendFile(file);
+      }
+    } catch (_) { /* continue */ }
+  }
+
+  const indexHtml = path.join(__dirname, 'Public', 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    return res.sendFile(indexHtml);
+  }
+
+  return res.status(404).send('Not found');
 });
 
 // ========================
@@ -294,8 +317,8 @@ const startServer = async () => {
     const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-      console.log(`Frontend served from: ${path.join(__dirname, 'public')}`);
-      console.log(`Admin Login: http://localhost:${PORT}/admin/login.html`);
+      console.log(`Frontend served from: ${path.join(__dirname, 'Public')}`);
+      console.log(`Admin Login: http://localhost:${PORT}/Portal/admin/login.html`);
     });
 
     // Align with common load balancer / reverse proxy defaults (e.g. Render) and avoid hung sockets
