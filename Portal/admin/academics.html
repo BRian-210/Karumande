@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karumande Link School Academics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== TOP NAV ========== */
+    .top-nav {
+      background: #1a56a0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 8px;
+      gap: 2px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .nav-apps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 100%;
+      white-space: nowrap;
+    }
+    .nav-apps:hover { background: rgba(255,255,255,0.12); }
+    .nav-apps svg { width: 20px; height: 20px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+      height: 100%;
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-item.active { color: #fff; font-weight: 600; }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px 3px 0 0;
+    }
+    .nav-item svg { width: 18px; height: 18px; opacity: 0.9; }
+
+    .nav-spacer { flex: 1; }
+
+    .nav-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      cursor: pointer;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.5);
+      flex-shrink: 0;
+    }
+
+    /* ========== LAYOUT ========== */
+    .layout { display: flex; flex: 1; min-height: 0; }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .school-block {
+      padding: 18px 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .school-logo {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: #f9c74f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    .school-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1.3;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .school-badge {
+      display: inline-block;
+      background: #6b2d8b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 14px;
+    }
+    .sub-expires {
+      font-size: 11px;
+      color: #888;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .menu-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 12px 14px 6px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 10px 16px;
+      font-size: 13.5px;
+      color: #444;
+      cursor: pointer;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.12s;
+      position: relative;
+    }
+    .side-item:hover { background: #f5f7fa; }
+    .side-item.active {
+      background: #f0f4ff;
+      color: #1a56a0;
+      border-left-color: #6b2d8b;
+      font-weight: 600;
+    }
+    .side-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.7; }
+    .side-item.active svg { opacity: 1; }
+
+    .cbc-badge {
+      background: #e11d48;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ========== MAIN ========== */
+    .main {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 16px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #666;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a56a0;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #154a8a; }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: #444;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-outline:hover { background: #f5f7fa; }
+
+    /* Content panels */
+    .content-panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      min-height: 420px;
+      display: none;
+    }
+    .content-panel.active { display: flex; }
+
+    /* ========== DASHBOARD ========== */
+    #page-dashboard {
+      flex-direction: column;
+      padding: 20px;
+      gap: 16px;
+    }
+    .dash-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #555;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.9fr;
+      gap: 16px;
+    }
+
+    .chart-box {
+      border: 1px solid #e8ecf4;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #fafbfc;
+    }
+    .chart-box h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #666;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* Line chart (SVG) */
+    .line-chart-wrap { position: relative; height: 220px; }
+    .line-legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #555;
+    }
+    .line-legend span { display: flex; align-items: center; gap: 5px; }
+    .lg-dot { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+    .lg-dot.blue { background: #3b82f6; }
+    .lg-dot.red { background: #ef4444; }
+
+    /* Donut */
+    .donut-area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .donut-chart {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #3b82f6 0% 44%,
+        #ef4444 44% 76%,
+        #22c55e 76% 91%,
+        #8b5cf6 91% 100%
+      );
+      position: relative;
+    }
+    .donut-chart::after {
+      content: '';
+      position: absolute;
+      inset: 32px;
+      background: #fafbfc;
+      border-radius: 50%;
+    }
+    .donut-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      justify-content: center;
+      font-size: 11px;
+      color: #555;
+    }
+    .donut-legend span { display: flex; align-items: center; gap: 4px; }
+    .d-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .improve-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .improve-table th {
+      background: #4a6274;
+      color: #fff;
+      padding: 6px 8px;
+      font-weight: 600;
+      font-size: 11px;
+      text-align: center;
+    }
+    .improve-table td {
+      padding: 6px 8px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+      color: #444;
+    }
+    .improve-table td:first-child { text-align: left; font-weight: 500; }
+
+    /* Bar chart students per grade */
+    .bar-chart-grades {
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 0 8px 0;
+      border-left: 1px solid #e0e0e0;
+      border-bottom: 1px solid #e0e0e0;
+      position: relative;
+    }
+    .bar-chart-grades .y-axis {
+      position: absolute;
+      left: -36px;
+      top: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #999;
+      text-align: right;
+      width: 32px;
+    }
+    .grade-bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .grade-bar {
+      width: 60%;
+      max-width: 40px;
+      background: #3b82f6;
+      border-radius: 3px 3px 0 0;
+      min-height: 2px;
+    }
+
+    /* ========== ASSESSMENTS ========== */
+    #page-assessments {
+      flex-direction: row;
+    }
+    .assess-left {
+      width: 260px;
+      border-right: 1px solid #e5e7eb;
+      padding: 16px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .assess-left h3 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .form-row {
+      margin-bottom: 12px;
+    }
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .form-row select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+      outline: none;
+    }
+    .form-row select:focus { border-color: #1a56a0; }
+
+    .lesson-list { margin-top: 8px; }
+    .lesson-item {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .lesson-item:hover { background: #f5f7fa; }
+    .lesson-item.active { background: #f0f4ff; }
+    .lesson-item .name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 2px;
+    }
+    .lesson-item .meta {
+      font-size: 12px;
+      color: #1a56a0;
+    }
+
+    .assess-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 72px; height: 72px;
+      margin-bottom: 16px;
+    }
+    .empty-icon svg { width: 100%; height: 100%; }
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .empty-desc {
+      font-size: 14px;
+      color: #777;
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    /* ========== EXAMS ========== */
+    #page-exams {
+      flex-direction: row;
+    }
+    .exams-left {
+      width: 280px;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .exams-toolbar {
+      padding: 14px 16px;
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .no-exams-box {
+      padding: 28px 20px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .no-exams-box .empty-icon { width: 56px; height: 56px; margin: 0 auto 12px; }
+    .no-exams-box .empty-title { font-size: 16px; }
+    .no-exams-box .empty-desc { font-size: 13px; }
+
+    .published-section {
+      padding: 12px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .published-section h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 0 16px 8px;
+    }
+    .year-group {
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a56a0;
+      cursor: pointer;
+    }
+    .year-group:hover { background: #f5f7fa; }
+
+    .exam-item {
+      padding: 10px 16px 10px 28px;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .exam-item:hover { background: #f5f7fa; }
+    .exam-item.active { background: #f0f4ff; }
+    .exam-item .ename {
+      font-size: 14px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 2px;
+    }
+    .exam-item .emeta {
+      font-size: 12px;
+      color: #888;
+    }
+    .exam-item .emeta span { color: #1a56a0; }
+
+    .exams-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+    }
+    .exams-right .refresh-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+    }
+
+    /* ========== RESULTS PAGE ========== */
+    #page-results {
+      flex-direction: column;
+      padding: 20px;
+      gap: 16px;
+    }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .results-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+      margin: 0;
+    }
+    .filters {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f8f9fc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .filters select {
+      height: 36px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+      min-width: 160px;
+      outline: none;
+    }
+    .filters select:focus { border-color: #1a56a0; }
+    .filters .btn-load {
+      background: #1a56a0;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0 18px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filters .btn-load:hover { background: #154a8a; }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    .message.info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; display: block; }
+    .message.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; display: block; }
+    .message.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; display: block; }
+
+    .results-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      display: none;
+    }
+    .results-card.visible { display: block; }
+    .results-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a56a0;
+      padding: 14px 16px;
+      background: #f8f9fc;
+      border-bottom: 1px solid #e5e7eb;
+      margin: 0;
+    }
+    .results-table-wrap { overflow-x: auto; }
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .results-table thead {
+      background: #4a6274;
+      color: #fff;
+    }
+    .results-table th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .results-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+      white-space: nowrap;
+    }
+    .results-table tbody tr:nth-child(even) { background: #f8f9fc; }
+    .results-table tbody tr:hover { background: #f0f4ff; }
+    .results-table input.score-input {
+      width: 70px;
+      height: 30px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 0 8px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .results-table input.score-input:focus {
+      border-color: #1a56a0;
+      outline: none;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      color: #444;
+      font-weight: 500;
+    }
+    .btn-sm:hover { background: #f5f7fa; }
+    .btn-sm.save {
+      background: #1a56a0;
+      color: #fff;
+      border-color: #1a56a0;
+    }
+    .btn-sm.save:hover { background: #154a8a; }
+
+    /* Demo banner */
+    .demo-banner {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #c4d600;
+      color: #1a1a1a;
+      padding: 10px 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 90;
+      box-shadow: 0 -1px 4px rgba(0,0,0,0.1);
+    }
+    .demo-banner .btn-exit {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .demo-banner .btn-exit:hover { background: #be123c; }
+
+    /* Chat FAB */
+    .chat-fab {
+      position: fixed;
+      bottom: 56px;
+      right: 24px;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(225,29,72,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      transition: transform 0.15s;
+    }
+    .chat-fab:hover { transform: scale(1.06); }
+    .chat-fab svg { width: 24px; height: 24px; }
+
+    .toast {
+      position: fixed;
+      bottom: 120px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .sidebar { width: 200px; }
+    }
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      #page-assessments, #page-exams { flex-direction: column; }
+      .assess-left, .exams-left { width: 100%; border-right: none; border-bottom: 1px solid #eee; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <div class="nav-apps">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
+      <span>MY SCHOOL</span>
+    </div>
+    <a href="#" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
+      <span>Students</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Teachers</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>Lessons</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Messages</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Reports</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <div class="nav-avatar" title="Profile">
+      <svg viewBox="0 0 40 40" width="34" height="34">
+        <circle cx="20" cy="20" r="20" fill="#dbeafe"/>
+        <circle cx="20" cy="15" r="7" fill="#64748b"/>
+        <ellipse cx="20" cy="32" rx="11" ry="8" fill="#64748b"/>
+      </svg>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="school-block">
+        <div class="school-logo">KS</div>
+        <div class="school-name">KARUMANDE LINK<br>SCHOOL</div>
+        <span class="school-badge">Primary School</span>
+      </div>
+
+      <div class="menu-title">MENU</div>
+      <a href="#" class="side-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="side-item" data-page="assessments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        Assessments <span class="cbc-badge">CBC</span>
+      </a>
+      <a href="#" class="side-item" data-page="exams">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Exams
+      </a>
+      <a href="/Portal/admin/results.html" class="side-item" data-page="results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h6"/></svg>
+        CBC Results
+      </a>
+      <a href="#" class="side-item" data-page="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Attendance
+      </a>
+      <a href="#" class="side-item" data-page="discipline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        Discipline
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- ========== DASHBOARD PAGE ========== -->
+      <div class="content-panel active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <button class="btn-outline" onclick="showToast('Refreshing dashboard...')">Refresh</button>
+        </div>
+
+        <div class="dash-title">Recent Exam Performance – Mid Term (Term 2 2023)</div>
+
+        <div class="charts-row">
+          <!-- Line chart -->
+          <div class="chart-box">
+            <h4>Last 3 Exams Class Mean Scores</h4>
+            <div class="line-legend">
+              <span><i class="lg-dot blue"></i> Opener</span>
+              <span><i class="lg-dot red"></i> Mid term</span>
+            </div>
+            <div class="line-chart-wrap">
+              <svg viewBox="0 0 400 200" width="100%" height="220" preserveAspectRatio="none">
+                <!-- Grid -->
+                <line x1="40" y1="10" x2="40" y2="170" stroke="#e0e0e0" stroke-width="1"/>
+                <line x1="40" y1="170" x2="390" y2="170" stroke="#e0e0e0" stroke-width="1"/>
+                <line x1="40" y1="10" x2="390" y2="10" stroke="#f0f0f0" stroke-width="1"/>
+                <line x1="40" y1="50" x2="390" y2="50" stroke="#f0f0f0" stroke-width="1"/>
+                <line x1="40" y1="90" x2="390" y2="90" stroke="#f0f0f0" stroke-width="1"/>
+                <line x1="40" y1="130" x2="390" y2="130" stroke="#f0f0f0" stroke-width="1"/>
+                <!-- Y labels -->
+                <text x="35" y="14" text-anchor="end" font-size="10" fill="#999">70</text>
+                <text x="35" y="54" text-anchor="end" font-size="10" fill="#999">50</text>
+                <text x="35" y="94" text-anchor="end" font-size="10" fill="#999">30</text>
+                <text x="35" y="134" text-anchor="end" font-size="10" fill="#999">10</text>
+                <text x="35" y="174" text-anchor="end" font-size="10" fill="#999">-10</text>
+                <!-- X labels -->
+                <text x="55" y="188" text-anchor="middle" font-size="9" fill="#999">1</text>
+                <text x="85" y="188" text-anchor="middle" font-size="9" fill="#999">2</text>
+                <text x="115" y="188" text-anchor="middle" font-size="9" fill="#999">3</text>
+                <text x="145" y="188" text-anchor="middle" font-size="9" fill="#999">4</text>
+                <text x="175" y="188" text-anchor="middle" font-size="9" fill="#999">5</text>
+                <text x="205" y="188" text-anchor="middle" font-size="9" fill="#999">6</text>
+                <text x="235" y="188" text-anchor="middle" font-size="9" fill="#999">7</text>
+                <text x="265" y="188" text-anchor="middle" font-size="9" fill="#999">8</text>
+                <text x="295" y="188" text-anchor="middle" font-size="9" fill="#999">9</text>
+                <text x="325" y="188" text-anchor="middle" font-size="9" fill="#999">P1</text>
+                <text x="355" y="188" text-anchor="middle" font-size="9" fill="#999">P2</text>
+                <text x="380" y="188" text-anchor="middle" font-size="9" fill="#999">PP</text>
+                <!-- Opener (blue) line -->
+                <polyline fill="none" stroke="#3b82f6" stroke-width="2.5"
+                  points="55,145 85,55 115,52 145,50 175,53 205,55 235,48 265,175 295,172 325,48 355,52 380,52"/>
+                <!-- Mid term (red) line -->
+                <polyline fill="none" stroke="#ef4444" stroke-width="2.5"
+                  points="55,148 85,55 115,52 145,52 175,55 205,52 235,50 265,52 295,48 325,55 355,62 380,58"/>
+                <!-- Dots opener -->
+                <circle cx="55" cy="145" r="3.5" fill="#3b82f6"/><circle cx="85" cy="55" r="3.5" fill="#3b82f6"/>
+                <circle cx="115" cy="52" r="3.5" fill="#3b82f6"/><circle cx="145" cy="50" r="3.5" fill="#3b82f6"/>
+                <circle cx="175" cy="53" r="3.5" fill="#3b82f6"/><circle cx="205" cy="55" r="3.5" fill="#3b82f6"/>
+                <circle cx="235" cy="48" r="3.5" fill="#3b82f6"/><circle cx="265" cy="175" r="3.5" fill="#3b82f6"/>
+                <circle cx="295" cy="172" r="3.5" fill="#3b82f6"/><circle cx="325" cy="48" r="3.5" fill="#3b82f6"/>
+                <circle cx="355" cy="52" r="3.5" fill="#3b82f6"/><circle cx="380" cy="52" r="3.5" fill="#3b82f6"/>
+                <!-- Dots midterm -->
+                <circle cx="55" cy="148" r="3.5" fill="#ef4444"/><circle cx="85" cy="55" r="3.5" fill="#ef4444"/>
+                <circle cx="115" cy="52" r="3.5" fill="#ef4444"/><circle cx="145" cy="52" r="3.5" fill="#ef4444"/>
+                <circle cx="175" cy="55" r="3.5" fill="#ef4444"/><circle cx="205" cy="52" r="3.5" fill="#ef4444"/>
+                <circle cx="235" cy="50" r="3.5" fill="#ef4444"/><circle cx="265" cy="52" r="3.5" fill="#ef4444"/>
+                <circle cx="295" cy="48" r="3.5" fill="#ef4444"/><circle cx="325" cy="55" r="3.5" fill="#ef4444"/>
+                <circle cx="355" cy="62" r="3.5" fill="#ef4444"/><circle cx="380" cy="58" r="3.5" fill="#ef4444"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Donut -->
+          <div class="chart-box">
+            <h4>Share of Students by Improvement Range</h4>
+            <div class="donut-area">
+              <div class="donut-chart"></div>
+              <div class="donut-legend">
+                <span><i class="d-dot" style="background:#3b82f6"></i> 0-19%</span>
+                <span><i class="d-dot" style="background:#ef4444"></i> 20-39%</span>
+                <span><i class="d-dot" style="background:#22c55e"></i> 40-59%</span>
+                <span><i class="d-dot" style="background:#8b5cf6"></i> Above 60%</span>
+              </div>
+            </div>
+            <table class="improve-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>0-19%</th>
+                  <th>20-39%</th>
+                  <th>40-59%</th>
+                  <th>Above 60%</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Students</td>
+                  <td>44</td>
+                  <td>32</td>
+                  <td>15</td>
+                  <td>9</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Students per grade bar -->
+          <div class="chart-box">
+            <h4>Students per Grade</h4>
+            <div class="bar-chart-grades">
+              <div class="y-axis">
+                <span>160</span><span>140</span><span>120</span><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span>
+              </div>
+              <div class="grade-bar-group"><div class="grade-bar" style="height: 6%"></div></div>
+              <div class="grade-bar-group"><div class="grade-bar" style="height: 8%"></div></div>
+              <div class="grade-bar-group"><div class="grade-bar" style="height: 57%"></div></div>
+              <div class="grade-bar-group"><div class="grade-bar" style="height: 67%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== ASSESSMENTS PAGE ========== -->
+      <div class="content-panel" id="page-assessments">
+        <div class="assess-left">
+          <h3>Choose Lesson to Assess</h3>
+          <div class="form-row">
+            <label>Year</label>
+            <select id="assess-year">
+              <option value="2023" selected>2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Class</label>
+            <select id="assess-class">
+              <option value="g1" selected>Grade 1 2023</option>
+              <option value="g2">Grade 2 2023</option>
+              <option value="g3">Grade 3 2023</option>
+              <option value="g4">Grade 4 2023</option>
+            </select>
+          </div>
+
+          <div class="lesson-list" id="lesson-list">
+            <div class="lesson-item" data-lesson="Art & Craft">
+              <div class="name">Art &amp; Craft</div>
+              <div class="meta">0 assessments • 0% done</div>
+            </div>
+            <div class="lesson-item" data-lesson="Christian Religious Education">
+              <div class="name">Christian Religious Education</div>
+              <div class="meta">58 assessments • 100% done</div>
+            </div>
+            <div class="lesson-item" data-lesson="English">
+              <div class="name">English</div>
+              <div class="meta">123 assessments • 100% done</div>
+            </div>
+            <div class="lesson-item" data-lesson="Environment">
+              <div class="name">Environment</div>
+              <div class="meta">43 assessments • 100% done</div>
+            </div>
+            <div class="lesson-item" data-lesson="Hygiene And Nutrition Activities">
+              <div class="name">Hygiene And Nutrition Activities</div>
+              <div class="meta">0 assessments • 0% done</div>
+            </div>
+          </div>
+        </div>
+        <div class="assess-right" id="assess-empty">
+          <div class="empty-icon">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="36" stroke="#1a56a0" stroke-width="3"/>
+              <circle cx="28" cy="32" r="4" fill="#1a56a0"/>
+              <circle cx="52" cy="32" r="4" fill="#1a56a0"/>
+              <path d="M26 54 Q40 42 54 54" stroke="#1a56a0" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="empty-title" id="assess-empty-title">No Grade 1 2023 lesson is selected</div>
+          <div class="empty-desc">Please choose one of the lessons on the left to view its student assessment results or to enter new records.</div>
+        </div>
+      </div>
+
+      <!-- ========== EXAMS PAGE ========== -->
+      <div class="content-panel" id="page-exams">
+        <div class="exams-left">
+          <div class="exams-toolbar">
+            <button class="btn-primary" onclick="showToast('Opening Add Exam...')">Add Exam</button>
+          </div>
+
+          <div class="no-exams-box">
+            <div class="empty-icon">
+              <svg viewBox="0 0 80 80" fill="none">
+                <circle cx="40" cy="40" r="36" stroke="#1a56a0" stroke-width="3"/>
+                <circle cx="28" cy="32" r="4" fill="#1a56a0"/>
+                <circle cx="52" cy="32" r="4" fill="#1a56a0"/>
+                <path d="M26 54 Q40 42 54 54" stroke="#1a56a0" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="empty-title">No exams</div>
+            <div class="empty-desc">You do not have any exams that are in progress.</div>
+          </div>
+
+          <div class="published-section">
+            <h4>Published Exams</h4>
+            <div class="year-group">2023 (2)</div>
+            <div class="exam-item" data-exam="Mid Term">
+              <div class="ename">Mid Term</div>
+              <div class="emeta"><span>TERM 2</span> • <span>CAT</span> • 209 students</div>
+            </div>
+            <div class="exam-item" data-exam="Opener">
+              <div class="ename">Opener</div>
+              <div class="emeta"><span>TERM 2</span> • <span>CAT</span> • 209 students</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exams-right">
+          <button class="btn-outline refresh-btn" onclick="showToast('Refreshing exams...')">Refresh</button>
+          <div class="empty-icon">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="36" stroke="#1a56a0" stroke-width="3"/>
+              <circle cx="28" cy="32" r="4" fill="#1a56a0"/>
+              <circle cx="52" cy="32" r="4" fill="#1a56a0"/>
+              <path d="M26 54 Q40 42 54 54" stroke="#1a56a0" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="empty-title" id="exam-empty-title">Select exam</div>
+          <div class="empty-desc" id="exam-empty-desc">Click on the exam name whose results you want to view.</div>
+        </div>
+      </div>
+
+      <!-- ========== CBC RESULTS PAGE ========== -->
+      <div class="content-panel" id="page-results">
+        <div class="results-header">
+          <h2>Student Results</h2>
+          <a href="/Portal/admin/result-due.html" class="btn-outline" onclick="showToast('Managing Due Date...')">Due Date</a>
+        </div>
+
+        <div class="filters">
+          <select id="result-class">
+            <option value="">Select Class</option>
+            <option>PlayGroup</option>
+            <option>PP1</option>
+            <option>PP2</option>
+            <option>Grade 1</option>
+            <option>Grade 2</option>
+            <option>Grade 3</option>
+            <option>Grade 4</option>
+            <option>Grade 5</option>
+            <option>Grade 6</option>
+            <option>Grade 7X</option>
+            <option>Grade 7Y</option>
+            <option>Grade 8X</option>
+            <option>Grade 8Y</option>
+            <option>Grade 9</option>
+          </select>
+          <select id="result-term">
+            <option value="">Select Term</option>
+            <option>Term 1</option>
+            <option>Term 2</option>
+            <option>Term 3</option>
+          </select>
+          <button class="btn-load" id="loadResultsBtn">Load Results</button>
+        </div>
+
+        <div id="resultsMessage" class="message"></div>
+
+        <div class="results-card" id="resultsSection">
+          <h3 id="classTitle"></h3>
+          <div class="results-table-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Admission No.</th>
+                  <th>Subject</th>
+                  <th>Max Score</th>
+                  <th>Score</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Chat FAB -->
+  <button class="chat-fab" title="Support" onclick="showToast('Opening chat...')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+  </button>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Page switching
+    document.querySelectorAll('.side-item').forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        const page = this.dataset.page;
+        if (!page || page === 'attendance' || page === 'discipline') {
+          showToast(this.textContent.trim() + ' – coming soon');
+          return;
+        }
+        document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById('page-' + page);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // ========== CBC RESULTS DATA & LOGIC ==========
+    const sampleResults = {
+      'Grade 1|Term 1': [
+        { name: 'Jane Wanjiku', adm: 'KL-2023-001', subject: 'English', max: 100, score: 78 },
+        { name: 'Jane Wanjiku', adm: 'KL-2023-001', subject: 'Mathematics', max: 100, score: 85 },
+        { name: 'Jane Wanjiku', adm: 'KL-2023-001', subject: 'Environment', max: 100, score: 72 },
+        { name: 'Brian Otieno', adm: 'KL-2023-002', subject: 'English', max: 100, score: 65 },
+        { name: 'Brian Otieno', adm: 'KL-2023-002', subject: 'Mathematics', max: 100, score: 70 },
+        { name: 'Brian Otieno', adm: 'KL-2023-002', subject: 'Environment', max: 100, score: 68 },
+        { name: 'Amina Hassan', adm: 'KL-2023-003', subject: 'English', max: 100, score: 90 },
+        { name: 'Amina Hassan', adm: 'KL-2023-003', subject: 'Mathematics', max: 100, score: 88 },
+        { name: 'Amina Hassan', adm: 'KL-2023-003', subject: 'Environment', max: 100, score: 82 },
+        { name: 'David Kamau', adm: 'KL-2023-004', subject: 'English', max: 100, score: 55 },
+        { name: 'David Kamau', adm: 'KL-2023-004', subject: 'Mathematics', max: 100, score: 60 },
+        { name: 'David Kamau', adm: 'KL-2023-004', subject: 'Environment', max: 100, score: 58 },
+      ],
+      'Grade 2|Term 2': [
+        { name: 'Sarah Jepkosgei', adm: 'KL-2022-015', subject: 'English', max: 100, score: 80 },
+        { name: 'Sarah Jepkosgei', adm: 'KL-2022-015', subject: 'Mathematics', max: 100, score: 75 },
+        { name: 'Patrick Ouma', adm: 'KL-2022-016', subject: 'English', max: 100, score: 70 },
+        { name: 'Patrick Ouma', adm: 'KL-2022-016', subject: 'Mathematics', max: 100, score: 82 },
+      ],
+      'Grade 3|Term 1': [
+        { name: 'Ann Njeri', adm: 'KL-2021-022', subject: 'English', max: 100, score: 88 },
+        { name: 'Ann Njeri', adm: 'KL-2021-022', subject: 'CRE', max: 100, score: 92 },
+        { name: 'Kevin Obiero', adm: 'KL-2021-023', subject: 'English', max: 100, score: 74 },
+        { name: 'Kevin Obiero', adm: 'KL-2021-023', subject: 'CRE', max: 100, score: 80 },
+      ]
+    };
+
+    function showResultsMessage(text, type) {
+      const el = document.getElementById('resultsMessage');
+      el.textContent = text;
+      el.className = 'message ' + type;
+    }
+
+    function loadResults() {
+      const cls = document.getElementById('result-class').value;
+      const term = document.getElementById('result-term').value;
+      const section = document.getElementById('resultsSection');
+      const body = document.getElementById('resultsBody');
+
+      if (!cls || !term) {
+        showResultsMessage('Please select both Class and Term.', 'error');
+        section.classList.remove('visible');
+        return;
+      }
+
+      const key = cls + '|' + term;
+      const data = sampleResults[key] || [];
+
+      if (data.length === 0) {
+        showResultsMessage('No results found for ' + cls + ' – ' + term + '. Showing empty template.', 'info');
+        // Generate empty template students
+        const subjects = ['English', 'Mathematics', 'Environment'];
+        const demoStudents = [
+          { name: 'Student A', adm: 'KL-DEMO-001' },
+          { name: 'Student B', adm: 'KL-DEMO-002' },
+          { name: 'Student C', adm: 'KL-DEMO-003' }
+        ];
+        let rows = '';
+        demoStudents.forEach(s => {
+          subjects.forEach(subj => {
+            rows += `
+              <tr>
+                <td>${s.name}</td>
+                <td>${s.adm}</td>
+                <td>${subj}</td>
+                <td>100</td>
+                <td><input type="number" class="score-input" min="0" max="100" value="" placeholder="—" /></td>
+                <td><button class="btn-sm save" onclick="saveScore(this)">Save</button></td>
+              </tr>`;
+          });
+        });
+        body.innerHTML = rows;
+      } else {
+        showResultsMessage('Loaded ' + data.length + ' result entries for ' + cls + ' – ' + term + '.', 'success');
+        body.innerHTML = data.map(r => `
+          <tr>
+            <td>${r.name}</td>
+            <td>${r.adm}</td>
+            <td>${r.subject}</td>
+            <td>${r.max}</td>
+            <td><input type="number" class="score-input" min="0" max="${r.max}" value="${r.score}" /></td>
+            <td><button class="btn-sm save" onclick="saveScore(this)">Save</button></td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('classTitle').textContent = cls + ' — ' + term;
+      section.classList.add('visible');
+    }
+
+    function saveScore(btn) {
+      const row = btn.closest('tr');
+      const input = row.querySelector('.score-input');
+      const name = row.cells[0].textContent;
+      const subject = row.cells[2].textContent;
+      const score = input.value;
+      if (score === '' || score < 0) {
+        showToast('Enter a valid score');
+        return;
+      }
+      showToast('Saved: ' + name + ' – ' + subject + ' = ' + score);
+      btn.textContent = 'Saved';
+      btn.style.background = '#16a34a';
+      setTimeout(() => {
+        btn.textContent = 'Save';
+        btn.style.background = '';
+      }, 1500);
+    }
+
+    document.getElementById('loadResultsBtn').addEventListener('click', loadResults);
+
+    // Lesson selection
+    document.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', function () {
+        document.querySelectorAll('.lesson-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const name = this.dataset.lesson;
+        document.getElementById('assess-empty-title').textContent = name;
+        document.querySelector('#assess-empty .empty-desc').textContent =
+          'Assessment records for ' + name + ' would appear here. (Demo – no data entered yet)';
+        showToast('Selected: ' + name);
+      });
+    });
+
+    // Exam selection
+    document.querySelectorAll('.exam-item').forEach(item => {
+      item.addEventListener('click', function () {
+        document.querySelectorAll('.exam-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const name = this.dataset.exam;
+        document.getElementById('exam-empty-title').textContent = name;
+        document.getElementById('exam-empty-desc').textContent =
+          'Results for ' + name + ' (Term 2 CAT, 209 students) would appear here.';
+        showToast('Selected exam: ' + name);
+      });
+    });
+
+    // Year/Class change
+    document.getElementById('assess-class').addEventListener('change', function () {
+      const label = this.options[this.selectedIndex].text;
+      document.getElementById('assess-empty-title').textContent = 'No ' + label + ' lesson is selected';
+      document.querySelectorAll('.lesson-item').forEach(i => i.classList.remove('active'));
+    });
+
+    // Top nav
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+</html>

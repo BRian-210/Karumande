@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karumande Link School Finance</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== TOP NAV ========== */
+    .top-nav {
+      background: #1a56a0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 8px;
+      gap: 4px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .nav-apps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 100%;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .nav-apps:hover { background: rgba(255,255,255,0.12); }
+    .nav-apps svg { width: 20px; height: 20px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+      height: 100%;
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-item.active {
+      color: #fff;
+      font-weight: 600;
+    }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px 3px 0 0;
+    }
+    .nav-item svg { width: 18px; height: 18px; opacity: 0.9; }
+
+    .nav-search {
+      flex: 1;
+      max-width: 320px;
+      margin-left: 12px;
+      position: relative;
+    }
+    .nav-search input {
+      width: 100%;
+      height: 34px;
+      border: none;
+      border-radius: 20px;
+      padding: 0 14px 0 36px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+    }
+    .nav-search svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #888;
+    }
+
+    .nav-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      margin-left: 12px;
+      cursor: pointer;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.5);
+      flex-shrink: 0;
+    }
+
+    /* ========== LAYOUT ========== */
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ========== LEFT SIDEBAR ========== */
+    .sidebar {
+      width: 230px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .school-block {
+      padding: 18px 16px 12px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .school-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #f9c74f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    .school-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 8px;
+    }
+    .school-badge {
+      display: inline-block;
+      background: #6b2d8b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 14px;
+    }
+    .sub-expires {
+      font-size: 11px;
+      color: #888;
+      margin-top: 10px;
+      padding: 6px 0;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .side-section {
+      border-bottom: 1px solid #eee;
+    }
+    .side-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+    }
+    .side-section-header span {
+      color: #1a56a0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .side-section-header .toggle { color: #1a56a0; font-size: 12px; }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px 9px 16px;
+      font-size: 13.5px;
+      color: #444;
+      cursor: pointer;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.12s;
+    }
+    .side-item:hover { background: #f5f7fa; }
+    .side-item.active {
+      background: #f0f4ff;
+      color: #1a56a0;
+      border-left-color: #6b2d8b;
+      font-weight: 600;
+    }
+    .side-item svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .side-item.active svg { opacity: 1; }
+
+    /* ========== MAIN CONTENT ========== */
+    .main {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 16px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Make Payment button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a56a0;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #154a8a; }
+
+    /* Summary section */
+    .summary-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .summary-header h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #222;
+    }
+    .summary-header a {
+      font-size: 13px;
+      color: #1a56a0;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .summary-header a:hover { text-decoration: underline; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr 300px;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .stat-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-card .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a56a0;
+      line-height: 1.2;
+    }
+    .stat-card .value span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-left: 2px;
+    }
+    .stat-card .label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .chart-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .chart-card h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #666;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* Bar chart */
+    .bar-chart {
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 0 4px 24px;
+      position: relative;
+      border-left: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .bar-chart .y-labels {
+      position: absolute;
+      left: -42px;
+      top: 0;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #999;
+      text-align: right;
+      width: 38px;
+    }
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .bar {
+      width: 70%;
+      max-width: 48px;
+      background: #3b82f6;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.4s ease;
+      min-height: 2px;
+    }
+    .bar-label {
+      position: absolute;
+      bottom: -20px;
+      font-size: 10px;
+      color: #666;
+      white-space: nowrap;
+      transform: rotate(-25deg);
+      transform-origin: top left;
+      left: 20%;
+    }
+
+    /* Donut chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .donut {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(#3b82f6 0% 99%, #ef4444 99% 100%);
+      position: relative;
+    }
+    .donut::after {
+      content: '';
+      position: absolute;
+      inset: 28px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .donut-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: #555;
+    }
+    .donut-legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .dot.blue { background: #3b82f6; }
+    .dot.red { background: #ef4444; }
+
+    .bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .bank-table th {
+      background: #4a6274;
+      color: #fff;
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .bank-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #eee;
+      color: #444;
+    }
+    .bank-table tr:last-child td { border-bottom: none; background: #f8f9fc; }
+
+    /* ========== TABS & TABLE AREA ========== */
+    .tabs-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid #e5e7eb;
+      margin-top: 8px;
+    }
+    .tab {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .tab:hover { color: #1a56a0; }
+    .tab.active {
+      color: #1a56a0;
+      border-bottom-color: #1a56a0;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: #444;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-outline:hover { background: #f5f7fa; }
+    .btn-outline .caret {
+      font-size: 10px;
+      margin-left: 2px;
+      color: #888;
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      height: 34px;
+      border: 1px solid #d1d5db;
+      border-radius: 20px;
+      padding: 0 14px 0 34px;
+      font-size: 13px;
+      width: 180px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: #1a56a0; }
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: #999;
+    }
+
+    /* Data table */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table thead {
+      background: #4a6274;
+      color: #fff;
+    }
+    .data-table th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .data-table th:first-child { width: 40px; text-align: center; }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+      white-space: nowrap;
+    }
+    .data-table tbody tr:nth-child(even) { background: #f8f9fc; }
+    .data-table tbody tr:hover { background: #f0f4ff; }
+    .data-table td:first-child { text-align: center; }
+    .data-table input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: #1a56a0;
+    }
+    .link-action {
+      color: #1a56a0;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .link-action:hover { text-decoration: underline; }
+
+    /* Content panels for page switching */
+    .page-panel { display: none; flex-direction: column; gap: 16px; }
+    .page-panel.active { display: flex; }
+
+    /* Fee Structure */
+    .fee-page-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+    }
+    .fee-page-sub {
+      font-size: 13px;
+      color: #666;
+      margin-top: -8px;
+    }
+    .fee-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .fee-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .fee-card-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .fee-card-header p {
+      font-size: 13px;
+      color: #666;
+    }
+    .fee-card-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a56a0;
+    }
+    .fee-table-wrap { overflow-x: auto; }
+    .fee-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .fee-table thead {
+      background: #4a6274;
+      color: #fff;
+    }
+    .fee-table th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .fee-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+      white-space: nowrap;
+    }
+    .fee-table tbody tr:nth-child(even) { background: #f8f9fc; }
+    .fee-table tbody tr:hover { background: #f0f4ff; }
+    .fee-table .total-cell { font-weight: 700; color: #1a56a0; }
+    .fee-add-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      align-items: center;
+    }
+    .fee-add-form select,
+    .fee-add-form input {
+      height: 36px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .fee-add-form select:focus,
+    .fee-add-form input:focus { border-color: #1a56a0; }
+    .fee-add-form input[type="number"] { width: 120px; }
+    .fee-add-form input[type="text"] { width: 180px; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      color: #444;
+      font-weight: 500;
+    }
+    .btn-sm:hover { background: #f5f7fa; }
+    .btn-sm.danger { color: #dc2626; border-color: #fca5a5; }
+    .btn-sm.danger:hover { background: #fef2f2; }
+    .payment-note {
+      padding: 16px 20px;
+      background: #f8f9fc;
+      border-top: 1px solid #e5e7eb;
+      font-size: 13px;
+      color: #444;
+      line-height: 1.6;
+    }
+    .payment-note strong { color: #222; }
+    .payment-note ul {
+      margin: 8px 0 0 18px;
+    }
+    .payment-note li { margin-bottom: 6px; }
+
+    /* Demo banner */
+    .demo-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #c4d600;
+      color: #1a1a1a;
+      padding: 10px 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 90;
+      box-shadow: 0 -1px 4px rgba(0,0,0,0.1);
+    }
+    .demo-banner .btn-exit {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .demo-banner .btn-exit:hover { background: #be123c; }
+
+    /* Chat FAB */
+    .chat-fab {
+      position: fixed;
+      bottom: 56px;
+      right: 24px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(225,29,72,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      transition: transform 0.15s;
+    }
+    .chat-fab:hover { transform: scale(1.06); }
+    .chat-fab svg { width: 24px; height: 24px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 120px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .stat-cards { flex-direction: row; flex-wrap: wrap; }
+      .stat-card { flex: 1; min-width: 140px; }
+    }
+    @media (max-width: 800px) {
+      .sidebar { display: none; }
+      .nav-item span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <nav class="top-nav">
+    <div class="nav-apps" title="My School Apps">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
+      <span>MY SCHOOL APPS</span>
+    </div>
+    <a href="#" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
+      <span>Students</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      <span>Payroll</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Messages</span>
+    </a>
+    <a href="#" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Reports</span>
+    </a>
+    <div class="nav-item" style="padding: 0 8px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" placeholder="Search for students, payments, invoice..." />
+    </div>
+    <div class="nav-avatar" title="Profile">
+      <svg viewBox="0 0 40 40" width="34" height="34">
+        <circle cx="20" cy="20" r="20" fill="#dbeafe"/>
+        <circle cx="20" cy="15" r="7" fill="#64748b"/>
+        <ellipse cx="20" cy="32" rx="11" ry="8" fill="#64748b"/>
+      </svg>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="school-block">
+        <div class="school-logo">KS</div>
+        <div class="school-name">Karumande Link School</div>
+        <span class="school-badge">Primary School</span>
+        <div class="sub-expires">Subscription expires in: 11 days</div>
+      </div>
+
+      <!-- INCOME -->
+      <div class="side-section">
+        <div class="side-section-header" onclick="toggleSection(this)">
+          INCOME
+          <span class="toggle">− COLLAPSE</span>
+        </div>
+        <div class="side-items">
+          <a href="#" class="side-item" data-page="fee-balances">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M5 16h14"/><path d="M8 5l-3 3 3 3M16 13l3 3-3 3"/></svg>
+            Fee Balances
+          </a>
+          <a href="#" class="side-item" data-page="fee-structure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h10M4 18h10"/><path d="M16 14l4 4-4 4"/></svg>
+            Fee Structure
+          </a>
+          <a href="#" class="side-item" data-page="receipts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+            Receipts
+          </a>
+          <a href="#" class="side-item" data-page="invoices">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h6"/></svg>
+            Invoices
+          </a>
+          <a href="#" class="side-item" data-page="subsidies">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+            Subsidies
+          </a>
+          <a href="#" class="side-item" data-page="other-income">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+            Other Income
+          </a>
+        </div>
+      </div>
+
+      <!-- PURCHASES -->
+      <div class="side-section">
+        <div class="side-section-header" onclick="toggleSection(this)">
+          PURCHASES
+          <span class="toggle">− COLLAPSE</span>
+        </div>
+        <div class="side-items">
+          <a href="#" class="side-item active" data-page="payments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            Payments
+          </a>
+          <a href="#" class="side-item" data-page="bills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+            Bills &amp; Expenses
+          </a>
+          <a href="#" class="side-item" data-page="lpo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></svg>
+            LPO / LSO
+          </a>
+          <a href="#" class="side-item" data-page="suppliers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M8 3H3v5M21 16v5h-5M3 16v5h5"/><path d="M21 3l-7 7M3 3l7 7M21 21l-7-7M3 21l7-7"/></svg>
+            Suppliers
+          </a>
+          <a href="#" class="side-item" data-page="purchase-items">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+            My Purchase Items
+          </a>
+        </div>
+      </div>
+
+      <!-- ADVANCED -->
+      <div class="side-section">
+        <div class="side-section-header" onclick="toggleSection(this)">
+          ADVANCED
+          <span class="toggle">+ EXPAND</span>
+        </div>
+        <div class="side-items" style="display: none;">
+          <a href="#" class="side-item" data-page="settings">Settings</a>
+          <a href="#" class="side-item" data-page="audit">Audit Log</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- ========== PAYMENTS PAGE ========== -->
+      <div class="page-panel active" id="page-payments">
+      <div>
+        <button class="btn-primary" onclick="showToast('Opening Make Payment...')">Make Payment</button>
+      </div>
+
+      <!-- Payments Summary -->
+      <div class="summary-header">
+        <h2>2026 payments summary</h2>
+        <a href="#" id="toggle-summary" onclick="toggleSummary(event)">Hide Summary</a>
+      </div>
+
+      <div class="summary-grid" id="summary-panel">
+        <!-- Stat cards -->
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="value">635,258.00 <span>KES</span></div>
+            <div class="label">Year-to-date Payments</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">0.00 <span>KES</span></div>
+            <div class="label">Current Term Payments</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">0.00 <span>KES</span></div>
+            <div class="label">Expense Prepayments</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">0 days</div>
+            <div class="label">Average Days to Full Pay</div>
+          </div>
+        </div>
+
+        <!-- Bar chart -->
+        <div class="chart-card">
+          <h4>Amounts by Payee Type</h4>
+          <div class="bar-chart" id="bar-chart">
+            <div class="y-labels">
+              <span>900000</span>
+              <span>800000</span>
+              <span>700000</span>
+              <span>600000</span>
+              <span>500000</span>
+              <span>400000</span>
+              <span>300000</span>
+              <span>200000</span>
+              <span>100000</span>
+              <span>0</span>
+            </div>
+            <div class="bar-group"><div class="bar" style="height: 2%"></div><span class="bar-label">Supplier</span></div>
+            <div class="bar-group"><div class="bar" style="height: 67%"></div><span class="bar-label">Employee</span></div>
+            <div class="bar-group"><div class="bar" style="height: 1%"></div><span class="bar-label">Student</span></div>
+            <div class="bar-group"><div class="bar" style="height: 0.5%"></div><span class="bar-label">Customer</span></div>
+            <div class="bar-group"><div class="bar" style="height: 3%"></div><span class="bar-label">Statutory</span></div>
+            <div class="bar-group"><div class="bar" style="height: 1%"></div><span class="bar-label">Other</span></div>
+          </div>
+        </div>
+
+        <!-- Donut + bank table -->
+        <div class="chart-card">
+          <h4>Amounts Paid by Bank</h4>
+          <div class="donut-wrap">
+            <div class="donut"></div>
+            <div class="donut-legend">
+              <span><i class="dot blue"></i> KCB (Tuition)</span>
+              <span><i class="dot red"></i> Equity (Operations)</span>
+            </div>
+          </div>
+          <table class="bank-table">
+            <thead>
+              <tr>
+                <th>KCB<br>(Tuition)</th>
+                <th>Equity<br>(Operations)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>629,008.00</td>
+                <td>6,250.00</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>99%</td>
+                <td>1%</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <button class="tab active" data-tab="money-out">Money Out</button>
+        <button class="tab" data-tab="vouchers">Payment Vouchers</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button class="btn-outline" onclick="showToast('Payment Actions menu')">
+          Payment Actions <span class="caret">▼</span>
+        </button>
+        <div class="toolbar-right">
+          <button class="btn-outline" onclick="showToast('Filter opened')">Filter</button>
+          <button class="btn-outline" onclick="showToast('Refreshing...')">Refresh</button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="search-payments" placeholder="Search payments" oninput="filterTable()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments table -->
+      <div class="table-wrap">
+        <table class="data-table" id="payments-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)" /></th>
+              <th>Payee</th>
+              <th>Amount</th>
+              <th>Settlement Type</th>
+              <th>Reference</th>
+              <th>Term</th>
+              <th>Bank</th>
+              <th>Paid On</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="payments-body">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+      </div><!-- end page-payments -->
+
+      <!-- ========== FEE STRUCTURE PAGE ========== -->
+      <div class="page-panel" id="page-fee-structure">
+        <div class="fee-page-title">Fee Structure for Year 2026</div>
+        <p class="fee-page-sub">Karumande Link Primary and Junior School • Term I 2026</p>
+
+        <div class="fee-card">
+          <div class="fee-card-header">
+            <h2>Annual School Fees Breakdown (KSh)</h2>
+            <p>All amounts are in Kenyan Shillings. Transport fee is calculated as KSh 1,000 × 3 months per term.</p>
+          </div>
+
+          <div class="fee-table-wrap">
+            <table class="fee-table">
+              <thead>
+                <tr>
+                  <th>Class Level</th>
+                  <th>Tuition</th>
+                  <th>Lunch</th>
+                  <th>Transport</th>
+                  <th>Activity</th>
+                  <th>Exam</th>
+                  <th>Other</th>
+                  <th>Total (KSh)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="feeTableBody">
+                <!-- filled by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="fee-card-header" style="border-top:1px solid #e5e7eb; border-bottom:none;">
+            <h3>Add New Fee Structure</h3>
+          </div>
+          <div class="fee-add-form">
+            <select id="newClass">
+              <option value="">Select Class</option>
+              <option>PlayGroup</option>
+              <option>PP1</option>
+              <option>PP2</option>
+              <option>Grade 1</option>
+              <option>Grade 2</option>
+              <option>Grade 3</option>
+              <option>Grade 4</option>
+              <option>Grade 5</option>
+              <option>Grade 6</option>
+              <option>Grade 7</option>
+              <option>Grade 8</option>
+              <option>Grade 9</option>
+              <option>J.S.S</option>
+            </select>
+            <select id="newTerm">
+              <option value="">Select Term</option>
+              <option>Term 1</option>
+              <option>Term 2</option>
+              <option>Term 3</option>
+            </select>
+            <input type="number" id="newTuition" placeholder="Tuition" />
+            <input type="number" id="newLunch" placeholder="Lunch" />
+            <input type="number" id="newTransport" placeholder="Transport" />
+            <input type="number" id="newActivity" placeholder="Activity" />
+            <input type="number" id="newExam" placeholder="Exam" value="0" />
+            <input type="number" id="newOther" placeholder="Other" value="0" />
+            <button class="btn-primary" onclick="addFeeStructure()">Add</button>
+          </div>
+
+          <div class="payment-note">
+            <strong>Payment Instructions:</strong>
+            <ul>
+              <li><strong>1. EQUITY Paybill:</strong> 676554 — Account: <em>Child's name and class</em></li>
+              <li><strong>2. KCB Paybill:</strong> 522522 — Account: <em>6351744#child's name and class</em> (no spacing)</li>
+              <li><strong>3. FORTUNE Paybill:</strong> 852648 — Account: <em>70643#child's name and class</em></li>
+            </ul>
+            <p style="margin-top:12px;"><strong>Note:</strong> Fees are payable per term. Contact the accounts office for any queries.</p>
+          </div>
+        </div>
+      </div><!-- end page-fee-structure -->
+
+    </main>
+  </div>
+  <!-- Chat FAB -->
+  <button class="chat-fab" title="Support" onclick="showToast('Opening chat...')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+  </button>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Sample payments data matching the screenshot
+    const payments = [
+      { payee: "Jane Chebet", amount: "46,881.75", type: "Payslip", ref: "CHQ:008107", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Patrick Ouma", amount: "46,881.75", type: "Payslip", ref: "CHQ:008112", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Brian Karanja", amount: "46,881.75", type: "Payslip", ref: "CHQ:008103", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Kevin Obiero", amount: "46,881.75", type: "Payslip", ref: "CHQ:008109", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Agnes Atieno", amount: "19,922.00", type: "Payslip", ref: "CHQ:008100", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Sarah Jepkosgei", amount: "46,881.75", type: "Payslip", ref: "CHQ:008113", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Michael Kariuki", amount: "46,881.75", type: "Payslip", ref: "CHQ:008110", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Allan Koech", amount: "12,143.00", type: "Payslip", ref: "CHQ:008101", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Daniel Mutua", amount: "46,881.75", type: "Payslip", ref: "CHQ:008105", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Ann Njeri", amount: "46,881.75", type: "Payslip", ref: "CHQ:008102", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+      { payee: "Dennis Onyango", amount: "46,881.75", type: "Payslip", ref: "CHQ:008106", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
+    ];
+
+    function renderTable(data) {
+      const tbody = document.getElementById('payments-body');
+      tbody.innerHTML = data.map(p => `
+        <tr>
+          <td><input type="checkbox" class="row-check" /></td>
+          <td>${p.payee}</td>
+          <td>${p.amount}</td>
+          <td>${p.type}</td>
+          <td>${p.ref}</td>
+          <td>${p.term}</td>
+          <td>${p.bank}</td>
+          <td>${p.paid}</td>
+          <td><a href="#" class="link-action" onclick="showToast('Viewing remittance for ${p.payee}'); return false;">View Remittance</a></td>
+        </tr>
+      `).join('');
+    }
+
+    renderTable(payments);
+
+    function filterTable() {
+      const q = document.getElementById('search-payments').value.toLowerCase();
+      const filtered = payments.filter(p =>
+        p.payee.toLowerCase().includes(q) ||
+        p.ref.toLowerCase().includes(q) ||
+        p.amount.includes(q) ||
+        p.bank.toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    function toggleSelectAll(cb) {
+      document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked);
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        showToast('Switched to ' + this.textContent);
+      });
+    });
+
+    // Sidebar items + page switching
+    document.querySelectorAll('.side-item').forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const page = this.dataset.page;
+        const panels = document.querySelectorAll('.page-panel');
+        panels.forEach(p => p.classList.remove('active'));
+        if (page === 'fee-structure') {
+          const target = document.getElementById('page-fee-structure');
+          if (target) target.classList.add('active');
+        } else if (page === 'payments') {
+          const target = document.getElementById('page-payments');
+          if (target) target.classList.add('active');
+        } else {
+          // other pages – stay on payments for now, show toast
+          const target = document.getElementById('page-payments');
+          if (target) target.classList.add('active');
+          showToast('Navigated to ' + this.textContent.trim());
+          return;
+        }
+        showToast('Opened: ' + this.textContent.trim());
+      });
+    });
+
+    // ========== FEE STRUCTURE ==========
+    let feeStructures = [
+      { cls: 'PlayGroup', tuition: 3500, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'PP1', tuition: 3800, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'PP2', tuition: 3800, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 1', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 2', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 3', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 4', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 5', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'Grade 6', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
+      { cls: 'J.S.S', tuition: 6500, lunch: 2200, transport: 3000, activity: 200, exam: 300, other: 500 },
+    ];
+
+    function fmt(n) {
+      return Number(n).toLocaleString('en-KE');
+    }
+
+    function renderFeeTable() {
+      const body = document.getElementById('feeTableBody');
+      body.innerHTML = feeStructures.map((f, i) => {
+        const total = f.tuition + f.lunch + f.transport + f.activity + f.exam + f.other;
+        return `<tr>
+          <td><strong>${f.cls}</strong></td>
+          <td>${fmt(f.tuition)}</td>
+          <td>${fmt(f.lunch)}</td>
+          <td>${fmt(f.transport)}</td>
+          <td>${fmt(f.activity)}</td>
+          <td>${f.exam ? fmt(f.exam) : '—'}</td>
+          <td>${f.other ? fmt(f.other) : '—'}</td>
+          <td class="total-cell">${fmt(total)}</td>
+          <td><button class="btn-sm danger" onclick="deleteFee(${i})">Delete</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function addFeeStructure() {
+      const cls = document.getElementById('newClass').value;
+      const tuition = parseInt(document.getElementById('newTuition').value) || 0;
+      const lunch = parseInt(document.getElementById('newLunch').value) || 0;
+      const transport = parseInt(document.getElementById('newTransport').value) || 0;
+      const activity = parseInt(document.getElementById('newActivity').value) || 0;
+      const exam = parseInt(document.getElementById('newExam').value) || 0;
+      const other = parseInt(document.getElementById('newOther').value) || 0;
+      if (!cls) {
+        showToast('Please select a class');
+        return;
+      }
+      if (tuition <= 0) {
+        showToast('Enter a tuition amount');
+        return;
+      }
+      feeStructures.push({ cls, tuition, lunch, transport, activity, exam, other });
+      renderFeeTable();
+      showToast('Added fee structure for ' + cls);
+      document.getElementById('newClass').value = '';
+      document.getElementById('newTuition').value = '';
+      document.getElementById('newLunch').value = '';
+      document.getElementById('newTransport').value = '';
+      document.getElementById('newActivity').value = '';
+      document.getElementById('newExam').value = '0';
+      document.getElementById('newOther').value = '0';
+    }
+
+    function deleteFee(index) {
+      const name = feeStructures[index].cls;
+      if (confirm('Delete fee structure for ' + name + '?')) {
+        feeStructures.splice(index, 1);
+        renderFeeTable();
+        showToast('Deleted: ' + name);
+      }
+    }
+
+    renderFeeTable();
+
+    // Top nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    function toggleSection(header) {
+      const items = header.nextElementSibling;
+      const toggle = header.querySelector('.toggle');
+      if (items.style.display === 'none') {
+        items.style.display = 'block';
+        toggle.textContent = '− COLLAPSE';
+      } else {
+        items.style.display = 'none';
+        toggle.textContent = '+ EXPAND';
+      }
+    }
+
+    function toggleSummary(e) {
+      e.preventDefault();
+      const panel = document.getElementById('summary-panel');
+      const link = document.getElementById('toggle-summary');
+      if (panel.style.display === 'none') {
+        panel.style.display = 'grid';
+        link.textContent = 'Hide Summary';
+      } else {
+        panel.style.display = 'none';
+        link.textContent = 'Show Summary';
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+</html>
