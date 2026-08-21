@@ -71,7 +71,7 @@ async function main() {
       role: 'admin',
       phone: process.env.ADMIN_PHONE || null,
       isActive: true,
-      mustChangePassword: false, // Admin doesn't need to change on first login
+      mustChangePassword: true,
     });
 
     console.log('\nAdmin account created successfully! 🎉');

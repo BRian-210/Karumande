@@ -470,7 +470,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
           Admissions
         </a>
-        <a href="/Portal/admin/students-list.html">
+        <a href="/Portal/admin/students.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
           Students
         </a>
@@ -497,10 +497,6 @@
         <a href="/Portal/admin/messages.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
           Messages
-        </a>
-        <a href="/Portal/admin/payroll.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10h-6a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2v-6a2 2 0 00-2-2z"/><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-          Payroll
         </a>
         <a href="/Portal/admin/announcements.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>
@@ -532,13 +528,12 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
           Add Student
         </a>
-        <a href="/Portal/admin/students-list.html" class="btn btn-secondary">
+        <a href="/Portal/admin/students.html" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
           View Students
         </a>
         <a href="/Portal/admin/finance.html" class="btn btn-secondary">Fees Module</a>
         <a href="/Portal/admin/academics.html" class="btn btn-secondary">Academics</a>
-        <a href="/Portal/admin/payroll.html" class="btn btn-secondary">Payroll</a>
       </div>
 
       <div class="stats-grid">
@@ -682,33 +677,35 @@
       return next();
     }
 
-    // Demo fallback if API is offline
-    var demoAdmissions = [
-      { student: 'Grace Akinyi', parent: 'Mary Akinyi', cls: 'PP2', status: 'Pending', date: '01/08/2026' },
-      { student: 'Samuel Kiprop', parent: 'Ann Kiprop', cls: 'PlayGroup', status: 'Approved', date: '31/07/2026' },
-      { student: 'Faith Chebet', parent: 'Ruth Chebet', cls: 'Grade 1', status: 'Pending', date: '30/07/2026' },
-      { student: 'Brian Otieno', parent: 'Peter Otieno', cls: 'Grade 2', status: 'Approved', date: '29/07/2026' },
-      { student: 'Amina Hassan', parent: 'Fatuma Hassan', cls: 'Grade 3', status: 'Rejected', date: '28/07/2026' }
-    ];
-
     function renderAdmissions(list) {
-      var tbody = document.getElementById('recentAdmissionsBody');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px;">No recent admissions</td></tr>';
+    const tbody = document.getElementById("recentAdmissionsBody");
+
+    if (!list || list.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:20px">
+                    No accepted admissions
+                </td>
+            </tr>
+        `;
         return;
-      }
-      tbody.innerHTML = list.map(function (a) {
-        return '<tr>' +
-          '<td>' + (a.student || a.studentName || a.name || '—') + '</td>' +
-          '<td>' + (a.parent || a.parentName || (a.parent && a.parent.name) || '—') + '</td>' +
-          '<td>' + (a.cls || a.classLevel || a.class || '—') + '</td>' +
-          '<td>' + statusBadge(a.status) + '</td>' +
-          '<td>' + (a.date || (a.createdAt ? new Date(a.createdAt).toLocaleDateString('en-GB') : '—')) + '</td>' +
-          '<td><a class="btn-sm" href="/Portal/admin/admissions.html">View</a></td>' +
-          '</tr>';
-      }).join('');
     }
 
+    tbody.innerHTML = list.map(a => `
+        <tr>
+            <td>${a.student_name || a.studentName || a.student_name || "-"}</td>
+            <td>${a.parent_name || a.parentName || "-"}</td>
+            <td>${a.class_applied || a.classLevel || "-"}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td>${new Date(a.submitted_at).toLocaleDateString("en-GB")}</td>
+            <td>
+                <a class="btn-sm" href="/Portal/admin/admissions.html">
+                    View
+                </a>
+            </td>
+        </tr>
+    `).join("");
+}
     async function loadDashboard() {
       // Students
       try {
@@ -719,35 +716,40 @@
         document.getElementById('statStudents').textContent = '—';
       }
 
-      // Admissions
-      try {
-        var admData = await tryGet(['/api/admissions?limit=20', '/api/admissions']);
-        var admissions = unwrap(admData);
-        var pending = admissions.filter(function (a) {
-          return String(a.status || 'pending').toLowerCase() === 'pending';
-        }).length;
-        document.getElementById('statAdmissions').textContent = pending || admissions.length || 0;
-        renderAdmissions(admissions.slice(0, 10));
-      } catch (e) {
-        document.getElementById('statAdmissions').textContent = demoAdmissions.filter(function (a) {
-          return a.status === 'Pending';
-        }).length;
-        renderAdmissions(demoAdmissions);
-      }
+    
+     // Admissions
+     try {
+    const admData = await tryGet(['/api/admissions']);
+    const admissions = unwrap(admData);
 
-      // Staff + Non-staff
-      var staffN = 0, nonStaffN = 0;
-      try {
-        var st = await tryGet(['/api/staff', '/api/employees?type=staff', '/api/teachers']);
-        staffN = unwrap(st).length;
-      } catch (_) {}
-      try {
-        var ns = await tryGet(['/api/non-staff', '/api/employees?type=non-staff']);
-        nonStaffN = unwrap(ns).length;
-      } catch (_) {}
-      document.getElementById('statStaff').textContent =
-        (staffN + nonStaffN) > 0 ? (staffN + nonStaffN) : '—';
+    // Only accepted admissions
+    const acceptedAdmissions = admissions.filter(a =>
+        String(a.status).toLowerCase() === "accepted"
+    );
 
+    // Card count
+    document.getElementById("statAdmissions").textContent =
+        acceptedAdmissions.length;
+
+    // Table
+    renderAdmissions(acceptedAdmissions.slice(0, 10));
+
+    } catch (err) {
+    console.error("Admissions:", err);
+    document.getElementById("statAdmissions").textContent = "0";
+    renderAdmissions([]);
+   }  
+      // Staff
+     try {
+      const staffData = await apiGet('/api/staff');
+      const staff = unwrap(staffData);
+
+      document.getElementById('statStaff').textContent = staff.length;
+     } catch (err) {
+      console.error('Failed to load staff:', err);
+
+      document.getElementById('statStaff').textContent = '0';
+     }
       // Fees
       try {
         var feeData = await tryGet(['/api/payments/summary', '/api/finance/summary', '/api/bills?limit=500']);

@@ -261,24 +261,21 @@
       });
     }
 
+    function api(path, method, body) {
+      return apiSend(path, method, body);
+    }
+
     // Demo store when API is unavailable
     var localStaff = [];
 
     async function loadStaff(query) {
       var body = document.getElementById('staffBody');
+      var path = query
+        ? '/api/staff?search=' + encodeURIComponent(query)
+        : '/api/staff';
+
       try {
-        var path = query
-          ? '/api/teachers?search=' + encodeURIComponent(query)
-          : '/api/teachers';
-        var data;
-        try {
-          data = await apiGet(path);
-        } catch (_) {
-          path = query
-            ? '/api/staff?search=' + encodeURIComponent(query)
-            : '/api/staff';
-          data = await apiGet(path);
-        }
+        var data = await apiGet(path);
         var list = unwrap(data);
         if (!list.length && localStaff.length) list = localStaff;
         render(list);
@@ -328,16 +325,19 @@
       }
       body.innerHTML = list.map(function (s) {
         var id = s._id || s.id || '';
-        var status = String(s.status || 'active').toLowerCase();
+        var statusValue = s.status || (s.active === false ? 'inactive' : 'active');
+        var status = String(statusValue).toLowerCase();
         var role = s.role || s.position || 'Teacher';
+        var subject = s.subject || s.department || '—';
+        var pay = Number(s.basicPay || s.basic_pay || s.salary || 0);
         return '<tr>' +
           '<td><strong>' + (s.name || '—') + '</strong></td>' +
           '<td><span class="role-badge">' + role + '</span></td>' +
-          '<td>' + (s.subject || s.department || '—') + '</td>' +
+          '<td>' + subject + '</td>' +
           '<td>' + formatClasses(s) + '</td>' +
           '<td>' + (s.phone || '—') + '</td>' +
-          '<td>KSh ' + fmtMoney(s.basicPay || s.salary || 0) + '</td>' +
-          '<td><span class="badge ' + status + '">' + (s.status || 'Active') + '</span></td>' +
+          '<td>KSh ' + fmtMoney(pay) + '</td>' +
+          '<td><span class="badge ' + status + '">' + (statusValue || 'Active') + '</span></td>' +
           '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button class="btn-sm" onclick="assignClasses(\'' + id + '\',\'' + (s.name || '').replace(/'/g, "\\'") + '\')">Assign Class</button>' +
             '<a class="btn-sm" href="/Portal/admin/payroll.html">Payroll</a>' +
@@ -359,22 +359,19 @@
         name: (fd.get('name') || '').trim(),
         role: fd.get('role'),
         position: fd.get('role'),
-        subject: (fd.get('subject') || '').trim(),
-        classes: classes,
-        assignedClasses: classes,
-        classLevels: classes,
+        department: (fd.get('subject') || '').trim() || null,
+        subject: (fd.get('subject') || '').trim() || null,
         phone: (fd.get('phone') || '').trim(),
-        email: (fd.get('email') || '').trim(),
-        employeeNo: (fd.get('employeeNo') || '').trim(),
+        email: (fd.get('email') || '').trim() || '',
+        employeeNo: (fd.get('employeeNo') || '').trim() || null,
         basicPay: Number(fd.get('basicPay') || 0),
-        salary: Number(fd.get('basicPay') || 0),
         allowances: Number(fd.get('allowances') || 0),
         status: fd.get('status') || 'active',
-        dateJoined: fd.get('dateJoined') || undefined,
-        type: 'staff'
+        active: (fd.get('status') || 'active') === 'active',
+        dateJoined: fd.get('dateJoined') || undefined
       };
 
-      if (!payload.name || !payload.role || !payload.phone || !payload.basicPay) {
+      if (!payload.name || !payload.role || !payload.phone) {
         errEl.textContent = 'Please fill all required fields (*).';
         errEl.classList.add('show');
         return;
@@ -385,18 +382,11 @@
       btn.textContent = 'Saving...';
 
       try {
-        // Prefer /api/teachers (matches your server routes), then /api/staff
-        var saved = null;
-        try {
-          saved = await apiSend('/api/teachers', 'POST', payload);
-        } catch (_) {
-          saved = await apiSend('/api/staff', 'POST', payload);
-        }
+        await apiSend('/api/staff', 'POST', payload);
         showToast('Staff member added: ' + payload.name);
         e.target.reset();
         await loadStaff();
       } catch (err) {
-        // Local fallback so admin can still work offline
         payload._id = 'local-' + Date.now();
         localStaff.unshift(payload);
         showToast('Saved locally (API error: ' + err.message + '). Will sync when API works.');
@@ -413,13 +403,9 @@
     async function deleteStaff(id) {
       if (!confirm('Remove this staff member?')) return;
       try {
-        try {
-          await apiSend('/api/teachers/' + encodeURIComponent(id), 'DELETE');
-        } catch (_) {
-          await apiSend('/api/staff/' + encodeURIComponent(id), 'DELETE');
-        }
+        await apiSend('/api/staff/' + encodeURIComponent(id), 'DELETE');
         showToast('Staff deleted');
-        loadStaff(document.getElementById('search').value.trim());
+        await loadStaff(document.getElementById('search').value.trim());
       } catch (e) {
         if (String(id).indexOf('local-') === 0) {
           localStaff = localStaff.filter(function (s) { return s._id !== id; });
@@ -458,27 +444,20 @@
       var classes = current.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean);
       var payload = { classes: classes, assignedClasses: classes, classLevels: classes };
       try {
-        try {
-          await apiSend('/api/teachers/' + encodeURIComponent(id), 'PATCH', payload);
-        } catch (_) {
-          try {
-            await apiSend('/api/teachers/' + encodeURIComponent(id) + '/classes', 'PUT', payload);
-          } catch (_) {
-            await apiSend('/api/staff/' + encodeURIComponent(id), 'PATCH', payload);
-          }
-        }
+        await apiSend('/api/staff/' + encodeURIComponent(id), 'PATCH', payload);
         showToast('Classes updated for ' + name);
-        loadStaff(document.getElementById('search').value.trim());
+        await loadStaff(document.getElementById('search').value.trim());
       } catch (e) {
-        // update local if present
         for (var i = 0; i < localStaff.length; i++) {
           if (localStaff[i]._id === id) {
             localStaff[i].classes = classes;
+            localStaff[i].assignedClasses = classes;
+            localStaff[i].classLevels = classes;
             break;
           }
         }
         showToast('Could not save to API: ' + e.message);
-        loadStaff(document.getElementById('search').value.trim());
+        await loadStaff(document.getElementById('search').value.trim());
       }
     }
 

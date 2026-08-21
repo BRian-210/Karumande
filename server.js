@@ -54,16 +54,19 @@ const studentRoutes = loadRoute('./src/routes/students', 'students', { optional:
 const billRoutes = loadRoute('./src/routes/bills', 'bills', { optional: true });
 const paymentRoutes = loadRoute('./src/routes/payments', 'payments', { optional: true });
 const feeStructureRoutes = loadRoute('./src/routes/feestructures', 'fee structures');
-const resultRoutes = loadRoute('./src/routes/results', 'results', { optional: true });
+const resultRoutes = loadRoute('./src/routes/results', 'results');
+const teacherRoutes = loadRoute('./src/routes/teachers', 'teachers', { optional: true });
 const announcementRoutes = loadRoute('./src/routes/announcements', 'announcements');
 const contentRoutes = loadRoute('./src/routes/content', 'content');
 const reportRoutes = loadRoute('./src/routes/reports', 'reports', { optional: true });
 const admissionRoutes = loadRoute('./src/routes/admissions', 'admissions', { optional: true });
-const teachersRoutes = loadRoute('./src/routes/teachers', 'teachers', { optional: true });
+const staffRoutes = loadRoute('./src/routes/staff', 'staff', { optional: true });
 const settingsRoutes = loadRoute('./src/routes/settings', 'settings');
 const galleryRoutes = loadRoute('./src/routes/gallery', 'gallery');
 const contactRoutes = loadRoute('./src/routes/contact', 'contact');
 const feeBalanceRoutes = loadRoute('./src/routes/feeBalances', 'fee balances');
+const messageRoutes = loadRoute('./src/routes/messages', 'messages');
+const usersRoutes = loadRoute('./src/routes/users', 'users', { optional: true });
 
 // Middleware
 const { requireAuth, requireRole, enforceMustChangePassword } = require('./src/middleware/auth');
@@ -181,6 +184,19 @@ app.use('/admin', express.static(path.join(__dirname, 'Portal', 'admin')));
 
 // Fee Balances routes
 app.use('/api/fee-balances', feeBalanceRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/messages/sent', messageRoutes);
+app.use('/api/messages/sms', messageRoutes);
+app.use('/api/messages/send', messageRoutes);
+app.use('/api/sms', messageRoutes);
+app.use('/api/sms/send', messageRoutes);
+app.use('/api/notifications', messageRoutes);
+app.use('/api/students', authenticate, studentRoutes);
+app.use('/api/admin/students', authenticate, studentRoutes);
+app.use('/api/users', authenticate, usersRoutes);
+app.use('/api/payments', authenticate, paymentRoutes);
+app.use('/api/finance', authenticate, paymentRoutes);
+app.use('/api/teachers', authenticate, teacherRoutes);
 
 // Health Check
 // ========================
@@ -238,14 +254,13 @@ app.post('/api/webhook/payments', express.raw({ type: 'application/json' }), asy
 // ========================
 // Protected Routes
 // ========================
-app.use('/api/students', authenticate, mustChangePassword, authorize('admin', 'teacher', 'parent'), studentRoutes);
+app.use('/api/students', authenticate, mustChangePassword, authorize('admin', 'staff', 'parent'), studentRoutes);
 app.use('/api/bills', authenticate, mustChangePassword, authorize('admin', 'accountant'), billRoutes);
-app.use('/api/payments', paymentRoutes);
 app.use('/api/fee-structures', authenticate, mustChangePassword, authorize('admin', 'accountant'), feeStructureRoutes);
 app.use('/api/results', authenticate, mustChangePassword, authorize('admin', 'teacher', 'student', 'parent'), resultRoutes);
 app.use('/api/content', authenticate, mustChangePassword, authorize('admin', 'teacher'), contentRoutes);
 app.use('/api/reports', authenticate, mustChangePassword, authorize('admin', 'accountant'), reportRoutes);
-app.use('/api/teachers', authenticate, mustChangePassword, authorize('admin', 'teacher'), teachersRoutes);
+app.use('/api/staff', staffRoutes);
 // Site settings (logo upload etc.)
 app.use('/api/settings', authenticate, mustChangePassword, authorize('admin'), settingsRoutes);
 
@@ -315,10 +330,20 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 3000;
     const server = app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Server running on http://localhost:${PORT}/`);
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(`Frontend served from: ${path.join(__dirname, 'Public')}`);
       console.log(`Admin Login: http://localhost:${PORT}/Portal/admin/login.html`);
+    });
+
+    server.on('error', async (err) => {
+      if (err && err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use. Please stop the process using that port or set PORT to a different value.`);
+      } else {
+        console.error('Server error during startup:', err);
+      }
+      await disconnectDB();
+      process.exit(1);
     });
 
     // Align with common load balancer / reverse proxy defaults (e.g. Render) and avoid hung sockets

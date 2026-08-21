@@ -6,317 +6,126 @@
   <title>Parent / Student Portal | Karumande Link School</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: #f0f2f5;
-      color: #333;
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f0f2f5; color: #333; min-height: 100vh; display: flex; flex-direction: column;
     }
-
-    /* Header */
-    header {
-      background: #1a56a0;
-      color: #fff;
-      padding: 0 20px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+    .top-nav {
+      background: #1a56a0; height: 52px; display: flex; align-items: center;
+      padding: 0 12px 0 8px; gap: 4px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
     }
-    .header-container {
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .nav-apps {
+      display: flex; align-items: center; gap: 6px; padding: 0 10px; color: #fff;
+      font-size: 12px; font-weight: 600; cursor: pointer; height: 100%; white-space: nowrap;
     }
-    .header-title {
-      font-size: 17px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .nav-apps:hover { background: rgba(255,255,255,.12); }
+    .nav-apps svg { width: 20px; height: 20px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 100%;
+      color: rgba(255,255,255,.9); font-size: 14px; font-weight: 500; cursor: pointer;
+      text-decoration: none; position: relative; white-space: nowrap;
     }
-    .header-title svg { width: 22px; height: 22px; }
+    .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .nav-item.active { color: #fff; font-weight: 600; }
+    .nav-item.active::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: #fff; border-radius: 3px 3px 0 0;
+    }
+    .nav-item svg { width: 18px; height: 18px; opacity: .9; }
+    .nav-search { flex: 1; max-width: 320px; margin-left: 12px; position: relative; display: flex; gap: 6px; align-items: center; }
+    .nav-search input {
+      flex: 1; height: 34px; border: none; border-radius: 20px; padding: 0 14px 0 36px;
+      font-size: 13px; background: #fff; outline: none;
+    }
+    .nav-search > svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: #888; pointer-events: none;
+    }
+    .nav-search .search-btn {
+      height: 34px; padding: 0 14px; border: none; border-radius: 6px;
+      background: rgba(255,255,255,.2); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .nav-search .search-btn:hover { background: rgba(255,255,255,.3); }
+    .nav-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: #e0e7ff; margin-left: 12px;
+      overflow: hidden; border: 2px solid rgba(255,255,255,.5); flex-shrink: 0;
+    }
+    .topbar-actions { margin-left: 8px; }
     .logout-btn {
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      background: rgba(255,255,255,.15); color: #fff; border: none; border-radius: 6px;
+      padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 500;
     }
-    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+    .logout-btn:hover { background: rgba(255,255,255,.25); }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 24px 16px 60px;
-    }
-
-    /* Child selector */
-    .child-selector {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    .child-selector label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #555;
-    }
-    .child-selector select {
-      height: 36px;
-      border: 1px solid #d1d5db;
-      border-radius: 5px;
-      padding: 0 12px;
-      font-size: 14px;
-      min-width: 200px;
-      outline: none;
-    }
-    .child-selector select:focus { border-color: #1a56a0; }
-    .child-selector small {
-      font-size: 12px;
-      color: #888;
-    }
-
-    /* Summary cards */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 16px 18px;
-    }
-    .card h3 {
-      font-size: 11px;
-      font-weight: 700;
-      color: #888;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 16px;
-      font-weight: 600;
-      color: #222;
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .badge.paid { background: #dcfce7; color: #166534; }
-    .badge.partial { background: #fef9c3; color: #854d0e; }
-    .badge.unpaid { background: #fee2e2; color: #991b1b; }
-    .badge.unknown { background: #f1f5f9; color: #64748b; }
-    .badge.success { background: #dcfce7; color: #166534; }
-    .badge.pending { background: #e0f2fe; color: #0369a1; }
-
-    /* Sections */
-    section {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    section h2 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #222;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    section h2 svg { width: 18px; height: 18px; color: #1a56a0; }
-
-    .table-container { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    thead {
-      background: #4a6274;
-      color: #fff;
-    }
-    th {
-      padding: 10px 12px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #eee;
-      color: #333;
-      white-space: nowrap;
-    }
-    tbody tr:nth-child(even) { background: #f8f9fc; }
-    tbody tr:hover { background: #f0f4ff; }
-    .text-center { text-align: center; color: #888; }
-
-    /* Payment form */
-    .payment-form { margin-top: 8px; }
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #555;
-      margin-bottom: 4px;
-    }
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      height: 38px;
-      border: 1px solid #d1d5db;
-      border-radius: 5px;
-      padding: 0 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    .form-group input:focus,
-    .form-group select:focus { border-color: #1a56a0; }
-
+    .main { flex: 1; padding: 24px 28px 48px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .page-title { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #666; margin-bottom: 20px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 5px;
+      font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; text-decoration: none;
     }
-    .btn.primary {
-      background: #1a56a0;
-      color: #fff;
-    }
-    .btn.primary:hover { background: #154a8a; }
-    .btn.primary:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
+    .btn-primary { background: #1a56a0; color: #fff; border-color: #1a56a0; }
+    .btn-primary:hover { background: #154a8a; }
+    .btn-outline { background: #fff; color: #444; border-color: #d1d5db; }
+    .btn-outline:hover { background: #f5f7fa; }
+    .view-btn { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .view-btn:hover { background: #bae6fd; }
+    .edit-btn { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
+    .edit-btn:hover { background: #fde68a; }
+    .fees-btn { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .fees-btn:hover { background: #bbf7d0; }
+    .delete-btn { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .delete-btn:hover { background: #fecaca; }
 
-    .payment-info {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid #eee;
-      font-size: 13px;
-      color: #444;
-      line-height: 1.6;
-    }
-    .payment-info h4 {
-      font-size: 14px;
-      margin-bottom: 8px;
-      color: #222;
-    }
-    .payment-info h5 {
-      font-size: 13px;
-      margin: 12px 0 6px;
-      color: #555;
-    }
-    .payment-info ul {
-      margin-left: 18px;
-    }
-    .payment-info li { margin-bottom: 6px; }
-    .payment-info .note {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: #fef9c3;
-      border-radius: 6px;
-      font-size: 12.5px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; }
+    .stat .n { font-size: 24px; font-weight: 700; color: #1a56a0; }
+    .stat .l { font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
 
-    /* Announcements */
-    .announcements { display: flex; flex-direction: column; gap: 12px; }
-    .announcement-item {
-      padding: 14px 16px;
-      background: #f8f9fc;
-      border: 1px solid #e8ecf4;
-      border-radius: 8px;
-      border-left: 4px solid #1a56a0;
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead { background: #4a6274; color: #fff; }
+    th { padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eee; white-space: nowrap; }
+    tbody tr:hover { background: #f0f4ff; }
+    .class-header td {
+      background: #e3f2fd !important; font-weight: 700; font-size: 14px; padding: 12px;
+      color: #1a56a0; border-bottom: 1px solid #bbdefb;
     }
-    .announcement-item h4 {
-      font-size: 14px;
-      font-weight: 600;
-      color: #222;
-      margin-bottom: 4px;
-    }
-    .announcement-item .date {
-      font-size: 11px;
-      color: #888;
-      margin-bottom: 6px;
-    }
-    .announcement-item p {
-      font-size: 13px;
-      color: #555;
-      line-height: 1.5;
-    }
-    .loading-placeholder {
-      text-align: center;
-      color: #888;
-      padding: 20px;
-      font-size: 14px;
-    }
+    .class-header .count { font-weight: 500; color: #555; font-size: 12px; }
 
-    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #1a1a1a;
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
-      z-index: 200;
-      max-width: 320px;
+      position: fixed; bottom: 24px; right: 24px; background: #1a1a1a; color: #fff;
+      padding: 12px 20px; border-radius: 8px; font-size: 13px; opacity: 0;
+      transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 200; max-width: 320px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 600px) {
-      .cards { grid-template-columns: 1fr 1fr; }
-      .form-row { grid-template-columns: 1fr; }
+    /* Fees modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 10px; padding: 24px; width: 90%; max-width: 420px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: #666; margin-bottom: 14px; }
+    .modal input {
+      width: 100%; height: 40px; border: 1px solid #d1d5db; border-radius: 6px;
+      padding: 0 12px; font-size: 14px; margin-bottom: 16px; outline: none;
+    }
+    .modal input:focus { border-color: #1a56a0; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    @media (max-width: 800px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .nav-item span { display: none; }
     }
   </style>
 </head>
@@ -345,8 +154,7 @@
     <div class="child-selector" id="childSelector">
       <label for="childSelect">Viewing profile for:</label>
       <select id="childSelect" onchange="switchChild()">
-        <option value="0">Jane Wanjiku – Grade 1</option>
-        <option value="1">Brian Otieno – Grade 3</option>
+        <option value="">No children available</option>
       </select>
       <small>Switch between your children</small>
     </div>
@@ -504,73 +312,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Sample children data
-    const children = [
-      {
-        name: 'Jane Wanjiku',
-        cls: 'Grade 1',
-        admission: 'KL-2023-001',
-        balance: 3200,
-        status: 'partial',
-        accountRef: 'Jane Wanjiku Grade 1',
-        fees: [
-          { term: 'Term 1 2026', total: 9500, paid: 6300, balance: 3200, status: 'partial' },
-          { term: 'Term 3 2025', total: 9500, paid: 9500, balance: 0, status: 'paid' },
-          { term: 'Term 2 2025', total: 9500, paid: 9500, balance: 0, status: 'paid' },
-        ],
-        payments: [
-          { date: '15/01/2026', amount: 3000, method: 'M-Pesa (Equity)', status: 'success' },
-          { date: '10/01/2026', amount: 3300, method: 'KCB Paybill', status: 'success' },
-          { date: '05/09/2025', amount: 9500, method: 'M-Pesa (Fortune)', status: 'success' },
-        ],
-        results: [
-          { term: 'Term 2 2025', subject: 'English', marks: 78, grade: 'B', remarks: 'Good' },
-          { term: 'Term 2 2025', subject: 'Mathematics', marks: 85, grade: 'A', remarks: 'Excellent' },
-          { term: 'Term 2 2025', subject: 'Environment', marks: 72, grade: 'B', remarks: 'Good' },
-          { term: 'Term 2 2025', subject: 'CRE', marks: 88, grade: 'A', remarks: 'Excellent' },
-        ]
-      },
-      {
-        name: 'Brian Otieno',
-        cls: 'Grade 3',
-        admission: 'KL-2021-045',
-        balance: 0,
-        status: 'paid',
-        accountRef: 'Brian Otieno Grade 3',
-        fees: [
-          { term: 'Term 1 2026', total: 9500, paid: 9500, balance: 0, status: 'paid' },
-          { term: 'Term 3 2025', total: 9500, paid: 9500, balance: 0, status: 'paid' },
-        ],
-        payments: [
-          { date: '08/01/2026', amount: 9500, method: 'KCB Paybill', status: 'success' },
-          { date: '12/09/2025', amount: 9500, method: 'M-Pesa (Equity)', status: 'success' },
-        ],
-        results: [
-          { term: 'Term 2 2025', subject: 'English', marks: 65, grade: 'C', remarks: 'Average' },
-          { term: 'Term 2 2025', subject: 'Mathematics', marks: 70, grade: 'B', remarks: 'Good' },
-          { term: 'Term 2 2025', subject: 'Environment', marks: 68, grade: 'C', remarks: 'Fair' },
-          { term: 'Term 2 2025', subject: 'CRE', marks: 80, grade: 'A', remarks: 'Very Good' },
-        ]
-      }
-    ];
-
-    const announcements = [
-      {
-        title: 'Term 1 2026 Opening',
-        date: '5 January 2026',
-        body: 'School opens on 6th January 2026. All fees for Term 1 should be cleared or arrangements made with the accounts office before the start of the term.'
-      },
-      {
-        title: 'Parent-Teacher Meeting',
-        date: '20 January 2026',
-        body: 'A parent-teacher meeting will be held on Saturday 25th January from 9:00 AM. All parents are encouraged to attend.'
-      },
-      {
-        title: 'Sports Day',
-        date: '28 January 2026',
-        body: 'Annual sports day is scheduled for 14th February 2026. Learners should come in sports attire. More details will be shared via SMS.'
-      }
-    ];
+    const children = [];
+    const announcements = [];
 
     function fmt(n) {
       return Number(n).toLocaleString('en-KE');
@@ -583,6 +326,23 @@
 
     function loadChild(idx) {
       const c = children[idx];
+      if (!c) {
+        document.getElementById('studentName').textContent = '—';
+        document.getElementById('studentClass').textContent = '—';
+        document.getElementById('studentAdmission').textContent = '—';
+        document.getElementById('feeBalance').textContent = 'KES —';
+        document.getElementById('feeStatus').className = 'badge unknown';
+        document.getElementById('feeStatus').textContent = '—';
+        document.getElementById('feesTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">No fee records available.</td></tr>';
+        document.getElementById('paymentsTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">No payment history available.</td></tr>';
+        document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">No results available yet.</td></tr>';
+        document.getElementById('selectedAccountRef').textContent = '—';
+        document.getElementById('equityAccount').textContent = '—';
+        document.getElementById('kcbAccount').textContent = '—';
+        document.getElementById('fortuneAccount').textContent = '—';
+        document.getElementById('paymentAmount').value = '';
+        return;
+      }
       document.getElementById('studentName').textContent = c.name;
       document.getElementById('studentClass').textContent = c.cls;
       document.getElementById('studentAdmission').textContent = c.admission;
@@ -635,6 +395,10 @@
 
     function switchChild() {
       const idx = parseInt(document.getElementById('childSelect').value, 10);
+      if (Number.isNaN(idx) || !children[idx]) {
+        showToast('No child profile selected');
+        return;
+      }
       loadChild(idx);
       showToast('Switched to ' + children[idx].name);
     }
@@ -673,16 +437,22 @@
     }
 
     // Announcements
-    document.getElementById('announcementsContainer').innerHTML = announcements.map(a => `
-      <div class="announcement-item">
-        <h4>${a.title}</h4>
-        <div class="date">${a.date}</div>
-        <p>${a.body}</p>
-      </div>
-    `).join('');
+    document.getElementById('announcementsContainer').innerHTML = announcements.length
+      ? announcements.map(a => `
+          <div class="announcement-item">
+            <h4>${a.title}</h4>
+            <div class="date">${a.date}</div>
+            <p>${a.body}</p>
+          </div>
+        `).join('')
+      : '<div class="announcement-item"><h4>No announcements</h4><p>There are no school announcements at the moment.</p></div>';
 
     // Init
-    loadChild(0);
+    if (children.length) {
+      loadChild(0);
+    } else {
+      loadChild(-1);
+    }
     updatePaybillInfo();
 
     let toastTimer;

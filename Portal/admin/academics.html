@@ -213,12 +213,23 @@
         <div class="assess-left">
           <h3>Choose Lesson to Assess</h3>
           <div class="form-row"><label>Year</label><select><option>2026</option><option>2025</option><option>2024</option></select></div>
-          <div class="form-row"><label>Class</label><select id="assess-class"><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option></select></div>
+          <div class="form-row"><label>Class</label><select id="assess-class"><option>PlayGroup</option>
+            <option>PP1</option>
+            <option>PP2</option>
+            <option>Grade 1</option>
+            <option>Grade 2</option>
+            <option>Grade 3</option>
+            <option>Grade 4</option>
+            <option>Grade 5</option>
+            <option>Grade 6</option>
+            <option>Grade 7</option>
+            <option>Grade 8</option>
+            <option>Grade 9</option></select></div>
           <div class="lesson-list">
             <div class="lesson-item" data-lesson="English"><div class="name">English</div><div class="meta">CBC</div></div>
-            <div class="lesson-item" data-lesson="Mathematics"><div class="name">Mathematics</div><div class="meta">CBC</div></div>
-            <div class="lesson-item" data-lesson="Environment"><div class="name">Environment</div><div class="meta">CBC</div></div>
-            <div class="lesson-item" data-lesson="CRE"><div class="name">Christian Religious Education</div><div class="meta">CBC</div></div>
+            <div class="lesson-item" data-lesson="Mathematics"><div class="name">Mathematics</div><div class="meta">CBE</div></div>
+            <div class="lesson-item" data-lesson="Environment"><div class="name">Environment</div><div class="meta">CBE</div></div>
+            <div class="lesson-item" data-lesson="CRE"><div class="name">Christian Religious Education</div><div class="meta">CBE</div></div>
           </div>
         </div>
         <div class="assess-right">
@@ -251,10 +262,18 @@
         <div class="results-header"><h2>Student Results</h2></div>
         <div class="filters">
           <select id="result-class"><option value="">Select Class</option>
-            <option>PlayGroup</option><option>PP1</option><option>PP2</option>
-            <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
-            <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
-            <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+            <option>PlayGroup</option>
+            <option>PP1</option>
+            <option>PP2</option>
+            <option>Grade 1</option>
+            <option>Grade 2</option>
+            <option>Grade 3</option>
+            <option>Grade 4</option>
+            <option>Grade 5</option>
+            <option>Grade 6</option>
+            <option>Grade 7</option>
+            <option>Grade 8</option>
+            <option>Grade 9</option>
           </select>
           <select id="result-term"><option value="">Select Term</option><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
           <button class="btn-load" id="loadResultsBtn">Load Results</button>
@@ -423,16 +442,6 @@
     document.getElementById('progLoad').onclick=loadProgression;
     document.getElementById('progRefresh').onclick=loadProgression;
 
-    // CBC Results with teacher column
-    var sampleResults={
-      'Grade 1|Term 1':[
-        {name:'Jane Wanjiku',adm:'KL-2023-001',subject:'English',max:100,score:78},
-        {name:'Jane Wanjiku',adm:'KL-2023-001',subject:'Mathematics',max:100,score:85},
-        {name:'Brian Otieno',adm:'KL-2023-002',subject:'English',max:100,score:65},
-        {name:'Brian Otieno',adm:'KL-2023-002',subject:'Mathematics',max:100,score:70}
-      ]
-    };
-
     function teacherFor(cls,subject){
       var info=teacherMapCache[cls]||{classTeacher:null,bySubject:{}};
       return info.bySubject[subject]||info.classTeacher||'—';
@@ -454,11 +463,14 @@
         data=data.filter(function(r){return(!r.classLevel||r.classLevel===cls)&&(!r.term||String(r.term).indexOf(term)>=0)});
         if(data.length)data=data.map(function(r){return{name:r.studentName||r.name||'—',adm:r.admissionNumber||'',subject:r.subject||'',max:r.maxScore||100,score:r.score!=null?r.score:r.marks}});
       }catch(_){}
-      if(!data.length)data=sampleResults[cls+'|'+term]||[];
       if(!data.length){
-        msg.className='message info';msg.textContent='No results — empty template shown';
-        data=[{name:'Student A',adm:'KL-001',subject:'English',max:100,score:''},{name:'Student A',adm:'KL-001',subject:'Mathematics',max:100,score:''}];
-      } else {msg.className='message success';msg.textContent='Loaded '+data.length+' entries'}
+        msg.className='message info';msg.textContent='No results available for this class and term.';
+        body.innerHTML='<tr><td colspan="7" style="text-align:center;color:#666;padding:18px;">No results available yet.</td></tr>';
+        document.getElementById('classTitle').textContent=cls+' — '+term;
+        section.classList.add('visible');
+        return;
+      }
+      msg.className='message success';msg.textContent='Loaded '+data.length+' entries';
       body.innerHTML=data.map(function(r){
         return '<tr><td>'+r.name+'</td><td>'+r.adm+'</td><td>'+r.subject+'</td><td style="font-size:12px;color:#555">'+teacherFor(cls,r.subject)+'</td><td>'+r.max+'</td>'+
           '<td><input type="number" class="score-input" min="0" max="'+r.max+'" value="'+(r.score!=null?r.score:'')+'"/></td>'+

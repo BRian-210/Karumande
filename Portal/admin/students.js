@@ -48,14 +48,15 @@ async function loadStudentStats() {
     document.getElementById('totalStudents').textContent = summary.total || 0;
     document.getElementById('totalBoys').textContent = summary.boys || 0;
     document.getElementById('totalGirls').textContent = summary.girls || 0;
-    document.getElementById('newAdmissions').textContent = summary.new2026 || 0;
+    document.getElementById('newAdmissions').textContent = summary.newThisYear || summary.new_this_year || 0;
 
     // Fetch grade breakdown
     const gradeRes = await fetch(`${API_BASE}/api/students/by-grade`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     if (!gradeRes.ok) throw new Error(`Failed to load grade data: ${gradeRes.status} - ${await gradeRes.text()}`);
-    const grades = await gradeRes.json();
+    const gradePayload = await gradeRes.json();
+    const grades = Array.isArray(gradePayload.data) ? gradePayload.data : gradePayload;
 
     const tbody = document.getElementById('gradeTableBody');
     tbody.innerHTML = '';
@@ -64,56 +65,20 @@ async function loadStudentStats() {
     grades.forEach(g => {
       const boys = g.boys || 0;
       const girls = g.girls || 0;
-      const total = boys + girls;
+      const total = g.total || boys + girls;
       grandTotal += total;
       const percentage = summary.total ? ((total / summary.total) * 100).toFixed(1) : '0';
       addRow(tbody, [g.grade || 'Unknown', boys, girls, total, `${percentage}%`]);
     });
 
-    // Add total row
-    addRow(tbody, [summary.boys || 0, summary.girls || 0, summary.total || grandTotal, '100%'], true);
+    addRow(tbody, ['Total', summary.boys || 0, summary.girls || 0, summary.total || grandTotal, '100%'], true);
 
     document.getElementById('gradeLoading').style.display = 'none';
 
   } catch (err) {
     console.error('Error loading student data:', err);
-    showError(`Failed to load data (${err.message}). Showing demo data.`);
-    showDemoData();
+    showError(`Failed to load database data (${err.message}).`);
   }
-}
-
-// Demo data fallback
-function showDemoData() {
-  document.getElementById('totalStudents').textContent = '245';
-  document.getElementById('totalBoys').textContent = '118';
-  document.getElementById('totalGirls').textContent = '127';
-  document.getElementById('newAdmissions').textContent = '35';
-
-  const tbody = document.getElementById('gradeTableBody');
-  tbody.innerHTML = '';
-  const demoGrades = [
-    { grade: 'PlayGroup', boys: 12, girls: 14 },
-    { grade: 'PP1', boys: 15, girls: 16 },
-    { grade: 'PP2', boys: 18, girls: 17 },
-    { grade: 'Grade 1', boys: 16, girls: 18 },
-    { grade: 'Grade 2', boys: 17, girls: 19 },
-    { grade: 'Grade 3', boys: 14, girls: 15 },
-    { grade: 'Grade 4', boys: 16, girls: 14 },
-    { grade: 'Grade 5', boys: 13, girls: 12 },
-    { grade: 'Grade 6', boys: 15, girls: 16 },
-    { grade: 'Grade 7', boys: 12, girls: 14 },
-    { grade: 'Grade 8', boys: 14, girls: 13 },
-    { grade: 'Grade 9', boys: 11, girls: 13 }
-  ];
-  const total = 245;
-
-  demoGrades.forEach(g => {
-    const subtotal = g.boys + g.girls;
-    const percentage = ((subtotal / total) * 100).toFixed(1);
-    addRow(tbody, [g.grade, g.boys, g.girls, subtotal, `${percentage}%`]);
-  });
-
-  addRow(tbody, [118, 127, 245, '100%'], true);
 }
 
 // Logout
@@ -136,15 +101,6 @@ document.getElementById('mobileToggle').addEventListener('click', () => {
 window.addEventListener('load', () => {
   updateCurrentDate();
   loadStudentStats();
-
-  // Timeout fallback
-  setTimeout(() => {
-    const gradeLoading = document.getElementById('gradeLoading');
-    if (gradeLoading && gradeLoading.style.display !== 'none') {
-      showDemoData();
-      gradeLoading.style.display = 'none';
-    }
-  }, 5000);
 
   // Optional auto-refresh
   // setInterval(loadStudentStats, 300000);

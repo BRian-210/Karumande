@@ -775,23 +775,23 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
       <span>MY SCHOOL APPS</span>
     </div>
-    <a href="#" class="nav-item active">
+    <a href="/Portal/admin/Dashboard.html" class="nav-item active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
       <span>Home</span>
     </a>
-    <a href="#" class="nav-item">
+    <a href="/Portal/admin/students.html" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
       <span>Students</span>
     </a>
-    <a href="#" class="nav-item">
+    <a href="/Portal/admin/staff.html" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
       <span>Payroll</span>
     </a>
-    <a href="#" class="nav-item">
+    <a href="/Portal/admin/messages.html" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
       <span>Messages</span>
     </a>
-    <a href="#" class="nav-item">
+    <a href="/Portal/admin/reports.html" class="nav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
       <span>Reports</span>
     </a>
@@ -1126,73 +1126,109 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Sample payments data matching the screenshot
-    const payments = [
-      { payee: "Jane Chebet", amount: "46,881.75", type: "Payslip", ref: "CHQ:008107", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Patrick Ouma", amount: "46,881.75", type: "Payslip", ref: "CHQ:008112", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Brian Karanja", amount: "46,881.75", type: "Payslip", ref: "CHQ:008103", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Kevin Obiero", amount: "46,881.75", type: "Payslip", ref: "CHQ:008109", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Agnes Atieno", amount: "19,922.00", type: "Payslip", ref: "CHQ:008100", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Sarah Jepkosgei", amount: "46,881.75", type: "Payslip", ref: "CHQ:008113", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Michael Kariuki", amount: "46,881.75", type: "Payslip", ref: "CHQ:008110", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Allan Koech", amount: "12,143.00", type: "Payslip", ref: "CHQ:008101", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Daniel Mutua", amount: "46,881.75", type: "Payslip", ref: "CHQ:008105", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Ann Njeri", amount: "46,881.75", type: "Payslip", ref: "CHQ:008102", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-      { payee: "Dennis Onyango", amount: "46,881.75", type: "Payslip", ref: "CHQ:008106", term: "Term 1 2026", bank: "KCB (Tuition) [123456789]", paid: "18/01/2026 10:44 AM" },
-    ];
+    const token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
+    let payments = [];
+    let feeStructures = [];
+
+    function apiJson(url, options = {}) {
+      const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
+      if (token) headers.Authorization = 'Bearer ' + token;
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      return fetch(url, Object.assign({}, options, { headers })).then(async function (res) {
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.message || ('Request failed: ' + res.status));
+        return data;
+      });
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function mapPaymentRow(item) {
+      const student = item.student || {};
+      const bill = item.bill || {};
+      return {
+        payee: student.name || 'Student',
+        amount: 'KSh ' + formatMoney(item.amount || 0),
+        type: item.status || 'pending',
+        ref: item.transactionId || item.checkoutRequestId || item.merchantRequestId || '—',
+        term: bill.term || '—',
+        bank: 'DB',
+        paid: item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-KE') : '—'
+      };
+    }
 
     function renderTable(data) {
       const tbody = document.getElementById('payments-body');
-      tbody.innerHTML = data.map(p => `
-        <tr>
-          <td><input type="checkbox" class="row-check" /></td>
-          <td>${p.payee}</td>
-          <td>${p.amount}</td>
-          <td>${p.type}</td>
-          <td>${p.ref}</td>
-          <td>${p.term}</td>
-          <td>${p.bank}</td>
-          <td>${p.paid}</td>
-          <td><a href="#" class="link-action" onclick="showToast('Viewing remittance for ${p.payee}'); return false;">View Remittance</a></td>
-        </tr>
-      `).join('');
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#666;padding:18px;">No payment records available.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(function (p) {
+        return `
+          <tr>
+            <td><input type="checkbox" class="row-check" /></td>
+            <td>${p.payee}</td>
+            <td>${p.amount}</td>
+            <td>${p.type}</td>
+            <td>${p.ref}</td>
+            <td>${p.term}</td>
+            <td>${p.bank}</td>
+            <td>${p.paid}</td>
+            <td><a href="#" class="link-action" onclick="showToast('Viewing remittance for ${p.payee}'); return false;">View Remittance</a></td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    renderTable(payments);
+    async function loadPayments() {
+      try {
+        const response = await apiJson('/api/payments?limit=100');
+        const list = Array.isArray(response.data) ? response.data : [];
+        payments = list.map(mapPaymentRow);
+        renderTable(payments);
+        filterTable();
+      } catch (e) {
+        payments = [];
+        renderTable([]);
+        showToast('Unable to load payments from database: ' + e.message);
+      }
+    }
 
     function filterTable() {
       const q = document.getElementById('search-payments').value.toLowerCase();
-      const filtered = payments.filter(p =>
-        p.payee.toLowerCase().includes(q) ||
-        p.ref.toLowerCase().includes(q) ||
-        p.amount.includes(q) ||
-        p.bank.toLowerCase().includes(q)
-      );
+      const filtered = payments.filter(function (p) {
+        return (p.payee || '').toLowerCase().includes(q) ||
+          (p.ref || '').toLowerCase().includes(q) ||
+          (p.amount || '').toLowerCase().includes(q) ||
+          (p.bank || '').toLowerCase().includes(q);
+      });
       renderTable(filtered);
     }
 
     function toggleSelectAll(cb) {
-      document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked);
+      document.querySelectorAll('.row-check').forEach(function (c) { c.checked = cb.checked; });
     }
 
     // Tabs
-    document.querySelectorAll('.tab').forEach(tab => {
+    document.querySelectorAll('.tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
         this.classList.add('active');
         showToast('Switched to ' + this.textContent);
       });
     });
 
     // Sidebar items + page switching
-    document.querySelectorAll('.side-item').forEach(item => {
+    document.querySelectorAll('.side-item').forEach(function (item) {
       item.addEventListener('click', function (e) {
         e.preventDefault();
-        document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.side-item').forEach(function (i) { i.classList.remove('active'); });
         this.classList.add('active');
         const page = this.dataset.page;
         const panels = document.querySelectorAll('.page-panel');
-        panels.forEach(p => p.classList.remove('active'));
+        panels.forEach(function (p) { p.classList.remove('active'); });
         if (page === 'fee-structure') {
           const target = document.getElementById('page-fee-structure');
           if (target) target.classList.add('active');
@@ -1200,7 +1236,6 @@
           const target = document.getElementById('page-payments');
           if (target) target.classList.add('active');
         } else {
-          // other pages – stay on payments for now, show toast
           const target = document.getElementById('page-payments');
           if (target) target.classList.add('active');
           showToast('Navigated to ' + this.textContent.trim());
@@ -1210,86 +1245,112 @@
       });
     });
 
-    // ========== FEE STRUCTURE ==========
-    let feeStructures = [
-      { cls: 'PlayGroup', tuition: 3500, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'PP1', tuition: 3800, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'PP2', tuition: 3800, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 1', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 2', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 3', tuition: 4100, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 4', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 5', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'Grade 6', tuition: 4300, lunch: 2200, transport: 3000, activity: 200, exam: 0, other: 0 },
-      { cls: 'J.S.S', tuition: 6500, lunch: 2200, transport: 3000, activity: 200, exam: 300, other: 500 },
-    ];
+    async function loadPaymentSummary() {
+      try {
+        const summary = await apiJson('/api/payments/summary');
+        const cards = document.querySelectorAll('.stat-card .value');
+        if (cards[0]) cards[0].innerHTML = formatMoney(summary.totalCollected || 0) + ' <span>KES</span>';
+        if (cards[1]) cards[1].innerHTML = formatMoney(summary.totalSuccess || 0) + ' <span>KES</span>';
+        if (cards[2]) cards[2].innerHTML = '0.00 <span>KES</span>';
+        if (cards[3]) cards[3].innerHTML = '0 days';
+      } catch (e) {
+        const cards = document.querySelectorAll('.stat-card .value');
+        if (cards[0]) cards[0].innerHTML = '0.00 <span>KES</span>';
+        if (cards[1]) cards[1].innerHTML = '0.00 <span>KES</span>';
+        if (cards[2]) cards[2].innerHTML = '0.00 <span>KES</span>';
+        if (cards[3]) cards[3].innerHTML = '0 days';
+      }
+    }
 
+    // ========== FEE STRUCTURE ==========
     function fmt(n) {
-      return Number(n).toLocaleString('en-KE');
+      return Number(n || 0).toLocaleString('en-KE');
+    }
+
+    function normalizeFeeStructure(item) {
+      return {
+        id: item.id || item._id,
+        cls: item.classLevel || item.cls || 'Unknown',
+        term: item.term || 'Term 1',
+        amount: Number(item.amount || 0),
+        description: item.description || ''
+      };
     }
 
     function renderFeeTable() {
       const body = document.getElementById('feeTableBody');
-      body.innerHTML = feeStructures.map((f, i) => {
-        const total = f.tuition + f.lunch + f.transport + f.activity + f.exam + f.other;
+      if (!feeStructures.length) {
+        body.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#666;padding:18px;">No fee structures found in the database.</td></tr>';
+        return;
+      }
+      body.innerHTML = feeStructures.map(function (f) {
+        const total = Number(f.amount || 0);
         return `<tr>
-          <td><strong>${f.cls}</strong></td>
-          <td>${fmt(f.tuition)}</td>
-          <td>${fmt(f.lunch)}</td>
-          <td>${fmt(f.transport)}</td>
-          <td>${fmt(f.activity)}</td>
-          <td>${f.exam ? fmt(f.exam) : '—'}</td>
-          <td>${f.other ? fmt(f.other) : '—'}</td>
+          <td><strong>${f.cls}</strong><div style="font-size:11px;color:#666;">${f.term}</div></td>
+          <td>${fmt(total)}</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
           <td class="total-cell">${fmt(total)}</td>
-          <td><button class="btn-sm danger" onclick="deleteFee(${i})">Delete</button></td>
+          <td><button class="btn-sm" onclick="showToast('Fee structure is managed from the database.'); return false;">View</button></td>
         </tr>`;
       }).join('');
     }
 
-    function addFeeStructure() {
+    async function loadFeeStructures() {
+      try {
+        const data = await apiJson('/api/fee-structures');
+        feeStructures = Array.isArray(data) ? data.map(normalizeFeeStructure) : [];
+        renderFeeTable();
+      } catch (e) {
+        feeStructures = [];
+        renderFeeTable();
+        showToast('Unable to load fee structures from database: ' + e.message);
+      }
+    }
+
+    async function addFeeStructure() {
       const cls = document.getElementById('newClass').value;
-      const tuition = parseInt(document.getElementById('newTuition').value) || 0;
-      const lunch = parseInt(document.getElementById('newLunch').value) || 0;
-      const transport = parseInt(document.getElementById('newTransport').value) || 0;
-      const activity = parseInt(document.getElementById('newActivity').value) || 0;
-      const exam = parseInt(document.getElementById('newExam').value) || 0;
-      const other = parseInt(document.getElementById('newOther').value) || 0;
+      const term = document.getElementById('newTerm').value;
+      const amount = parseFloat(document.getElementById('newTuition').value) || 0;
       if (!cls) {
         showToast('Please select a class');
         return;
       }
-      if (tuition <= 0) {
+      if (!term) {
+        showToast('Please select a term');
+        return;
+      }
+      if (amount <= 0) {
         showToast('Enter a tuition amount');
         return;
       }
-      feeStructures.push({ cls, tuition, lunch, transport, activity, exam, other });
-      renderFeeTable();
-      showToast('Added fee structure for ' + cls);
-      document.getElementById('newClass').value = '';
-      document.getElementById('newTuition').value = '';
-      document.getElementById('newLunch').value = '';
-      document.getElementById('newTransport').value = '';
-      document.getElementById('newActivity').value = '';
-      document.getElementById('newExam').value = '0';
-      document.getElementById('newOther').value = '0';
-    }
-
-    function deleteFee(index) {
-      const name = feeStructures[index].cls;
-      if (confirm('Delete fee structure for ' + name + '?')) {
-        feeStructures.splice(index, 1);
-        renderFeeTable();
-        showToast('Deleted: ' + name);
+      try {
+        await apiJson('/api/fee-structures', {
+          method: 'POST',
+          body: JSON.stringify({ classLevel: cls, term: term, amount: amount, description: 'Created from finance page' })
+        });
+        showToast('Saved fee structure for ' + cls + ' (' + term + ')');
+        document.getElementById('newClass').value = '';
+        document.getElementById('newTerm').value = '';
+        document.getElementById('newTuition').value = '';
+        document.getElementById('newLunch').value = '';
+        document.getElementById('newTransport').value = '';
+        document.getElementById('newActivity').value = '';
+        document.getElementById('newExam').value = '0';
+        document.getElementById('newOther').value = '0';
+        await loadFeeStructures();
+      } catch (e) {
+        showToast('Could not save fee structure: ' + e.message);
       }
     }
 
-    renderFeeTable();
-
     // Top nav items
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('click', function (e) {
-        e.preventDefault();
-        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        document.querySelectorAll('.nav-item').forEach(function (i) { i.classList.remove('active'); });
         this.classList.add('active');
       });
     });
@@ -1325,8 +1386,16 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
     }
+
+    async function initFinancePage() {
+      await loadPaymentSummary();
+      await loadPayments();
+      await loadFeeStructures();
+    }
+
+    initFinancePage();
   </script>
 </body>
 </html>

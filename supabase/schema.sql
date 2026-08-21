@@ -16,6 +16,9 @@ create table if not exists public.users (
   failed_login_attempts integer not null default 0,
   locked_until timestamptz,
   profile_photo text,
+  employee_id text,
+  subjects jsonb not null default '[]'::jsonb,
+  classes_assigned jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -26,6 +29,7 @@ create table if not exists public.students (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   admission_number text unique,
+  user_id uuid unique references public.users(id) on delete set null,
   class_level text not null,
   stream text,
   gender text not null check (gender in ('Male', 'Female', 'Other')),
@@ -41,6 +45,7 @@ create table if not exists public.students (
 );
 
 create index if not exists idx_students_parent_id on public.students(parent_id);
+create index if not exists idx_students_user_id on public.students(user_id);
 create index if not exists idx_students_class_active on public.students(class_level, active);
 
 create table if not exists public.admissions (

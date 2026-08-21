@@ -4,44 +4,523 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Karumande Link School - CBC Primary & Junior School offering safe, nurturing, and competency-based education from Playgroup to Grade 9 in Kirinyaga, Kenya." />
-  <meta name="keywords" content="Karumande Link School, CBC school Kenya, primary school Kirinyaga, junior secondary, safe learning environment" />
+  <meta name="keywords" content="Karumande Link School, CBC school Kenya, primary school Kirinyaga, junior secondary, boarding day school" />
   <meta property="og:title" content="Karumande Link School | CBC Primary & Junior School" />
   <meta property="og:description" content="Discipline, Hardwork Begets Success. Safe, vibrant CBC learning for every child." />
-  <meta property="og:image" content="IMG-20250625-WA0010.jpg" />
-  <meta property="og:url" content="https://karumandelinkschool.ac.ke" />
   <meta property="og:type" content="website" />
   <title>Karumande Link School | CBC Primary & Junior School</title>
-
-  <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --brand: #0b5cab;
+      --brand-2: #4f46e5;
+      --brand-dark: #083d78;
+      --surface: #ffffff;
+      --bg: #f4f7fb;
+      --bg-soft: #eef3fb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.08);
+      --ok: #059669;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.10);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 
-  <link rel="stylesheet" href="style.css" />
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(255,255,255,0.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-container { display: flex; align-items: center; gap: 18px; min-height: 72px; }
+    .burger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 8px;
+    }
+    .burger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px; object-fit: cover;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    }
+    .brand-name { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-motto { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .nav-link {
+      padding: 9px 14px; font-size: 14px; font-weight: 500;
+      color: var(--muted); border-radius: 999px; transition: .18s;
+    }
+    .nav-link:hover { color: var(--text); background: var(--bg-soft); }
+    .nav-pill {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff !important; font-weight: 600;
+      box-shadow: 0 6px 16px rgba(11, 92, 171, 0.22);
+      height: 55px; 
+      padding: 8px 14px;
+    }
+    .nav-pill:hover { filter: brightness(1.05); color: #fff !important; }
+
+    .hero { position: relative; padding: 72px 0 48px; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -20% -10% auto; height: 70%;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(79,70,229,.12), transparent 50%),
+        radial-gradient(ellipse at 80% 10%, rgba(11,92,171,.14), transparent 45%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative; display: grid; grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--brand);
+      background: rgba(11,92,171,0.08);
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .eyebrow::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand);
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; margin-bottom: 16px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lede { font-size: 1.05rem; color: var(--muted); max-width: 36rem; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; transition: .18s transform, .18s box-shadow, .18s background;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; box-shadow: 0 12px 28px rgba(11,92,171,.28);
+    }
+    .btn-ghost {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line); box-shadow: var(--shadow);
+    }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); }
+    .trust-row strong { color: var(--text); font-weight: 700; }
+    .hero-media { position: relative; }
+    .hero-media-card {
+      border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255,255,255,0.6); aspect-ratio: 4/3; background: var(--bg-soft);
+    }
+    .hero-media-card img { width: 100%; height: 100%; object-fit: cover; }
+    .floating-stat {
+      position: absolute; bottom: -18px; left: -18px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px 18px; box-shadow: var(--shadow-lg);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .floating-stat .icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+      display: grid; place-items: center; color: var(--brand); font-size: 16px;
+    }
+    .floating-stat .label { font-size: 12px; color: var(--muted); }
+    .floating-stat .value { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .section { padding: 80px 0; }
+    .section.alt { background: linear-gradient(180deg, #fff 0%, var(--bg) 100%); }
+    .section-header { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+    .section-header h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px;
+    }
+    .section-header p { color: var(--muted); font-size: 1rem; }
+
+    .about-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 40px; align-items: center; }
+    .about-media {
+      border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-lg);
+      aspect-ratio: 4/5; background: var(--bg-soft);
+    }
+    .about-media img { width: 100%; height: 100%; object-fit: cover; }
+    .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); padding: 16px 16px 14px;
+      transition: .2s transform, .2s box-shadow;
+    }
+    .feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .feature-card .fi {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      margin-bottom: 10px; background: linear-gradient(135deg, #eff6ff, #eef2ff);
+      color: var(--brand); font-size: 14px;
+    }
+    .feature-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .cards { display: grid; gap: 16px; }
+    .cards.three { grid-template-columns: repeat(3, 1fr); }
+    .cards.two { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+    .cards.four { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+      transition: .2s transform, .2s box-shadow;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card .tag {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--brand); background: rgba(11,92,171,0.08);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    .announcements { display: grid; gap: 14px; max-width: 860px; margin: 0 auto; }
+    .announcement-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow);
+      border-left: 4px solid var(--brand);
+    }
+    .announcement-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .announcement-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .announcement-card p { font-size: 14px; color: #475569; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow);
+    }
+    .panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+    .checklist { list-style: none; }
+    .checklist li {
+      position: relative; padding: 10px 0 10px 32px; font-size: 14px;
+      border-bottom: 1px solid var(--line); color: #334155;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist li::before {
+      content: ""; position: absolute; left: 0; top: 14px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #d1fae5; box-shadow: inset 0 0 0 5px var(--ok);
+    }
+    .panel p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .gallery-grid figure {
+      margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 1;
+      background: var(--bg-soft); box-shadow: var(--shadow);
+    }
+    .gallery-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .gallery-grid figure:hover img { transform: scale(1.05); }
+
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .contact-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 24px; text-align: center;
+      box-shadow: var(--shadow); transition: .2s transform;
+    }
+    .contact-card:hover { transform: translateY(-2px); }
+    .contact-card .ci {
+      width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #eff6ff, #eef2ff);
+      color: var(--brand); font-size: 18px;
+    }
+    .contact-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .contact-card p, .contact-card a { font-size: 14px; color: var(--muted); }
+    .contact-card a:hover { color: var(--brand); }
+    .contact-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    .map {
+      width: 100%; min-height: 360px; border: 0; border-radius: var(--radius);
+      box-shadow: var(--shadow); background: var(--bg-soft);
+    }
+    .contact-form {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 24px;
+      display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow);
+    }
+    .contact-form label { font-size: 12px; font-weight: 600; color: #475569; margin-top: 8px; }
+    .contact-form input, .contact-form textarea {
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      font-size: 14px; font-family: inherit; outline: none; background: #fafbfc;
+      transition: .15s border-color, .15s background;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      border-color: rgba(11,92,171,0.4); background: #fff;
+      box-shadow: 0 0 0 4px rgba(11,92,171,0.08);
+    }
+    .form-status { font-size: 13px; padding: 10px 12px; border-radius: 10px; display: none; margin-top: 10px; }
+    .form-status.ok { display: block; background: #d1fae5; color: #065f46; }
+    .form-status.err { display: block; background: #fee2e2; color: #991b1b; }
+
+    /* NEW sections */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 8px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px; text-align: center; box-shadow: var(--shadow);
+    }
+    .stat-box .num {
+      font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-box .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    .quote-block {
+      max-width: 800px; margin: 0 auto; text-align: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; padding: 40px 36px; box-shadow: var(--shadow-lg);
+    }
+    .quote-block blockquote {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem); font-weight: 600;
+      letter-spacing: -0.02em; line-height: 1.45; color: var(--text); margin-bottom: 16px;
+    }
+    .quote-block cite { font-style: normal; font-size: 14px; color: var(--muted); font-weight: 500; }
+
+    .timeline { max-width: 720px; margin: 0 auto; display: grid; gap: 0; }
+    .timeline-item {
+      display: grid; grid-template-columns: 28px 1fr; gap: 16px;
+      padding-bottom: 28px; position: relative;
+    }
+    .timeline-item:not(:last-child)::before {
+      content: ""; position: absolute; left: 12px; top: 28px; bottom: 0;
+      width: 2px; background: var(--line);
+    }
+    .timeline-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: 0 0 0 4px rgba(11,92,171,0.12);
+    }
+    .timeline-body h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .timeline-body p { font-size: 14px; color: var(--muted); }
+
+    .message-board {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .msg-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    }
+    .msg-card .who {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .msg-card .avatar {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+      display: grid; place-items: center; color: var(--brand); font-weight: 800; font-size: 14px;
+    }
+    .msg-card .who strong { display: block; font-size: 14px; }
+    .msg-card .who span { font-size: 12px; color: var(--muted); }
+    .msg-card p { font-size: 14px; color: #475569; line-height: 1.6; }
+
+    .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+    .faq details {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); padding: 14px 18px; box-shadow: var(--shadow);
+    }
+    .faq summary {
+      font-weight: 600; font-size: 15px; cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--brand); font-weight: 700; font-size: 18px; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq details p { font-size: 14px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+    .cta-banner {
+      background: linear-gradient(135deg, #0b5cab 0%, #4f46e5 100%);
+      border-radius: 28px; padding: 48px 40px; color: #fff;
+      display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between;
+      box-shadow: 0 24px 50px rgba(11, 92, 171, 0.28);
+    }
+    .cta-banner h2 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .cta-banner p { opacity: 0.9; max-width: 480px; font-size: 15px; }
+    .cta-banner .btn-ghost {
+      background: #fff; color: var(--brand); border: none;
+    }
+
+    .values-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .value-item {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+    }
+    .value-item .vi {
+      width: 40px; height: 40px; border-radius: 12px; margin-bottom: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #eff6ff, #eef2ff); color: var(--brand);
+    }
+    .value-item h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .value-item p { font-size: 14px; color: var(--muted); }
+
+
+    /* Transport / buses showcase */
+    .transport-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .bus-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      transition: .2s transform, .2s box-shadow; display: flex; flex-direction: column;
+    }
+    .bus-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .bus-card .bus-photo {
+      aspect-ratio: 16/10; background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+      position: relative; overflow: hidden;
+    }
+    .bus-card .bus-photo img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .bus-card .bus-photo .photo-fallback {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      color: var(--brand); font-size: 48px; opacity: 0.35;
+    }
+    .bus-card .bus-body { padding: 18px 20px 20px; flex: 1; display: flex; flex-direction: column; }
+    .bus-card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .bus-card .route-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--brand); background: rgba(11,92,171,0.08);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .bus-card p.desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .bus-card ul { list-style: none; margin: 0 0 12px; }
+    .bus-card li {
+      font-size: 13px; color: #475569; padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .bus-card li:last-child { border-bottom: none; }
+    .bus-card li::before { content: "•"; color: var(--brand); font-weight: 700; flex-shrink: 0; }
+    .bus-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;
+      font-size: 12px; color: var(--muted);
+    }
+    .bus-meta span {
+      background: var(--bg-soft); padding: 4px 10px; border-radius: 8px; font-weight: 500;
+    }
+    .transport-gallery {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 28px;
+    }
+    .transport-gallery .main-shot {
+      border-radius: var(--radius); overflow: hidden; aspect-ratio: 16/10;
+      background: var(--bg-soft); box-shadow: var(--shadow-lg); position: relative;
+    }
+    .transport-gallery .main-shot img { width: 100%; height: 100%; object-fit: cover; }
+    .transport-gallery .side-shots {
+      display: grid; grid-template-rows: 1fr 1fr; gap: 12px;
+    }
+    .transport-gallery .side-shots figure {
+      margin: 0; border-radius: var(--radius); overflow: hidden;
+      background: var(--bg-soft); box-shadow: var(--shadow); position: relative;
+    }
+    .transport-gallery .side-shots img { width: 100%; height: 100%; object-fit: cover; }
+    .transport-gallery .shot-label {
+      position: absolute; left: 12px; bottom: 12px;
+      background: rgba(7, 26, 51, 0.72); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      backdrop-filter: blur(6px);
+    }
+    .transport-note {
+      margin-top: 24px; padding: 20px 22px;
+      background: linear-gradient(135deg, rgba(11,92,171,0.06), rgba(79,70,229,0.06));
+      border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; color: #475569;
+    }
+    .transport-note strong { color: var(--text); }
+    @media (max-width: 960px) {
+      .transport-grid { grid-template-columns: 1fr; }
+      .transport-gallery { grid-template-columns: 1fr; }
+      .transport-gallery .side-shots { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    }
+
+    .site-footer {
+      background: #071a33; color: rgba(255,255,255,0.78);
+      padding: 56px 0 28px; margin-top: 20px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; margin-bottom: 36px; }
+    .site-footer .brand-name { color: #fff; font-weight: 800; font-size: 16px; margin-bottom: 10px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; color: rgba(255,255,255,0.7); }
+    .footer-links a:hover { color: #fff; }
+    .footer-title { color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+    .social { display: flex; gap: 10px; }
+    .social a {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.08); display: grid; place-items: center;
+      color: #fff; transition: .15s background;
+    }
+    .social a:hover { background: rgba(255,255,255,0.16); }
+    .copyright {
+      border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;
+      text-align: center; font-size: 13px; color: rgba(255,255,255,0.45);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .about-grid, .split, .contact-layout, .footer-grid,
+      .message-board, .values-list { grid-template-columns: 1fr; }
+      .cards.three, .cards.four, .gallery-grid, .stats-row { grid-template-columns: 1fr 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .floating-stat { left: 12px; bottom: 12px; }
+      .burger { display: flex; }
+      .nav-links {
+        display: none; position: absolute; top: 72px; left: 0; right: 0;
+        background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
+        flex-direction: column; padding: 12px 16px 18px;
+        border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg);
+      }
+      .nav-links.open { display: flex; }
+      .site-header .container { position: relative; }
+    }
+    @media (max-width: 560px) {
+      .cards.three, .cards.two, .cards.four, .gallery-grid, .feature-grid, .stats-row { grid-template-columns: 1fr; }
+      .hero { padding-top: 40px; }
+    }
+  </style>
 </head>
 <body>
 
-  <header class="site-header" aria-labelledby="site-brand">
-    <div class="nav-container">
-      <button class="burger" id="burger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+  <header class="site-header">
+    <div class="container nav-container">
+      <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
-
-      <div class="brand" id="site-brand">
-        <img src="IMG-20250625-WA0010.jpg" alt="Karumande Link School logo" class="brand-mark" loading="lazy" />
+      <div class="brand">
+        <img src="IMG-20250625-WA0010.jpg" alt="Karumande Link School" class="brand-mark" loading="lazy"
+             onerror="this.removeAttribute('src')" />
         <div>
           <p class="brand-name">Karumande Link School</p>
           <p class="brand-motto">Discipline, Hardwork Begets Success</p>
         </div>
       </div>
-
-      <nav id="nav-links" class="nav-links" aria-label="Main navigation">
+      <nav id="nav-links" class="nav-links" aria-label="Main">
         <a href="#home" class="nav-link">Home</a>
         <a href="#about" class="nav-link">About</a>
+        <a href="#why-us" class="nav-link">Why Us</a>
         <a href="#academics" class="nav-link">Academics</a>
         <a href="#admissions" class="nav-link">Admissions</a>
+        <a href="#transport" class="nav-link">Transport</a>
         <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#faq" class="nav-link">FAQ</a>
         <a href="#contact" class="nav-link">Contact</a>
         <a href="/application.html" class="nav-link">Jiunge</a>
         <a href="/Portal/login.html" class="nav-link nav-pill">Student Portal</a>
@@ -50,254 +529,623 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero" id="home" aria-labelledby="hero-heading">
-      <div class="hero-content">
-        <p class="eyebrow">CBC Primary & Junior School</p>
-        <h1 id="hero-heading">Safe, vibrant learning for every child</h1>
-        <p class="lede">
-          Qualified teachers and a caring environment that nurtures curiosity, creativity, and character.
-        </p>
-      </div>
-      <div class="hero-media">
-        <img src="IMG-20250625-WA0002.jpg" alt="Happy pupils smiling and learning at Karumande Link School" loading="lazy" />
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">CBE Primary &amp; Junior School · Kirinyaga</div>
+          <h1>Safe, vibrant learning for <span>every child</span></h1>
+          <p class="lede">
+            Karumande Link School is a CBE-focused institution where discipline and hard work open doors to success.
+            From Playgroup to Grade 9, we combine strong academics, caring teachers, and a secure school environment so every learner can thrive.
+          </p>
+          <div class="trust-row">
+            <span><strong>Playgroup – Grade 9</strong> full CBE pathway</span>
+            <span><strong>Secure</strong> school</span>
+            <span><strong>Transport</strong> available</span>
+            <span><strong>Parent</strong> partnership</span>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="hero-media-card">
+            <img src="IMG-20250625-WA0002.jpg" alt="Pupils at Karumande Link School" loading="lazy"
+                 onerror="this.src='https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&q=80'" />
+          </div>
+          <div class="floating-stat">
+            <div class="icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div>
+              <div class="label">Our promise</div>
+              <div class="value">Holistic CBE growth</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- About / Welcome -->
-    <section class="panel two-column" id="about" aria-labelledby="about-heading">
-      <div class="panel-media">
-        <img src="IMG-20250625-WA0005.jpg" alt="Beautiful and secure school compound at Karumande Link School" loading="lazy" />
+    <!-- Stats -->
+    <section class="section" style="padding-top:24px;padding-bottom:24px;">
+      <div class="container">
+        <div class="stats-row">
+          <div class="stat-box"><div class="num">P–9</div><div class="lbl">Playgroup to Grade 9</div></div>
+          <div class="stat-box"><div class="num">CBE</div><div class="lbl">Competency-based education</div></div>
+          <div class="stat-box"><div class="num">1:1</div><div class="lbl">Care &amp; attention ethos</div></div>
+          <div class="stat-box"><div class="num">100%</div><div class="lbl">Commitment to safety</div></div>
+        </div>
       </div>
-      <div class="panel-content">
-        <p class="eyebrow">From the Director</p>
-        <h2 id="about-heading">Welcome to Karumande Link School</h2>
-        <p>
-          At Karumande Link School, we believe every learner deserves an environment that is safe, inspiring, and tailored to their unique needs. Our CBC approach builds strong foundations while nurturing creativity, collaboration, and confidence.
-        </p>
+    </section>
 
-        <div class="feature-grid">
-          <article class="feature-card">
-            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-            <h3>CBC Curriculum</h3>
-            <p>Competency-based learning from Playgroup to Grade 9.</p>
+    <!-- About -->
+    <section class="section alt" id="about">
+      <div class="container about-grid">
+        <div class="about-media">
+          <img src="IMG-20250625-WA0005.jpg" alt="School compound" loading="lazy"
+               onerror="this.src='https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80'" />
+        </div>
+        <div>
+          <div class="eyebrow">From the Director</div>
+          <h2 style="font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-0.03em;margin:10px 0 12px;">
+            Welcome to Karumande Link School
+          </h2>
+          <p style="color:var(--muted);margin-bottom:12px;">
+            Every learner deserves an environment that is safe, inspiring, and tailored to their needs.
+            We partner with parents to raise confident, responsible young people who work hard and treat others with respect.
+          </p>
+          <p style="color:var(--muted);margin-bottom:4px;">
+            Our teachers are CBE-trained. Our school is secure. Our motto —
+            <strong style="color:var(--text);">Discipline, Hardwork Begets Success</strong> —
+            guides daily routines, clubs, sports, and classroom life.
+          </p>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="fi"><i class="fa-solid fa-book-open"></i></div>
+              <h3>CBE Curriculum</h3>
+              <p>Competency-based learning from Playgroup to Grade 9.</p>
+            </article>
+            <article class="feature-card">
+              <div class="fi"><i class="fa-solid fa-bus"></i></div>
+              <h3>School Transport</h3>
+              <p>Reliable routes to and from school for families who need them.</p>
+            </article>
+            <article class="feature-card">
+              <div class="fi"><i class="fa-solid fa-user-graduate"></i></div>
+              <h3>Qualified Teachers</h3>
+              <p>Dedicated, CBE-trained staff who know every learner by name.</p>
+            </article>
+            <article class="feature-card">
+              <div class="fi"><i class="fa-solid fa-shield-heart"></i></div>
+              <h3>Safe Environment</h3>
+              <p>Secure compound with clear safeguarding policies.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Director / messages board -->
+    <section class="section" id="messages">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Messages</div>
+          <h2>Words from our community</h2>
+          <p>Leadership, teachers, and parents share what makes Karumande Link School special.</p>
+        </div>
+        <div class="message-board">
+          <article class="msg-card">
+            <div class="who">
+              <div class="avatar">D</div>
+              <div><strong>Director’s message</strong><span>School leadership</span></div>
+            </div>
+            <p>
+              “We opened our doors to offer children in Kirinyaga a place where learning feels safe and ambitious.
+              Discipline is not about fear — it is about habits that build character. When hard work meets kindness,
+              success follows. We invite every parent to walk this journey with us.”
+            </p>
           </article>
-          <article class="feature-card">
-            <i class="fa-solid fa-people-group" aria-hidden="true"></i>
-            <h3>School Transport</h3>
-            <p>Reliable transport services to and from school.</p>
+          <article class="msg-card">
+            <div class="who">
+              <div class="avatar">HT</div>
+              <div><strong>Head Teacher</strong><span>Academic leadership</span></div>
+            </div>
+            <p>
+              “CBE asks us to develop competencies, not only content. Our classrooms blend literacy, numeracy,
+              science, arts, and values. Continuous assessment helps us support each learner early —
+              and celebrate growth every term.”
+            </p>
           </article>
-          <article class="feature-card">
-            <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
-            <h3>Qualified Teachers</h3>
-            <p>Dedicated and experienced CBC-trained staff.</p>
+          <article class="msg-card">
+            <div class="who">
+              <div class="avatar">T</div>
+              <div><strong>Class teachers</strong><span>Day-to-day learning</span></div>
+            </div>
+            <p>
+              “We know our learners. Small enough to care, structured enough to challenge.
+              From morning assembly to afternoon clubs, we watch for curiosity, effort, and teamwork —
+              and we report home with clear, honest feedback.”
+            </p>
           </article>
-          <article class="feature-card">
-            <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
-            <h3>Safe Environment</h3>
-            <p>Secure compound with strong safeguarding policies.</p>
+          <article class="msg-card">
+            <div class="who">
+              <div class="avatar">P</div>
+              <div><strong>Parent partnership</strong><span>Home &amp; school</span></div>
+            </div>
+            <p>
+              “Parents are our first partners. Term meetings, WhatsApp updates, and open doors mean you are never
+              left guessing about progress, fees, or events. Together we raise confident, respectful children.”
+            </p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote -->
+    <section class="section alt" style="padding-top:40px;padding-bottom:40px;">
+      <div class="container">
+        <div class="quote-block">
+          <blockquote>
+            “Discipline, Hardwork Begets Success — we live this motto in the classroom, on the field, and at home.”
+          </blockquote>
+          <cite>— Karumande Link School</cite>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why us -->
+    <section class="section" id="why-us">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Why choose us</div>
+          <h2>What sets Karumande Link School apart</h2>
+          <p>A clear pathway, caring adults, and routines that build character and competence.</p>
+        </div>
+        <div class="values-list">
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-route"></i></div>
+            <h3>Full CBE pathway</h3>
+            <p>Continuous learning from Playgroup through Junior Secondary (Grade 9) without disruptive transitions.</p>
+          </div>
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-hands-holding-child"></i></div>
+            <h3>Pastoral care</h3>
+            <p>Teachers notice attendance, wellbeing, and effort — and involve parents early when support is needed.</p>
+          </div>
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-futbol"></i></div>
+            <h3>Mind &amp; body</h3>
+            <p>Sports, music, drama, and clubs sit beside literacy and STEM so children grow in balance.</p>
+          </div>
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-comments"></i></div>
+            <h3>Open communication</h3>
+            <p>Term reports, class meetings, phone, WhatsApp, and email keep families informed.</p>
+          </div>
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-lock"></i></div>
+            <h3>Safeguarding first</h3>
+            <p>Visitor control, staff awareness, and clear reporting channels protect every learner.</p>
+          </div>
+          <div class="value-item">
+            <div class="vi"><i class="fa-solid fa-seedling"></i></div>
+            <h3>Local &amp; rooted</h3>
+            <p>Proudly serving families along the Karumandi–Kianyaga corridor and surrounding communities.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Announcements -->
-    <section class="section tint" id="announcements" aria-labelledby="announcements-heading">
-      <div class="section-header">
-        <p class="eyebrow">Latest News</p>
-        <h2 id="announcements-heading">School Announcements</h2>
-        <p class="lede">Stay updated with important school news and events.</p>
-      </div>
-      <div id="announcementsContainer" class="announcements">
-        <div style="text-align: center; padding: 40px; color: var(--muted);">
-          <i class="fa-solid fa-hourglass-end"></i> Loading announcements...
+    <section class="section alt" id="announcements">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Latest news</div>
+          <h2>School Announcements</h2>
+          <p>Official updates for parents, learners, and the community. Check back often.</p>
+        </div>
+        <div id="announcementsContainer" class="announcements">
+          <div style="text-align:center;padding:36px;color:var(--muted);">
+            <i class="fa-solid fa-hourglass-half"></i> Loading announcements…
+          </div>
+        </div>
+        <!-- Static fallback messages so the page always feels full -->
+        <div class="announcements" id="staticNotices" style="margin-top:14px;">
+          <article class="announcement-card">
+            <h3>Term dates &amp; reporting</h3>
+            <div class="meta">Standing notice</div>
+            <p>
+              Term dates follow the Ministry of Education calendar. Report cards and class briefings are shared
+              at the end of each term. Please update your phone and email with the office so you never miss a message.
+            </p>
+          </article>
+          <article class="announcement-card">
+            <h3>Fee payments</h3>
+            <div class="meta">Accounts office</div>
+            <p>
+              Fees are payable per term. Use the official school Paybill details provided on your fee structure
+              and always include the learner’s full name and class as the account reference. Contact accounts for any queries.
+            </p>
+          </article>
+          <article class="announcement-card">
+            <h3>Transport &amp; punctuality</h3>
+            <div class="meta">Operations</div>
+            <p>
+              Learners using school transport should be at the pickup point on time. Late arrivals disrupt routes
+              and class starts. For route changes, notify the office at least one working day in advance.
+            </p>
+          </article>
+          <article class="announcement-card">
+            <h3>Health &amp; wellbeing</h3>
+            <div class="meta">Safeguarding</div>
+            <p>
+              Keep sick learners at home until they recover. Inform the class teacher of allergies or medical needs.
+              We partner with parents to keep the compound safe and calm for every child.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- Academics -->
-    <section class="section" id="academics" aria-labelledby="academics-heading">
-      <div class="section-header">
-        <p class="eyebrow">Academics</p>
-        <h2 id="academics-heading">CBC learning that grows with your child</h2>
-        <p class="lede">
-          From foundational literacy to STEM and the arts — balanced with co-curricular clubs, sports, and values education.
-        </p>
+    <section class="section" id="academics">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Academics</div>
+          <h2>CBE learning that grows with your child</h2>
+          <p>From play-based foundations to Junior Secondary pathways — structured, caring, and ambitious.</p>
+        </div>
+        <div class="cards three">
+          <article class="card">
+            <span class="tag">Early years</span>
+            <h3>Playgroup – PP2</h3>
+            <p>
+              Play-based discovery, pre-literacy, numeracy, language, and social skills.
+              We build confidence, routines, and a love of school before formal grades begin.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag">Lower primary</span>
+            <h3>Grade 1 – 3</h3>
+            <p>
+              Literacy, Mathematics, Environmental Activities, Creative Arts, and Kiswahili.
+              Strong foundations with continuous assessment and early intervention.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag">Upper &amp; JSS</span>
+            <h3>Grade 4 – 9</h3>
+            <p>
+              STEM, Languages, Agriculture, Social Studies, Sports, and elective clubs.
+              Learners prepare for the next stage with responsibility and independence.
+            </p>
+          </article>
+        </div>
+        <div class="cards two">
+          <article class="card">
+            <h3>Co-curricular life</h3>
+            <p>
+              Football, athletics, music, drama, debate, environment clubs, and educational trips.
+              We believe talent is discovered when children try many things in a supportive setting.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Assessment &amp; calendar</h3>
+            <p>
+              Aligned with Ministry of Education term dates. Continuous assessment, mid-term checks,
+              and end-of-term reports keep parents informed about progress and next steps.
+            </p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="cards three">
-        <article class="card">
-          <h3>Playgroup – PP2</h3>
-          <p>Play-based discovery, pre-literacy, numeracy, and social skills development.</p>
-        </article>
-        <article class="card">
-          <h3>Grade 1 – 3</h3>
-          <p>Literacy, Mathematics, Environmental Activities, Creative Arts, and Kiswahili.</p>
-        </article>
-        <article class="card">
-          <h3>Grade 4 – 9</h3>
-          <p>STEM, Languages, Agriculture, Social Studies, Sports, and Elective Clubs.</p>
-        </article>
-      </div>
-
-      <div class="cards two">
-        <article class="card">
-          <h3>Co-curricular Activities</h3>
-          <p>Sports, music, drama, clubs, educational trips, and community service.</p>
-        </article>
-        <article class="card">
-          <h3>Academic Calendar</h3>
-          <p>Aligned with Ministry of Education term dates and continuous assessment.</p>
-        </article>
+    <!-- Learning journey timeline -->
+    <section class="section alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Learning journey</div>
+          <h2>How a year feels at KLS</h2>
+          <p>Clear rhythms help children feel secure and motivated.</p>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <h3>Opening of term</h3>
+              <p>Orientation for new families, class lists confirmed, books and uniforms checked, goals set with teachers.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <h3>Teaching &amp; continuous assessment</h3>
+              <p>Daily lessons, practical tasks, and CBC competencies tracked so no learner is left behind.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <h3>Mid-term review</h3>
+              <p>Progress shared with parents; support plans adjusted; clubs and sports in full swing.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <h3>Closing &amp; reports</h3>
+              <p>End-of-term assessments, report cards, and guidance for the holiday and the next term.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Admissions -->
-    <section class="section tint" id="admissions" aria-labelledby="admissions-heading">
-      <div class="section-header">
-        <p class="eyebrow">Admissions</p>
-        <h2 id="admissions-heading">Join Our Community</h2>
-        <p class="lede">We welcome new learners year-round, subject to class availability.</p>
-      </div>
-
-      <div class="two-column stack">
-        <div>
-          <h3>Entry Requirements</h3>
-          <ul class="checklist">
-            <li>Birth certificate & recent passport photo</li>
-            <li>Previous school transfer letter (for transfers)</li>
-            <li>Completed admission form</li>
-            <li>Interview or assessment (where applicable)</li>
-          </ul>
-          <div class="inline-actions">
-            <a href="application.html" class="btn primary">Start Application</a>
+    <section class="section" id="admissions">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Admissions</div>
+          <h2>Join our community</h2>
+          <p>We welcome new learners year-round, subject to class availability. Start with an enquiry or online form.</p>
+        </div>
+        <div class="split">
+          <div class="panel">
+            <h3>Entry requirements</h3>
+            <ul class="checklist">
+              <li>Birth certificate &amp; recent passport photo</li>
+              <li>Previous school transfer letter (for transfers)</li>
+              <li>Completed admission / application form</li>
+              <li>Interview or assessment (where applicable)</li>
+              <li>Parent / guardian contacts for communication</li>
+            </ul>
+            <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="/application.html" class="btn btn-primary">Online application</a>
+              <a href="#contact" class="btn btn-ghost">Ask a question</a>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Fees, meetings &amp; culture</h3>
+            <p>
+              Termly fee statements are shared with parents. Payments are accepted via M-Pesa Paybill,
+              bank deposit, or cash at the accounts office. Always use the learner’s name and class as reference.
+            </p>
+            <p>
+              Class briefings and progress meetings help you understand targets and how to support learning at home.
+            </p>
+            <p>
+              Our annual Sports &amp; Culture Day celebrates athletics, football, music, drama, and the joy of belonging.
+            </p>
+            <a href="mailto:karumandelinkschool@gmail.com" class="btn btn-ghost">Email admissions</a>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div>
-          <h3>Fee Structure & Payments</h3>
-          <p>Termly fee statements are shared with parents. Payments accepted via M-Pesa, bank deposit, or cash at the office.</p>
-          
-          <h3>Parent Meetings</h3>
-          <p>Regular class briefings and progress updates via email and WhatsApp.</p>
-          
-          <h3>Sports & Culture Day</h3>
-          <p>Annual celebration of track events, football, music, drama, and holistic growth.</p>
+    <!-- CTA banner -->
+    <section class="section" style="padding-top:20px;padding-bottom:20px;">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2>Ready to enrol your child?</h2>
+            <p>
+              Visit the school, call the office, or start an online application.
+              Places are confirmed subject to availability and a completed admission process.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="/application.html" class="btn btn-ghost">Start application</a>
+            <a href="tel:+254728876928" class="btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);">Call +254 728 876 928</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <div class="key-points">
-            <p class="eyebrow">Need Help?</p>
-            <p>Contact us for admission or fee inquiries:</p>
-            <a href="mailto:karumandelinkschool@gmail.com" class="btn primary">Email Us</a>
+
+    <!-- Transport / Buses -->
+    <section class="section" id="transport">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">School transport</div>
+          <h2>Our buses</h2>
+          <p>
+            Safe, supervised school transport. Below are our vehicles and the main routes they serve.
+            Confirm stops and times with the office each term.
+          </p>
+        </div>
+
+        <!-- Photo showcase -->
+        <div class="transport-gallery">
+          <figure class="main-shot">
+            <img src="bus-1.jpg" alt="Karumande Link School bus"
+                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544620341-a048a90967cd?w=1200&q=80';" />
+            <span class="shot-label">School bus fleet</span>
+          </figure>
+          <div class="side-shots">
+            <figure>
+              <img src="bus-2.jpg" alt="School bus on route"
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=800&q=80';" />
+              <span class="shot-label">On the road</span>
+            </figure>
+            <figure>
+              <img src="bus-3.jpg" alt="Learners boarding school transport"
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=800&q=80';" />
+              <span class="shot-label">Pickup &amp; drop-off</span>
+            </figure>
+          </div>
+        </div>
+        <div class="transport-note">
+          <strong>How to join school transport:</strong>
+          Tell the office your home area when applying or at the start of term.
+          Transport fees are shown on your fee structure or quoted by accounts.
+          Be at the stop on time — late arrivals may miss the bus.
+          For route changes, notify the school at least one working day ahead.
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="#contact" class="btn btn-primary">Enquire about transport</a>
+            <a href="tel:+254728876928" class="btn btn-ghost">Call +254 728 876 928</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Gallery -->
-    <section class="section tint" id="gallery" aria-labelledby="gallery-heading">
-      <div class="section-header">
-        <p class="eyebrow">Gallery</p>
-        <h2 id="gallery-heading">Life at Karumande Link School</h2>
-        <button id="galleryAdminBtn" class="btn outline" style="display: none; margin-top: 16px;">
-          <i class="fa-solid fa-plus"></i> Add Photo
-        </button>
-      </div>
-
-      <!-- Admin Add Photo Form -->
-          <div class="form-row">
-            <div>
-              <label for="galleryImageDesc">Description (optional)</label>
-              <textarea id="galleryImageDesc" placeholder="Photo description" rows="3"></textarea>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button id="galleryFormSubmit" class="btn primary">Add to Gallery</button>
-            <button id="galleryFormCancel" class="btn outline">Cancel</button>
-          </div>
+    <section class="section alt" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Campus life</div>
+          <h2>Gallery</h2>
+          <p>Learning, play, and community at Karumande Link School.</p>
+        </div>
+        <div class="gallery-grid">
+          <figure><img src="IMG-20250625-WA0001.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0002.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0003.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0004.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0005.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0006.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0007.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
+          <figure><img src="IMG-20250625-WA0008.jpg" alt="" loading="lazy" onerror="this.parentElement.style.display='none'" /></figure>
         </div>
       </div>
+    </section>
 
-      <div id="galleryGrid" class="gallery-grid">
-        <div style="text-align: center; padding: 40px; color: var(--muted); grid-column: 1 / -1;">
-          <i class="fa-solid fa-hourglass-end"></i> Loading gallery...
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">FAQ</div>
+          <h2>Questions parents often ask</h2>
+          <p>Quick answers. For anything else, call or write — we are happy to help.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Which classes do you offer?</summary>
+            <p>Playgroup, PP1, PP2, and Grade 1 through Grade 9 under the CBC pathway.</p>
+          </details>
+          <details>
+            <summary>How do I apply?</summary>
+            <p>
+              Use the online application (Jiunge), visit the school office, or call +254 742 052 920.
+              You will need a birth certificate, photo, and transfer documents if moving from another school.
+            </p>
+          </details>
+          <details>
+            <summary>How are fees paid?</summary>
+            <p>
+              Fees are billed per term. Pay via the school’s official M-Pesa Paybill or bank details on your fee structure.
+              Always include the child’s name and class as the account reference.
+            </p>
+          </details>
+          <details>
+            <summary>Is transport available?</summary>
+            <p>
+              Yes, school transport serves selected routes. Ask the office for current stops, times, and charges.
+            </p>
+          </details>
+          <details>
+            <summary>How do parents get updates?</summary>
+            <p>
+              Through the Student / Parent Portal, class WhatsApp groups, term meetings, email, and phone calls from teachers.
+            </p>
+          </details>
+          <details>
+            <summary>What should my child bring on the first day?</summary>
+            <p>
+              Uniform (as advised by the office), basic stationery, water bottle, and any medical notes.
+              New learners receive a short orientation with their class teacher.
+            </p>
+          </details>
         </div>
       </div>
     </section>
 
     <!-- Contact -->
-    <section class="section" id="contact" aria-labelledby="contact-heading">
-      <div class="section-header">
-        <p class="eyebrow">Contact Us</p>
-        <h2 id="contact-heading">We’re Here to Help</h2>
-      </div>
-
-      <div class="contact-grid">
-        <div class="contact-card">
-          <i class="fa-solid fa-phone" aria-hidden="true"></i>
-          <h3>Call or WhatsApp</h3>
-          <p><a href="tel:+254742052920" class="cta-button">+254 742 052 920</a></p>
+    <section class="section alt" id="contact">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow" style="margin:0 auto 12px;">Contact</div>
+          <h2>We're here to help</h2>
+          <p>Admissions, fees, transport, or a campus visit — reach out any working day.</p>
         </div>
-        <div class="contact-card">
-          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-          <h3>Email</h3>
-          <p><a href="mailto:karumandelinkschool@gmail.com">karumandelinkschool@gmail.com</a></p>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div class="ci"><i class="fa-solid fa-phone"></i></div>
+            <h3>Call or WhatsApp</h3>
+            <p><a href="tel:+254728876928">+254 728 876 928</a></p>
+          </div>
+          <div class="contact-card">
+            <div class="ci"><i class="fa-solid fa-envelope"></i></div>
+            <h3>Email</h3>
+            <p><a href="mailto:karumandelinkschool@gmail.com">karumandelinkschool@gmail.com</a></p>
+          </div>
+          <div class="contact-card">
+            <div class="ci"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h3>Location</h3>
+            <p>Along Karumandi–Kianyaga Road, Kirinyaga County, Kenya</p>
+          </div>
         </div>
-        <div class="contact-card">
-          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-          <h3>Location</h3>
-          <p>Along Karumandi–Kianyaga Road, Kirinyaga County, Kenya</p>
+        <div class="contact-layout">
+          <iframe class="map"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1997.003!2d37.276!3d-0.582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2ske!4v1734890000"
+            allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            title="School location"></iframe>
+          <form class="contact-form" id="contactForm">
+            <label for="parent-name">Your name</label>
+            <input id="parent-name" name="name" type="text" placeholder="Parent / guardian name" required />
+            <label for="parent-email">Email</label>
+            <input id="parent-email" name="email" type="email" placeholder="you@example.com" required />
+            <label for="parent-phone">Phone (optional)</label>
+            <input id="parent-phone" name="phone" type="tel" placeholder="+254…" />
+            <label for="parent-message">How can we help?</label>
+            <textarea id="parent-message" name="message" rows="4" placeholder="Admission, fees, transport, visit…" required></textarea>
+            <button type="submit" class="btn btn-primary" id="contactBtn" style="margin-top:12px;">
+              Send message <i class="fa-solid fa-paper-plane"></i>
+            </button>
+            <div id="formStatus" class="form-status"></div>
+          </form>
         </div>
-      </div>
-
-      <div class="contact-layout">
-        <iframe 
-          class="map" 
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1997.003!2d37.276!3d-0.582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2ske!4v1734890000" 
-          allowfullscreen="" 
-          loading="lazy" 
-          referrerpolicy="no-referrer-when-downgrade"
-          title="Karumande Link School location on Google Maps">
-        </iframe>
-
-        <form class="contact-form" action="/submit-form" method="POST" novalidate>
-          <label for="parent-name">Your Name</label>
-          <input id="parent-name" type="text" name="name" placeholder="Parent/Guardian name" required />
-
-          <label for="parent-email">Email Address</label>
-          <input id="parent-email" type="email" name="email" placeholder="you@example.com" required />
-
-          <label for="parent-message">How can we help?</label>
-          <textarea id="parent-message" name="message" rows="5" placeholder="Admission inquiry, fees, transport..."></textarea>
-
-          <button type="submit" class="btn primary">
-            Send Message <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-          </button>
-        </form>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-content">
-      <div>
-        <p class="brand-name">Karumande Link School</p>
-        <p>Safe, nurturing CBC education from Playgroup to Grade 9.</p>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="brand-name">Karumande Link School</p>
+          <p>Safe, nurturing CBE education from Playgroup to Grade 9. Discipline, Hardwork Begets Success.</p>
+          <div class="social" style="margin-top:16px;">
+            <a href="https://www.facebook.com/share/1CCy87cScm/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://wa.me/254728876928" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div>
+          <p class="footer-title">Explore</p>
+          <div class="footer-links">
+            <a href="#about">About</a>
+            <a href="#why-us">Why us</a>
+            <a href="#academics">Academics</a>
+            <a href="#admissions">Admissions</a>
+            <a href="#transport">Transport</a>
+          </div>
+        </div>
+        <div>
+          <p class="footer-title">Parents</p>
+          <div class="footer-links">
+            <a href="/application.html">Online application</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+          </div>
+        </div>
+        <div>
+          <p class="footer-title">Visit</p>
+          <div class="footer-links">
+            <a href="tel:+254728876928">+254 728 87 6928</a>
+            <a href="mailto:karumandelinkschool@gmail.com">Email the office</a>
+            <span style="font-size:14px;color:rgba(255,255,255,0.65);">Karumandi–Kianyaga Rd, Kirinyaga</span>
+          </div>
+        </div>
       </div>
-
-      <div class="footer-links">
-        <a href="#about">About</a>
-        <a href="#admissions">Admissions</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#contact">Contact</a>
-      </div>
-
-      <div class="social">
-        <a href="https://www.facebook.com/share/1CCy87cScm/" aria-label="Follow us on Facebook"><i class="fab fa-facebook-f"></i></a>
-        <a href="https://wa.me/254742052920" aria-label="Follow us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
-      </div>
-    <p class="copyright">© 2026 Karumande Link School. All rights reserved.</p>
+      <p class="copyright">© 2026 Karumande Link School. All rights reserved.</p>
+    </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="/script.js"></script>
 </body>
 </html>

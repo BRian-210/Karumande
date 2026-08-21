@@ -19,7 +19,9 @@ console.log('✅ PostgreSQL connection string loaded successfully');
 // Simple postgres client (for quick queries)
 // ========================
 const sql = postgres(connectionString, {
-  ssl: true,
+  ssl: {
+    rejectUnauthorized: false,
+  },
   max: 10,
   idle_timeout: 20,
   connect_timeout: 15,
@@ -45,11 +47,29 @@ async function connectDB() {
     application_name: 'karumande-school',
   });
 
-  const client = await pool.connect();
-  client.release();
+  let client;
+  try {
+    client = await pool.connect();
+  } catch (error) {
+    const failedPool = pool;
+    pool = null;
+    await failedPool.end().catch(() => {});
+    throw enhanceConnectionError(error);
+  } finally {
+    if (client) client.release();
+  }
+
   console.log('✅ Database Pool Connected Successfully');
   await testConnection();
   return pool;
+}
+
+function enhanceConnectionError(error) {
+  if (error && /tenant\/user .* not found/i.test(error.message || '')) {
+    error.message = `${error.message}. Check that DATABASE_URL/SUPABASE_DB_URL uses the active Supabase project ref, database password, pooler host, and the correct pooler port from Supabase Database settings.`;
+  }
+
+  return error;
 }
 
 async function disconnectDB() {

@@ -31,8 +31,21 @@ const createTransporter = () => {
   });
 };
 
-// Create transporter once (reused across requests)
-const transporter = createTransporter();
+let transporter = null;
+let hasWarnedMissingConfig = false;
+
+const getTransporter = () => {
+  if (!transporter) {
+    transporter = createTransporter();
+  }
+
+  if (!transporter && !hasWarnedMissingConfig) {
+    console.warn('Email transporter not configured; emails will be skipped.');
+    hasWarnedMissingConfig = true;
+  }
+
+  return transporter;
+};
 
 const sendEmail = async ({ to, subject, html, text, replyTo }) => {
   const trimmedTo = String(to || '').trim();
@@ -45,7 +58,9 @@ const sendEmail = async ({ to, subject, html, text, replyTo }) => {
     return { success: false, error: err };
   }
 
-  if (!transporter) {
+  const mailTransporter = getTransporter();
+
+  if (!mailTransporter) {
     const msg = 'Email transporter not configured; skipping email send';
     console.warn(msg, { to, subject });
     return { success: false, error: msg };
@@ -64,7 +79,7 @@ const sendEmail = async ({ to, subject, html, text, replyTo }) => {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
+    const info = await mailTransporter.sendMail(mailOptions);
     console.log('Email sent successfully:', {
       messageId: info.messageId,
       response: info.response,
@@ -83,10 +98,10 @@ const sendEmail = async ({ to, subject, html, text, replyTo }) => {
   }
 };
 
-// Verify transporter on startup
-if (process.env.NODE_ENV !== 'test') {
-  if (transporter) {
-    transporter.verify((error) => {
+if (process.env.VERIFY_EMAIL_TRANSPORT === 'true') {
+  const mailTransporter = getTransporter();
+  if (mailTransporter) {
+    mailTransporter.verify((error) => {
       if (error) {
         console.error('Email transporter configuration error:', error, {
           host: EMAIL_SMTP_HOST,
@@ -101,8 +116,6 @@ if (process.env.NODE_ENV !== 'test') {
         console.log('Email transporter ready – SMTP connection verified');
       }
     });
-  } else {
-    console.warn('Email transporter not configured; emails will be skipped.');
   }
 }
 

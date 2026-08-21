@@ -1,149 +1,257 @@
-(function() {
-  'use strict';
+(function () {
+  "use strict";
 
-  // Use relative path for API (works in dev & production with proxy)
-  const API_BASE = '/api';
+  // =========================================================
+  // Configuration
+  // =========================================================
+  const API_BASE = "/api";
 
-  // Redirect if already logged in
-  const token = localStorage.getItem('token');
+  // Change this if your teacher login page is elsewhere
+  const TEACHER_LOGIN_URL = "/teachers/login.html";
+
+  // =========================================================
+  // Check existing login
+  // =========================================================
+  const token = localStorage.getItem("token");
+
   if (token) {
     validateTokenAndRedirect(token);
-    return;
   }
 
-  // DOM elements
+  // =========================================================
+  // DOM Elements
+  // =========================================================
   const els = {
-    form: document.getElementById('loginForm'),
-    error: document.getElementById('error'),
-    btn: document.getElementById('loginBtn'),
-    btnText: document.getElementById('loginText'),
-    loadingText: document.getElementById('loadingText'),
-    identifier: document.getElementById('admissionNo'),
-    password: document.getElementById('password')
+    form: document.getElementById("loginForm"),
+    error: document.getElementById("error"),
+
+    identifier: document.getElementById("admissionNo"),
+    password: document.getElementById("password"),
+
+    loginBtn: document.getElementById("loginBtn"),
+    loginText: document.getElementById("loginText"),
+    loadingText: document.getElementById("loadingText"),
+
+    togglePassword: document.getElementById("togglePassword")
   };
 
+  // =========================================================
+  // Validate required elements
+  // =========================================================
   if (!els.form || !els.identifier || !els.password) {
-    console.error('Critical login form elements missing');
-    if (els.error) {
-      els.error.textContent = 'Login form error – missing fields';
-      els.error.style.display = 'block';
-    }
+    console.error("Login form is missing required elements.");
     return;
   }
 
-  function showError(msg) {
-    if (els.error) {
-      els.error.textContent = msg;
-      els.error.style.display = 'block';
+  // =========================================================
+  // Password toggle
+  // =========================================================
+  if (els.togglePassword) {
+    els.togglePassword.addEventListener("click", () => {
+      const isPassword = els.password.type === "password";
+
+      els.password.type = isPassword ? "text" : "password";
+
+      els.togglePassword.classList.toggle("fa-eye");
+      els.togglePassword.classList.toggle("fa-eye-slash");
+    });
+  }
+
+  // =========================================================
+  // Helpers
+  // =========================================================
+  function showError(message) {
+    console.error(message);
+
+    if (!els.error) {
+      alert(message);
+      return;
     }
-    console.error('Login error:', msg);
+
+    els.error.style.display = "block";
+    els.error.textContent = message;
   }
 
-  function setLoading(isLoading) {
-    if (els.btn) els.btn.disabled = isLoading;
-    if (els.btnText) els.btnText.style.display = isLoading ? 'none' : 'inline';
-    if (els.loadingText) els.loadingText.style.display = isLoading ? 'inline' : 'none';
+  function hideError() {
+    if (!els.error) return;
+
+    els.error.style.display = "none";
+    els.error.textContent = "";
   }
 
-  async function validateTokenAndRedirect(token) {
-    try {
-      const res = await fetch(`${API_BASE}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+  function setLoading(state) {
+    if (els.loginBtn) {
+      els.loginBtn.disabled = state;
+    }
 
-      if (!res.ok) throw new Error('Invalid token');
+    if (els.loginText) {
+      els.loginText.style.display = state ? "none" : "inline";
+    }
 
-      const { user } = await res.json();
-      redirectByRole(user.role);
-    } catch (err) {
-      console.warn('Token invalid/expired:', err.message);
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+    if (els.loadingText) {
+      els.loadingText.style.display = state ? "inline" : "none";
     }
   }
 
-  // ────────────────────────────────────────────────
-  // Only student and parent are redirected to dashboard
-  // Teacher/admin/unknown roles get error message
-  // ────────────────────────────────────────────────
+  // =========================================================
+  // Redirect according to authenticated role
+  // =========================================================
   function redirectByRole(role) {
-    const roleLower = (role || '').toLowerCase();
+    role = (role || "").toLowerCase();
 
-    const allowed = {
-      'student': '/student-dashboard.html',
-      'parent':  '/student-dashboard.html'
+    const routes = {
+      student: "/student-dashboard.html",
+      parent: "/parent-dashboard.html",
+      teacher: "/teachers/dashboard.html",
     };
 
-    const target = allowed[roleLower];
+    const target = routes[role];
 
-    if (target) {
-      console.log(`Redirecting ${role} → ${target}`);
-      window.location.href = target;
-    } else {
-      console.warn(`Unauthorized role for this portal: ${role || 'unknown'}`);
-      showError(
-        'This login portal is only for parents and students. ' +
-        'If you are a teacher or admin, please use the appropriate dashboard.'
-      );
+    if (!target) {
+      showError("Unknown account role.");
+      return;
+    }
+
+    window.location.href = target;
+  }
+
+  // =========================================================
+  // Validate existing token
+  // =========================================================
+  async function validateTokenAndRedirect(token) {
+    try {
+      const response = await fetch(`${API_BASE}/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Invalid token");
+      }
+
+      const data = await response.json();
+
+      redirectByRole(data.user.role);
+
+    } catch (err) {
+
+      console.warn(err.message);
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
     }
   }
 
-  els.form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  // =========================================================
+  // Login
+  // =========================================================
+  els.form.addEventListener("submit", async function (e) {
 
+    e.preventDefault();
+
+    hideError();
+
+    //----------------------------------------------------------
+    // Selected role
+    //----------------------------------------------------------
+    const selectedRole =
+      document.querySelector('input[name="role"]:checked')?.value ||
+      "student";
+
+    //----------------------------------------------------------
+    // Teacher selected -> redirect
+    //----------------------------------------------------------
+    if (selectedRole === "teacher") {
+      window.location.href = TEACHER_LOGIN_URL;
+      return;
+    }
+
+    //----------------------------------------------------------
+    // Student login
+    //----------------------------------------------------------
     const identifier = els.identifier.value.trim();
     const password = els.password.value;
 
     if (!identifier || !password) {
-      showError('Please enter your email / admission number and password');
+      showError("Please enter your admission number/email and password.");
       return;
     }
 
     setLoading(true);
-    if (els.error) els.error.style.display = 'none';
 
     try {
-      // Determine if identifier is an email or admission number
-      const isEmail = identifier.includes('@');
-      const loginBody = isEmail 
-        ? { email: identifier, password }
-        : { admissionNo: identifier, password };
+
+      const isEmail = identifier.includes("@");
+
+      const body = isEmail
+        ? {
+            email: identifier,
+            password
+          }
+        : {
+            admissionNo: identifier,
+            password
+          };
 
       const response = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(loginBody)
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(body)
+
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Login failed – check your credentials');
+        throw new Error(data.message || "Login failed.");
       }
 
-      // Success – store auth data
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      //------------------------------------------------------
+      // Save session
+      //------------------------------------------------------
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-      // Optional: force password change if required
+      //------------------------------------------------------
+      // Force password change
+      //------------------------------------------------------
       if (data.user.mustChangePassword) {
+        const role = String(data.user.role || '').toLowerCase();
+        let next = '/student-dashboard.html';
+        if (role === 'admin') next = '/Portal/admin/Dashboard.html';
+        else if (role === 'teacher' || role === 'staff') next = '/teachers/dashboard.html';
+        localStorage.setItem('redirectAfterPasswordChange', next);
         window.location.href = '/change-password.html';
         return;
       }
 
-      // Only student/parent proceed to dashboard
+      //------------------------------------------------------
+      // Redirect
+      //------------------------------------------------------
       redirectByRole(data.user.role);
 
     } catch (err) {
+
       showError(err.message);
+
     } finally {
+
       setLoading(false);
+
     }
+
   });
 
-  // Auto-focus first field
-  els.identifier?.focus();
+  // =========================================================
+  // Auto Focus
+  // =========================================================
+  els.identifier.focus();
 
-  console.log('Login script initialized – student/parent portal only');
+  console.log("Student Portal Login Loaded");
 })();

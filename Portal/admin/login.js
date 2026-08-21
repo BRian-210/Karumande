@@ -21,8 +21,13 @@ form.addEventListener('submit', async (e) => {
     }
 
     const data = await res.json();
-    // store token and redirect
     localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    if (data.user?.mustChangePassword) {
+      localStorage.setItem('redirectAfterPasswordChange', '/Portal/admin/Dashboard.html');
+      window.location.href = '/change-password.html';
+      return;
+    }
     window.location.href = '/Portal/admin/Dashboard.html';
   } catch (err) {
     errEl.textContent = err.message;

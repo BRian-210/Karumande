@@ -34,9 +34,9 @@
     }
 
     const payload = await res.json();
-    if (!payload.success) throw new Error(payload.message || 'No student data');
+    student = payload && payload.student ? payload.student : (payload && payload.data ? payload.data : null);
+    if (!student) throw new Error(payload && payload.message ? payload.message : 'No student data');
 
-    student = payload.student;
     const s = student;
 
     // Populate basic info
@@ -53,10 +53,14 @@
 
     // Fees
     const fees = payload.fees || {};
-    const summary = fees.summary || {};
-    document.getElementById('totalBilled').textContent = (summary.totalBilled || 0).toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
-    document.getElementById('totalPaid').textContent = (summary.totalPaid || 0).toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
-    document.getElementById('balance').textContent = (summary.balance || 0).toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
+    const summary = {
+      totalBilled: Number(fees.totalDue || 0),
+      totalPaid: Number(fees.totalPaid || 0),
+      balance: Number(fees.balance || 0)
+    };
+    document.getElementById('totalBilled').textContent = summary.totalBilled.toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
+    document.getElementById('totalPaid').textContent = summary.totalPaid.toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
+    document.getElementById('balance').textContent = summary.balance.toLocaleString('en-KE', { style: 'currency', currency: 'KES' });
 
     // Recent bills (with KES formatting)
     const billsEl = document.getElementById('recentBills');
@@ -129,6 +133,14 @@ async function createBillForStudent(studentId, studentName) {
   const API_BASE = ''; // match above
 
   try {
+    const studentRes = await fetch(`${API_BASE}/api/students/${encodeURIComponent(studentId)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!studentRes.ok) throw new Error('Cannot load student details');
+    const studentPayload = await studentRes.json();
+    const foundStudent = studentPayload && studentPayload.data ? studentPayload.data : null;
+    const classLevel = foundStudent && foundStudent.classLevel ? foundStudent.classLevel : null;
+
     // Load fee structures
     const fsRes = await fetch(`${API_BASE}/api/fee-structures`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -136,7 +148,7 @@ async function createBillForStudent(studentId, studentName) {
     if (!fsRes.ok) throw new Error('Cannot load fee structures');
 
     const feeStructures = await fsRes.json();
-    const matches = (feeStructures || []).filter(f => f.classLevel === student.classLevel); // assumes student is in scope or fetch again if needed
+    const matches = (feeStructures || []).filter(f => f.classLevel === classLevel);
 
     if (!matches.length) {
       alert("No matching fee structure for this student's class/level. Please create one in settings first.");

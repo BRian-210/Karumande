@@ -54,6 +54,10 @@ function requireRole(...roles) {
     next();
   };
 }
+function isValidUuid(value) {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 async function enforceMustChangePassword(req, res, next) {
   try {
     if (!req.user || !req.user.id) return next();
@@ -61,6 +65,12 @@ async function enforceMustChangePassword(req, res, next) {
     // Allow the password-change endpoint without blocking
     const isChangePasswordRoute = req.path === '/change-password' || req.originalUrl.endsWith('/auth/change-password');
     if (isChangePasswordRoute) return next();
+
+    // Some dev/test JWTs use placeholder IDs like "admin-1" instead of a real DB UUID.
+    // Those should not crash the middleware or force a DB lookup that cannot succeed.
+    if (!isValidUuid(String(req.user.id))) {
+      return next();
+    }
 
     const user = await users.findById(req.user.id);
     if (user && user.mustChangePassword) {

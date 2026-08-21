@@ -104,7 +104,7 @@ elements.saveBtn?.addEventListener('click', async (e) => {
   const values = {
     name: elements.name.value.trim(),
     classLevel: elements.classLevel.value,
-    admissionNumber: elements.admissionNumber.value.trim() || undefined,
+    admissionNumber: elements.admissionNumber.value.trim(),
     dob: elements.dob.value,
     gender: elements.gender.value,
     parentId: elements.parentId.value.trim() || undefined,
@@ -122,6 +122,10 @@ elements.saveBtn?.addEventListener('click', async (e) => {
   }
   if (!values.classLevel) {
     showError('Please select a class/level.');
+    return;
+  }
+  if (!values.admissionNumber) {
+    showError('Admission number is required.');
     return;
   }
   if (!values.gender) {
@@ -149,7 +153,7 @@ elements.saveBtn?.addEventListener('click', async (e) => {
     classLevel: values.classLevel,
     gender: values.gender,
     dob: values.dob,
-    ...(values.admissionNumber && { admissionNumber: values.admissionNumber }),
+    admissionNumber: values.admissionNumber,
     ...(values.parentId && { parentId: values.parentId }),
   };
 
