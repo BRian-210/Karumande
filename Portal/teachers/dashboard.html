@@ -288,11 +288,11 @@
   <script>
     // Fallback if absolute path fails
     (function () {
-      var s = document.querySelector('script[src="/teachers/enter-results.js"]');
+      var s = document.querySelector('script[src="/teachers/dashboard.js"]');
       if (s) {
         s.addEventListener('error', function () {
           var a = document.createElement('script');
-          a.src = 'enter-results.js';
+          a.src = 'dashboard.js';
           document.body.appendChild(a);
         });
       }

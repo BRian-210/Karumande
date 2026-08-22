@@ -438,28 +438,8 @@ elements.loadBtn?.addEventListener('click', async () => {
     let students = [];
     let meta = {};
 
+    // First, try to load students directly by classLevel (preferred)
     try {
-      const res = await fetch(
-        `/api/teachers/results-grid?classLevel=${encodeURIComponent(cls)}&term=${encodeURIComponent(term)}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        students = unwrapList(data.students || data);
-        if (data.isPastDueDate != null) isPastDueDate = !!data.isPastDueDate;
-        if (Array.isArray(data.lockedSubjects)) {
-          lockedSubjects = new Set(data.lockedSubjects);
-        }
-        meta = data;
-      } else if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('teacherToken');
-        window.location.href = '/teachers/login.html';
-        return;
-      }
-    } catch (_) {}
-
-    if (!students.length) {
       const paths = [
         `/api/students?classLevel=${encodeURIComponent(cls)}`,
         `/api/students?class=${encodeURIComponent(cls)}`,
@@ -468,7 +448,15 @@ elements.loadBtn?.addEventListener('click', async () => {
       for (const path of paths) {
         try {
           const res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
-          if (!res.ok) continue;
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              localStorage.removeItem('token');
+              localStorage.removeItem('teacherToken');
+              window.location.href = '/teachers/login.html';
+              return;
+            }
+            continue;
+          }
           const data = await res.json();
           let all = unwrapList(data);
           const want = cls.toLowerCase().replace(/\s/g, '');
@@ -480,14 +468,66 @@ elements.loadBtn?.addEventListener('click', async () => {
           if (students.length) break;
         } catch (_) {}
       }
+    } catch (_) { }
+
+    // If we found students, try to load existing results for them for this term
+    if (students.length) {
+      try {
+        const ids = students.map(s => s._id || s.id).filter(Boolean);
+        if (ids.length) {
+          const res = await fetch(`/api/results?term=${encodeURIComponent(term)}&studentIds=${ids.join(',')}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const items = unwrapList(data.data || data);
+            const map = new Map((items || []).map(r => [r.student && (r.student._id || r.student.id) || r.student || r.student_id, r]));
+            // attach existingSubjects onto student objects
+            students = students.map(s => ({
+              ...s,
+              existingSubjects: (map.get(s._id || s.id) || {}).subjects || []
+            }));
+          }
+        }
+      } catch (_) {}
+    } else {
+      // Fallback: try teachers results-grid endpoint (may return students/results metadata)
+      try {
+        const res = await fetch(
+          `/api/teachers/results-grid?classLevel=${encodeURIComponent(cls)}&term=${encodeURIComponent(term)}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          students = unwrapList(data.students || data);
+          if (data.isPastDueDate != null) isPastDueDate = !!data.isPastDueDate;
+          if (Array.isArray(data.lockedSubjects)) lockedSubjects = new Set(data.lockedSubjects);
+          meta = data;
+        } else if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('teacherToken');
+          window.location.href = '/teachers/login.html';
+          return;
+        }
+      } catch (_) {}
     }
 
-    currentStudents = students.map(s => ({
-      ...s,
-      _id: s._id || s.id,
-      name: s.name || s.fullName || [s.firstName, s.lastName].filter(Boolean).join(' ') || '—',
-      existingSubjects: s.existingSubjects || s.subjects || s.results || []
-    }));
+    currentStudents = students.map(s => {
+      // Normalize student id from various response shapes:
+      // - direct student object (s.id / s._id)
+      // - result object with nested student (s.student.id or s.student._id)
+      const nested = s.student || s.student_id || null;
+      const idFromNested = nested && (nested.id || nested._id || nested);
+      const id = idFromNested || s._id || s.id || '';
+      const name = (nested && (nested.name || nested.fullName)) || s.name || s.fullName || [s.firstName, s.lastName].filter(Boolean).join(' ') || '—';
+      const existingSubjects = s.existingSubjects || s.subjects || s.results || (s.subjects && Array.isArray(s.subjects) ? s.subjects : []);
+      return {
+        ...s,
+        _id: id,
+        name,
+        existingSubjects
+      };
+    });
 
     if (!currentStudents.length) {
       showMessage('No learners found for this class.', 'error');

@@ -51,8 +51,19 @@ router.post('/results-grid', requireAuth, async (req, res) => {
     }
 
     const savedItems = [];
+    const skipped = [];
+
     for (const item of payload.results) {
       if (!item.studentId || !Array.isArray(item.subjects)) continue;
+
+      // Validate student exists to avoid foreign-key constraint failures
+      const student = await students.findById(item.studentId);
+      if (!student) {
+        console.warn(`Skipping results for unknown student id: ${item.studentId}`);
+        skipped.push(item.studentId);
+        continue;
+      }
+
       const saved = await results.upsert({
         student: item.studentId,
         term: payload.term || item.term,
@@ -61,7 +72,7 @@ router.post('/results-grid', requireAuth, async (req, res) => {
       savedItems.push(saved);
     }
 
-    return res.json({ message: 'Results saved', saved: savedItems.length, data: savedItems });
+    return res.json({ message: 'Results saved', saved: savedItems.length, skipped, data: savedItems });
   } catch (err) {
     console.error('Save results grid error:', err.message);
     return res.status(500).json({ message: 'Failed to save results' });
