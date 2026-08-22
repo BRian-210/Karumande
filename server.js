@@ -205,7 +205,7 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development',
+    environment: process.env.NODE_ENV || 'production',
     message: 'Karumande Link School Backend Running',
   });
 });
@@ -285,7 +285,7 @@ app.use((err, req, res, next) => {
   const message = err.message || 'Something went wrong!';
   res.status(statusCode).json({
     message,
-    ...(process.env.NODE_ENV === 'development' && { error: err.stack }),
+    ...(process.env.NODE_ENV === 'production' && { error: err.stack }),
   });
 });
 
