@@ -40,7 +40,7 @@
           }).join('');
         })
         .catch(function () {
-          el.innerHTML = '<div class="announcement-card"><h3>School updates</h3><p>Live feed needs the server online. Standing notices below still apply. Urgent: <a href="tel:+254742052920">+254 742 052 920</a>.</p></div>';
+          el.innerHTML = '<div class="announcement-card"><h3>School updates</h3><p>Live feed needs the server online. Standing notices below still apply. Urgent: <a href="tel:+254728876928">+254 728 876 928</a>.</p></div>';
         });
     }
 

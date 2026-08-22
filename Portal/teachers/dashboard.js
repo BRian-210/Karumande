@@ -1,4 +1,4 @@
-const token = localStorage.getItem('token');
+const token = localStorage.getItem('token') || localStorage.getItem('teacherToken');
 if (!token) {
   window.location.href = '/teachers/login.html';
 }
@@ -35,7 +35,7 @@ function getSubjectsByClass(classLevel) {
   return earlyChildhoodClasses.includes(classLevel) ? EARLY_CHILDHOOD_SUBJECTS : PRIMARY_SUBJECTS;
 }
 
-// GLOBAL VARIABLES 
+// GLOBAL VARIABLES
 
 const CURRENT_YEAR = 2026;
 let currentStudents = [];
@@ -67,6 +67,8 @@ const elements = {
 function loadAutoSavePreference() {
   const saved = localStorage.getItem('autoSaveEnabled');
   if (saved !== null) autoSaveEnabled = saved === 'true';
+  const toggle = document.getElementById('autoSaveToggle');
+  if (toggle) toggle.checked = autoSaveEnabled;
 }
 
 // Auto-save toggle
@@ -75,14 +77,16 @@ function toggleAutoSave(enabled) {
   localStorage.setItem('autoSaveEnabled', enabled);
 }
 
-// UI HELPERS 
+// UI HELPERS
 
 function showMessage(text, type = 'info') {
   if (!elements.message) return;
   elements.message.textContent = text;
   elements.message.className = `message ${type}`;
   elements.message.style.display = 'block';
-  setTimeout(() => elements.message.style.display = 'none', 7000);
+  setTimeout(() => {
+    if (elements.message) elements.message.style.display = 'none';
+  }, 7000);
 }
 
 // Visual Auto-save Indicator
@@ -108,16 +112,35 @@ function showSaveStatus(message, type = 'info') {
 
   indicator.innerHTML = `${icon} ${message}`;
   indicator.style.display = 'flex';
+  indicator.style.opacity = '1';
 
   if (type === 'success') {
     setTimeout(() => {
       indicator.style.opacity = '0';
-      setTimeout(() => { indicator.style.display = 'none'; indicator.style.opacity = '1'; }, 300);
+      setTimeout(() => {
+        indicator.style.display = 'none';
+        indicator.style.opacity = '1';
+      }, 300);
     }, 3000);
   }
 }
 
-// SAVE FUNCTION 
+function authHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  };
+}
+
+function unwrapList(data) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.data)) return data.data;
+  if (data && Array.isArray(data.students)) return data.students;
+  if (data && Array.isArray(data.learners)) return data.learners;
+  return [];
+}
+
+// SAVE FUNCTION
 
 async function saveResults(isAuto = false) {
   if (isPastDueDate || (isAuto && !autoSaveEnabled)) return;
@@ -162,10 +185,7 @@ async function saveResults(isAuto = false) {
   try {
     const res = await fetch('/api/teachers/results-grid', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
+      headers: authHeaders(),
       body: JSON.stringify(payload)
     });
 
@@ -175,11 +195,14 @@ async function saveResults(isAuto = false) {
     }
 
     const data = await res.json();
-    showSaveStatus(`✓ Saved ${data.saved || 0} results`, 'success');
-
+    showSaveStatus(`✓ Saved ${data.saved != null ? data.saved : byStudent.size} results`, 'success');
+    if (!isAuto) {
+      showMessage(`Saved results for ${cls} · ${term}`, 'success');
+    }
   } catch (err) {
     console.error('Save error:', err);
     showSaveStatus(`Save failed: ${err.message}`, 'error');
+    if (!isAuto) showMessage(err.message, 'error');
   }
 }
 
@@ -221,7 +244,7 @@ function getMaxScoresFromHeader() {
 
 function computeTotalsAndPositions() {
   const rows = Array.from(elements.studentsBody.querySelectorAll('tr'));
-  
+
   rows.forEach(row => {
     let total = 0;
     row.querySelectorAll('.score-input').forEach(input => {
@@ -234,8 +257,8 @@ function computeTotalsAndPositions() {
 
   // Position ranking
   const sortedRows = [...rows].sort((a, b) => {
-    const ta = Number(a.querySelector('[data-total]').textContent) || 0;
-    const tb = Number(b.querySelector('[data-total]').textContent) || 0;
+    const ta = Number(a.querySelector('[data-total]')?.textContent) || 0;
+    const tb = Number(b.querySelector('[data-total]')?.textContent) || 0;
     return tb - ta;
   });
 
@@ -245,7 +268,7 @@ function computeTotalsAndPositions() {
   });
 }
 
-// LOAD NOTIFICATIONS 
+// LOAD NOTIFICATIONS
 
 async function loadNotifications() {
   try {
@@ -256,17 +279,19 @@ async function loadNotifications() {
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
         localStorage.removeItem('token');
+        localStorage.removeItem('teacherToken');
         window.location.href = '/teachers/login.html';
       }
       return;
     }
 
     const dueDates = await res.json();
+    const list = Array.isArray(dueDates) ? dueDates : unwrapList(dueDates);
     const now = new Date();
-    const upcoming = dueDates.filter(dd => new Date(dd.dueDate) > now);
+    const upcoming = list.filter(dd => dd.dueDate && new Date(dd.dueDate) > now);
 
     if (upcoming.length === 0) {
-      elements.notificationsSection.style.display = 'none';
+      if (elements.notificationsSection) elements.notificationsSection.style.display = 'none';
       return;
     }
 
@@ -298,7 +323,7 @@ async function loadNotifications() {
     elements.notificationsSection.style.display = 'block';
   } catch (err) {
     console.error('Notifications error:', err);
-    elements.notificationsSection.style.display = 'none';
+    if (elements.notificationsSection) elements.notificationsSection.style.display = 'none';
   }
 }
 
@@ -310,10 +335,10 @@ function renderTable(className, term) {
 
   // Header
   elements.headerRow.innerHTML = `
-    <th style="min-width:240px; text-align:left;">Learner Name</th>
-    ${subjects.map(s => `<th style="min-width:95px; text-align:center;">${s.label}</th>`).join('')}
-    <th style="min-width:90px; text-align:center;">TOTAL</th>
-    <th style="min-width:100px; text-align:center;">POSITION</th>
+    <th style="min-width:200px; text-align:left;">Learner Name</th>
+    ${subjects.map(s => `<th style="min-width:88px; text-align:center;">${s.label}</th>`).join('')}
+    <th style="min-width:80px; text-align:center;">TOTAL</th>
+    <th style="min-width:90px; text-align:center;">POSITION</th>
   `;
 
   // Out Of Row
@@ -321,8 +346,8 @@ function renderTable(className, term) {
     <th>OUT OF</th>
     ${subjects.map(s => `
       <th style="text-align:center;">
-        <input type="number" class="outof-input" data-subject="${s.name}" 
-               value="${s.defaultMax}" min="1" style="width:75px; text-align:center;" 
+        <input type="number" class="outof-input" data-subject="${s.name}"
+               value="${s.defaultMax}" min="1"
                ${isPastDueDate ? 'disabled' : ''}>
       </th>
     `).join('')}
@@ -331,21 +356,27 @@ function renderTable(className, term) {
 
   // Students
   elements.studentsBody.innerHTML = currentStudents.map(student => {
-    const existingMap = new Map(student.existingSubjects.map(sub => [sub.name, sub]));
+    const existingSubjects = student.existingSubjects || student.subjects || [];
+    const existingMap = new Map(
+      (Array.isArray(existingSubjects) ? existingSubjects : []).map(sub => [sub.name, sub])
+    );
+    const name = student.name || student.fullName || '—';
+    const id = student._id || student.id || '';
+
     return `
-      <tr data-student-id="${student._id}">
-        <td style="font-weight:600;">${student.name}</td>
+      <tr data-student-id="${id}">
+        <td style="font-weight:600;">${name}</td>
         ${subjects.map(s => {
           const ex = existingMap.get(s.name);
           const locked = isPastDueDate || lockedSubjects.has(s.name);
           return `
             <td style="text-align:center;">
               <input type="number" min="0" step="1" class="score-input"
-                data-student="${student._id}" data-subject="${s.name}"
+                data-student="${id}" data-subject="${s.name}"
                 value="${ex?.score ?? ''}" placeholder="—"
-                ${locked ? 'disabled style="background:#f1f1f1; cursor:not-allowed;"' : ''}>
-              <input type="hidden" class="maxscore-hidden" 
-                data-student="${student._id}" data-subject="${s.name}" 
+                ${locked ? 'disabled' : ''}>
+              <input type="hidden" class="maxscore-hidden"
+                data-student="${id}" data-subject="${s.name}"
                 value="${ex?.maxScore ?? s.defaultMax}">
             </td>`;
         }).join('')}
@@ -365,7 +396,13 @@ function renderTable(className, term) {
   });
 
   document.querySelectorAll('.outof-input').forEach(input => {
-    input.addEventListener('input', computeTotalsAndPositions);
+    input.addEventListener('input', () => {
+      computeTotalsAndPositions();
+      document.querySelectorAll(`.score-input[data-subject="${input.dataset.subject}"]`).forEach(si => {
+        const max = Number(input.value) || 100;
+        validateScoreInput(si, max);
+      });
+    });
   });
 
   computeTotalsAndPositions();
@@ -373,7 +410,9 @@ function renderTable(className, term) {
   // Submit Button
   if (elements.submitBtn) {
     elements.submitBtn.disabled = isPastDueDate;
-    elements.submitBtn.textContent = isPastDueDate ? 'Submission Closed' : 'Save All Results';
+    elements.submitBtn.innerHTML = isPastDueDate
+      ? 'Submission closed'
+      : '<i class="fa-solid fa-floppy-disk"></i> Save all results';
     elements.submitBtn.onclick = () => {
       clearTimeout(autoSaveTimeout);
       saveResults(false);
@@ -392,21 +431,87 @@ elements.loadBtn?.addEventListener('click', async () => {
   }
 
   showMessage('Loading learners...', 'loading');
+  elements.loadBtn.disabled = true;
 
   try {
+    // Prefer teacher grid endpoint, then fall back to students list
+    let students = [];
+    let meta = {};
+
+    try {
+      const res = await fetch(
+        `/api/teachers/results-grid?classLevel=${encodeURIComponent(cls)}&term=${encodeURIComponent(term)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        students = unwrapList(data.students || data);
+        if (data.isPastDueDate != null) isPastDueDate = !!data.isPastDueDate;
+        if (Array.isArray(data.lockedSubjects)) {
+          lockedSubjects = new Set(data.lockedSubjects);
+        }
+        meta = data;
+      } else if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('teacherToken');
+        window.location.href = '/teachers/login.html';
+        return;
+      }
+    } catch (_) {}
+
+    if (!students.length) {
+      const paths = [
+        `/api/students?classLevel=${encodeURIComponent(cls)}`,
+        `/api/students?class=${encodeURIComponent(cls)}`,
+        '/api/students'
+      ];
+      for (const path of paths) {
+        try {
+          const res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
+          if (!res.ok) continue;
+          const data = await res.json();
+          let all = unwrapList(data);
+          const want = cls.toLowerCase().replace(/\s/g, '');
+          const filtered = all.filter(s => {
+            const c = String(s.classLevel || s.class || '').toLowerCase().replace(/\s/g, '');
+            return c === want;
+          });
+          students = filtered.length ? filtered : (path.includes('class') ? all : filtered);
+          if (students.length) break;
+        } catch (_) {}
+      }
+    }
+
+    currentStudents = students.map(s => ({
+      ...s,
+      _id: s._id || s.id,
+      name: s.name || s.fullName || [s.firstName, s.lastName].filter(Boolean).join(' ') || '—',
+      existingSubjects: s.existingSubjects || s.subjects || s.results || []
+    }));
+
+    if (!currentStudents.length) {
+      showMessage('No learners found for this class.', 'error');
+      elements.studentsSection.style.display = 'none';
+      return;
+    }
+
     renderTable(cls, term);
     elements.studentsSection.style.display = 'block';
-
+    showMessage(`Loaded ${currentStudents.length} learner(s).`, 'success');
   } catch (err) {
     console.error(err);
     showMessage(`Error loading data: ${err.message}`, 'error');
+  } finally {
+    elements.loadBtn.disabled = false;
   }
 });
 
 // Clear Button
 elements.clearBtn?.addEventListener('click', () => {
   if (!confirm('Clear all scores on this page?')) return;
-  document.querySelectorAll('.score-input:not(:disabled)').forEach(i => i.value = '');
+  document.querySelectorAll('.score-input:not(:disabled)').forEach(i => {
+    i.value = '';
+  });
   computeTotalsAndPositions();
   if (autoSaveEnabled && !isPastDueDate) triggerAutoSave();
 });
@@ -415,6 +520,7 @@ elements.clearBtn?.addEventListener('click', () => {
 elements.logoutBtn?.addEventListener('click', () => {
   if (confirm('Log out?')) {
     localStorage.removeItem('token');
+    localStorage.removeItem('teacherToken');
     window.location.href = '/teachers/login.html';
   }
 });
@@ -424,17 +530,8 @@ elements.logoutBtn?.addEventListener('click', () => {
 loadAutoSavePreference();
 loadNotifications();
 
-// Add Auto-save Toggle UI (place this where you want the toggle to appear)
-const toggleHTML = `
-  <div style="margin: 15px 0; display: flex; align-items: center; gap: 8px; font-size: 14px;">
-    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
-      <input type="checkbox" id="autoSaveToggle" ${autoSaveEnabled ? 'checked' : ''}>
-      <span>Enable Auto-save</span>
-    </label>
-  </div>
-`;
-elements.notificationsSection?.insertAdjacentHTML('afterend', toggleHTML);
-
 document.getElementById('autoSaveToggle')?.addEventListener('change', (e) => {
   toggleAutoSave(e.target.checked);
 });
+
+console.log('Enter Results grid loaded');

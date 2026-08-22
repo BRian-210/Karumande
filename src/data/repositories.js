@@ -1236,10 +1236,6 @@ const resultsRepo = {
       where.push(`r.student_id = any($${index++}::uuid[])`);
       values.push(filters.studentIds);
     }
-    if (filters.classLevel) {
-      where.push(`s.class_level = $${index++}`);
-      values.push(filters.classLevel);
-    }
     const result = await query(
       `select r.*,
               s.name as student_name,
@@ -1261,28 +1257,18 @@ const resultsRepo = {
     const where = [];
     let index = 1;
     if (filters.term) {
-      where.push(`r.term = $${index++}`);
+      where.push(`term = $${index++}`);
       values.push(filters.term);
     }
     if (filters.studentId) {
-      where.push(`r.student_id = $${index++}`);
+      where.push(`student_id = $${index++}`);
       values.push(filters.studentId);
     }
     if (filters.studentIds?.length) {
-      where.push(`r.student_id = any($${index++}::uuid[])`);
+      where.push(`student_id = any($${index++}::uuid[])`);
       values.push(filters.studentIds);
     }
-    if (filters.classLevel) {
-      where.push(`s.class_level = $${index++}`);
-      values.push(filters.classLevel);
-    }
-    const result = await query(
-      `select count(*)::int as count
-       from public.results r
-       left join public.students s on s.id = r.student_id
-       ${where.length ? `where ${where.join(' and ')}` : ''}`,
-      values
-    );
+    const result = await query(`select count(*)::int as count from public.results ${where.length ? `where ${where.join(' and ')}` : ''}`, values);
     return result.rows[0]?.count || 0;
   },
   async findById(id) {
@@ -1487,127 +1473,118 @@ return mapAdmission(result.rows[0]);
 };
   const staff = {
     async list(filters = {}) {
-      let sql = `
-        SELECT id, user_id, employee_no, name, email, phone, position, department, active, created_at, updated_at
-        FROM public.staff
-        WHERE active IS NOT FALSE
-      `;
 
-      const params = [];
+        let sql = `
+            SELECT *
+            FROM public.staff
+            WHERE active = true
+        `;
 
-      if (filters.position) {
-        params.push(filters.position);
-        sql += ` AND position = $${params.length}`;
-      }
+        const params = [];
 
-      if (filters.search) {
-        params.push(`%${filters.search}%`);
-        sql += ` AND (
-          name ILIKE $${params.length}
-          OR email ILIKE $${params.length}
-          OR phone ILIKE $${params.length}
-          OR position ILIKE $${params.length}
-        )`;
-      }
-
-      sql += `
-        ORDER BY
-          CASE position
-            WHEN 'Director' THEN 1
-            WHEN 'Manager' THEN 2
-            WHEN 'Headteacher' THEN 3
-            WHEN 'Deputy Headteacher' THEN 4
-            WHEN 'Senior Teacher' THEN 5
-            ELSE 6
-          END,
-          name
-      `;
-
-      const result = await query(sql, params);
-      return result.rows.map((row) => ({
-        ...row,
-        role: row.position || 'staff',
-        subject: row.department || null,
-        status: row.active === false ? 'inactive' : 'active',
-      }));
-    },
-    async create(data, client = null) {
-      const executor = client || db();
-      const id = data.id || randomUUID();
-      const role = data.position || data.role || 'Staff';
-      const department = data.department ?? data.subject ?? null;
-      const rawName = (data.name || 'Staff').trim();
-      const fallbackEmail = `${rawName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || 'staff'}-${id.slice(0, 8)}@school.local`;
-      const email = (data.email || '').trim() || fallbackEmail;
-
-      const result = await executor.query(
-        `INSERT INTO public.staff (
-          id, name, email, phone, position, department, employee_no, active, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8, true), NOW(), NOW())
-        RETURNING *`,
-        [
-          id,
-          rawName || 'Staff',
-          email,
-          data.phone || null,
-          role,
-          department,
-          data.employeeNo || data.employee_no || null,
-          data.active,
-        ]
-      );
-      return result.rows[0];
-    },
-    async update(id, patch, client = null) {
-      const executor = client || db();
-      const fields = [];
-      const values = [id];
-      let index = 2;
-
-      const map = {
-        name: 'name',
-        position: 'position',
-        department: 'department',
-        phone: 'phone',
-        email: 'email',
-        employeeNo: 'employee_no',
-        active: 'active',
-      };
-
-      for (const [key, column] of Object.entries(map)) {
-        if (patch[key] !== undefined) {
-          fields.push(`${column} = $${index++}`);
-          values.push(patch[key]);
+        if (filters.position) {
+            params.push(filters.position);
+            sql += ` AND position = $${params.length}`;
         }
-      }
 
-      if (patch.role !== undefined && patch.position === undefined) {
-        fields.push(`position = $${index++}`);
-        values.push(patch.role);
-      }
+        sql += `
+            ORDER BY
+                CASE position
+                    WHEN 'Director' THEN 1
+                    WHEN 'Manager' THEN 2
+                    WHEN 'Headteacher' THEN 3
+                    WHEN 'Deputy Headteacher' THEN 4
+                    WHEN 'Senior Teacher' THEN 5
+                    ELSE 6
+                END,
+                name
+        `;
 
-      if (patch.subject !== undefined && patch.department === undefined) {
-        fields.push(`department = $${index++}`);
-        values.push(patch.subject);
-      }
+        const result = await query(sql, params);
 
-      if (!fields.length) {
-        const existing = await executor.query(`select * from public.staff where id = $1 limit 1`, [id]);
-        return existing.rows[0] || null;
-      }
-
-      const result = await executor.query(
-        `update public.staff set ${fields.join(', ')}, updated_at = NOW() where id = $1 returning *`,
-        values
-      );
-      return result.rows[0];
-    },
-    async delete(id, client = null) {
-      const executor = client || db();
-      const result = await executor.query(`delete from public.staff where id = $1 returning *`, [id]);
-      return result.rows[0];
+        return result.rows;
     }
-  };
+      ,
+      async create(data, client = null) {
+        const executor = client || db();
+        const id = data.id || randomUUID();
+        const classes = JSON.stringify(data.classes || data.assignedClasses || data.classLevels || []);
+        const result = await executor.query(
+          `INSERT INTO public.staff (
+            id, name, position, subject, classes_assigned, phone, email,
+            employee_no, basic_pay, allowances, status, date_joined, active, created_at, updated_at, type
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, coalesce($13, true), NOW(), NOW(), $14)
+          RETURNING *`,
+          [
+            id,
+            data.name || null,
+            data.position || data.role || null,
+            data.subject || null,
+            classes,
+            data.phone || null,
+            data.email || null,
+            data.employeeNo || data.employee_no || null,
+            data.basicPay || data.salary || 0,
+            data.allowances || 0,
+            data.status || 'active',
+            data.dateJoined || null,
+            data.active,
+            data.type || 'staff'
+          ]
+        );
+        return result.rows[0];
+      },
+      async update(id, patch, client = null) {
+        const executor = client || db();
+        const fields = [];
+        const values = [id];
+        let index = 2;
+
+        const map = {
+          name: 'name',
+          position: 'position',
+          subject: 'subject',
+          phone: 'phone',
+          email: 'email',
+          employeeNo: 'employee_no',
+          basicPay: 'basic_pay',
+          allowances: 'allowances',
+          status: 'status',
+          dateJoined: 'date_joined',
+          active: 'active',
+          type: 'type'
+        };
+
+        for (const [key, column] of Object.entries(map)) {
+          if (patch[key] !== undefined) {
+            fields.push(`${column} = $${index++}`);
+            values.push(patch[key]);
+          }
+        }
+
+        if (patch.classes !== undefined || patch.assignedClasses !== undefined || patch.classLevels !== undefined) {
+          fields.push(`classes_assigned = $${index++}`);
+          const classes = patch.classes || patch.assignedClasses || patch.classLevels || [];
+          values.push(JSON.stringify(classes));
+        }
+
+        if (!fields.length) {
+          const existing = await executor.query(`select * from public.staff where id = $1 limit 1`, [id]);
+          return existing.rows[0] || null;
+        }
+
+        const result = await executor.query(
+          `update public.staff set ${fields.join(', ')}, updated_at = NOW() where id = $1 returning *`,
+          values
+        );
+        return result.rows[0];
+      },
+      async delete(id, client = null) {
+        const executor = client || db();
+        const result = await executor.query(`delete from public.staff where id = $1 returning *`, [id]);
+        return result.rows[0];
+      }
+};
 module.exports = {
   withTransaction,
   query,

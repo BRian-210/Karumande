@@ -4,49 +4,266 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Teacher Login • Karumande Link School</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="icon" href="https://picsum.photos/32/32" type="image/png">
-  <link rel="stylesheet" href="/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --brand: #0b5cab;
+      --brand-2: #4f46e5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.09);
+      --surface: #ffffff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Left panel */
+    .panel-left {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(79, 70, 229, 0.35), transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(11, 92, 171, 0.4), transparent 45%),
+        linear-gradient(145deg, #0b2d5c 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #fff;
+      padding: 48px 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .panel-left::before {
+      content: "";
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .panel-left > * { position: relative; z-index: 1; }
+    .brand-row {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px; color: #1a1a1a;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+    }
+    .brand-mark img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 14px;
+    }
+    .brand-text strong { display: block; font-size: 15px; font-weight: 700; }
+    .brand-text span { font-size: 12px; opacity: 0.7; }
+    .hero-copy { max-width: 380px; margin: 48px 0; }
+    .hero-copy .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); margin-bottom: 18px;
+    }
+    .hero-copy h2 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .hero-copy p {
+      font-size: 15px; line-height: 1.6; opacity: 0.78;
+    }
+    .panel-footer {
+      font-size: 12px; opacity: 0.55;
+    }
+
+    /* Right panel */
+    .panel-right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 32px;
+      background: #f8fafc;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      padding: 36px 32px 28px;
+    }
+    .card-head { margin-bottom: 28px; }
+    .card-head h1 {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .card-head p { font-size: 14px; color: var(--muted); }
+
+    .input-group { margin-bottom: 16px; }
+    .input-group label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #475569; margin-bottom: 6px;
+    }
+    .input-group input {
+      width: 100%; height: 48px;
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 0 14px; font-size: 15px; font-family: inherit;
+      outline: none; background: #fafbfc;
+      transition: .15s border-color, .15s box-shadow, .15s background;
+    }
+    .input-group input:focus {
+      border-color: rgba(11, 92, 171, 0.45);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(11, 92, 171, 0.1);
+    }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 46px; }
+    .password-wrap .toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: none; border-radius: 8px;
+      background: transparent; color: #94a3b8; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .password-wrap .toggle:hover { background: #f1f5f9; color: var(--text); }
+
+    #loginBtn {
+      width: 100%; height: 48px; margin-top: 6px;
+      border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px;
+      box-shadow: 0 12px 28px rgba(11, 92, 171, 0.28);
+      transition: .15s transform, .15s filter;
+    }
+    #loginBtn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    #loginBtn:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .error {
+      display: none; margin-top: 14px; padding: 12px 14px;
+      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+      border-radius: 10px; font-size: 13px;
+    }
+    .error.show { display: block; }
+
+    .links {
+      margin-top: 20px; text-align: center; font-size: 13px;
+    }
+    .links a {
+      color: var(--brand); text-decoration: none; font-weight: 600;
+    }
+    .links a:hover { text-decoration: underline; }
+    .alt-links {
+      margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted);
+    }
+    .alt-links a { color: var(--brand); text-decoration: none; font-weight: 600; }
+    .footer {
+      margin-top: 24px; text-align: center;
+      font-size: 11px; color: var(--muted); line-height: 1.45;
+    }
+
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      .panel-left { display: none; }
+      .panel-right {
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(11, 92, 171, 0.08), transparent 50%),
+          #f8fafc;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="login-card">
-    <div class="teacher-header">
-      <img src="https://picsum.photos/32/32" alt="Karumande Link School">
-      <h1>Karumande Link School</h1>
-      <p>Teacher Portal Login</p>
+  <aside class="panel-left">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <img src="/IMG-20250625-WA0010.jpg" alt=""
+             onerror="this.remove(); this.parentElement.textContent='KL';" />
+      </div>
+      <div class="brand-text">
+        <strong>Karumande Link School</strong>
+        <span>CBC · Kirinyaga</span>
+      </div>
     </div>
 
-    <div class="form-section">
+    <div class="hero-copy">
+      <div class="tag"><i class="fa-solid fa-chalkboard-user"></i> Teachers</div>
+      <h2>Sign in to manage classes &amp; results</h2>
+      <p>
+        Enter scores, track due dates, and support every learner —
+        discipline and hard work, every term.
+      </p>
+    </div>
+
+    <p class="panel-footer">Discipline, Hardwork Begets Success</p>
+  </aside>
+
+  <main class="panel-right">
+    <div class="login-card">
+      <div class="card-head">
+        <h1>Teacher login</h1>
+        <p>Use your unique staff code and password.</p>
+      </div>
+
       <form id="loginForm">
         <div class="input-group">
-          <label for="teacherCode">Unique Code</label>
-          <input type="text" id="teacherCode" required autocomplete="username" placeholder="TH301" />
+          <label for="teacherCode">Unique code</label>
+          <input type="text" id="teacherCode" name="teacherCode" required
+                 autocomplete="username" placeholder="e.g. TH...." />
         </div>
 
         <div class="input-group">
           <label for="password">Password</label>
-          <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••" />
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" required
+                   autocomplete="current-password" placeholder="••••••••" />
+            <button type="button" class="toggle" id="togglePassword" aria-label="Show password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
         </div>
 
         <button type="submit" id="loginBtn">
           <i class="fa-solid fa-right-to-bracket"></i>
-          <span>Sign In</span>
+          <span>Sign in</span>
         </button>
 
-        <div id="err" class="error" style="display:none"></div>
+        <div id="err" class="error"></div>
 
         <div class="links">
           <a href="/forgot-password.html">Forgot your password?</a>
         </div>
+        <div class="alt-links">
+          <a href="/Portal/login.html">Student portal</a>
+          &nbsp;·&nbsp;
+          <a href="/">School website</a>
+        </div>
       </form>
-    </div>
 
-    <div class="footer">
-      © 2026 Karumande Link School • CBC Competency Tracking System
+      <p class="footer">
+        © 2026 Karumande Link School · CBC Competency Tracking
+      </p>
     </div>
-  </div>
+  </main>
 
   <script src="/teachers/login.js"></script>
+  <script>
+    document.getElementById('togglePassword')?.addEventListener('click', function () {
+      var passInput = document.getElementById('password');
+      var icon = this.querySelector('i');
+      if (!passInput || !icon) return;
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        passInput.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+  </script>
 </body>
 </html>
