@@ -1,0 +1,8 @@
+[build]
+  command = "./netlify-build.sh"
+  publish = "netlify-dist"
+
+[[redirects]]
+  from = "/portal"
+  to = "/portal/login.html"
+  status = 302
