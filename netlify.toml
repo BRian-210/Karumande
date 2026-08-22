@@ -4,6 +4,20 @@
 
 [[redirects]]
   from = "/portal"
+  to = "/portal/login.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/portal/"
+  to = "/portal/login.html"
+  status = 302
+  force = true[build]
+  command = "./netlify-build.sh"
+  publish = "netlify-dist"
+
+[[redirects]]
+  from = "/portal"
   to = "/portal/login"
   status = 302
   force = true
