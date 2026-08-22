@@ -345,7 +345,7 @@ router.post('/forgot-password', [
       });
     }
 
-    const resetLink = `${process.env.FRONTEND_URL || 'http://localhost:5432'}/reset-password.html?token=${resetToken}`;
+    const resetLink = `${process.env.FRONTEND_URL || 'https://karumandelinkschool.netlify.app/forgot-password'}/reset-password.html?token=${resetToken}`;
 
     res.json({
       message: "If an account with that email exists, a password reset link has been sent."
