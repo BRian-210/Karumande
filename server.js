@@ -328,9 +328,9 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    const PORT = process.env.PORT || 5432;
-    const server = app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}/`);
+    const PORT = process.env.PORT || 3000;
+    const server = app.listen(PORT,'0.0.0.0',  () => {
+      console.log(`Server running on ${PORT}/`);
       console.log(`Environment: ${process.env.NODE_ENV || 'production'}`);
       console.log(`Frontend served from: ${path.join(__dirname, 'Public')}`);
       console.log(`Admin Login: http://localhost:${PORT}/Portal/admin/login.html`);
