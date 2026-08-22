@@ -153,7 +153,7 @@ app.use('/api/auth/register', authLimiter);
 // ========================
 app.use(
   cors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : ['http://localhost:5432'],
+    origin: allowedOrigins.length > 0 ? allowedOrigins : ['http://localhost:3000'],
     credentials: true,
   })
 );
