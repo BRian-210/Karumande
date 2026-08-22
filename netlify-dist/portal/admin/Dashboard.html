@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Karumande Link School</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #1a56a0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    .burger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .burger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .topbar-title {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      font-size: 13px;
+    }
+    .topbar-right .logout-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .topbar-right .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .sidebar-header {
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .sidebar-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #1a56a0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .sidebar-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 2px;
+    }
+    .sidebar-header p {
+      font-size: 12px;
+      color: #888;
+    }
+    .sidebar nav {
+      padding: 10px 0;
+      flex: 1;
+    }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      color: #444;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.12s;
+    }
+    .sidebar nav a:hover { background: #f5f7fa; }
+    .sidebar nav a.active {
+      background: #f0f4ff;
+      color: #1a56a0;
+      border-left-color: #1a56a0;
+      font-weight: 600;
+    }
+    .sidebar nav a svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .sidebar nav a.active svg { opacity: 1; }
+    .sidebar .logout {
+      border-top: 1px solid #eee;
+      padding: 8px 0;
+    }
+    .sidebar .logout a { color: #dc2626; }
+    .sidebar .logout a:hover { background: #fef2f2; }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 24px 28px 48px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+    }
+    .btn-primary { background: #1a56a0; color: #fff; }
+    .btn-primary:hover { background: #154a8a; }
+    .btn-secondary {
+      background: #fff;
+      color: #1a56a0;
+      border: 1px solid #d0d9f0;
+    }
+    .btn-secondary:hover { background: #f0f4ff; }
+    .btn svg { width: 15px; height: 15px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon.blue { background: #e0f2fe; color: #0284c7; }
+    .stat-icon.green { background: #dcfce7; color: #16a34a; }
+    .stat-icon.orange { background: #ffedd5; color: #ea580c; }
+    .stat-icon.purple { background: #f3e8ff; color: #7c3aed; }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-info h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    .stat-info h3 a { color: inherit; text-decoration: none; }
+    .stat-info h3 a:hover { color: #1a56a0; }
+    .stat-info p {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .chart-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .chart-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 14px;
+    }
+    .chart-area { height: 200px; position: relative; }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 180px;
+      padding: 0 8px;
+      border-bottom: 1px solid #e5e7eb;
+      border-left: 1px solid #e5e7eb;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 70%;
+      max-width: 40px;
+      border-radius: 4px 4px 0 0;
+      min-height: 2px;
+    }
+    .bar-fill.blue { background: #3b82f6; }
+    .bar-label {
+      font-size: 10px;
+      color: #666;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+    .bar-value {
+      font-size: 10px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .fees-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px 0;
+    }
+    .fee-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .fee-label {
+      width: 90px;
+      font-size: 12px;
+      color: #555;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .fee-track {
+      flex: 1;
+      height: 18px;
+      background: #e5e7eb;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .fee-fill {
+      height: 100%;
+      border-radius: 9px;
+      background: #3b82f6;
+    }
+    .fee-pct {
+      width: 40px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      text-align: right;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222;
+    }
+    .section-header h2 small {
+      font-weight: 400;
+      color: #888;
+      font-size: 12px;
+    }
+    .table-container { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead { background: #4a6274; color: #fff; }
+    th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      color: #333;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #f8f9fc; }
+    tbody tr:hover { background: #f0f4ff; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.pending { background: #fef9c3; color: #854d0e; }
+    .badge.approved { background: #dcfce7; color: #166534; }
+    .badge.rejected { background: #fee2e2; color: #991b1b; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      color: #1a56a0;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-sm:hover { background: #f0f4ff; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .burger { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 52px;
+        bottom: 0;
+        z-index: 90;
+        transition: left 0.25s;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      }
+      .sidebar.open { left: 0; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <button class="burger" id="burger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title">Karumande Link School</div>
+    <div class="topbar-right">
+      <span>Welcome, <strong id="adminName">Admin</strong></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">KL</div>
+        <h3>Karumande Link School</h3>
+        <p>Administration Panel</p>
+      </div>
+      <nav>
+        <a href="/Portal/admin/Dashboard.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+          Dashboard
+        </a>
+        <a href="/Portal/admin/admissions.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+          Admissions
+        </a>
+        <a href="/Portal/admin/students.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
+          Students
+        </a>
+        <a href="/Portal/admin/finance.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          Fees
+        </a>
+        <a href="/Portal/admin/academic.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          CBC Results
+        </a>
+        <a href="/Portal/admin/add-student.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          Add Student
+        </a>
+        <a href="/Portal/admin/staff.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Staff
+        </a>
+        <a href="/Portal/admin/non-staff.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Non-Staff
+        </a>
+        <a href="/Portal/admin/messages.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          Messages
+        </a>
+        <a href="/Portal/admin/announcements.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>
+          Announcements
+        </a>
+        <a href="/Portal/admin/reports.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          Reports
+        </a>
+        <a href="/Portal/admin/settings.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          Settings
+        </a>
+        <div class="logout">
+          <a href="/Portal/admin/login.html" onclick="return logout();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Logout
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1 class="page-title">Welcome back, <span id="welcomeName">Admin</span></h1>
+      <p class="page-subtitle" id="pageDate">School overview</p>
+
+      <div class="quick-actions">
+        <a href="/Portal/admin/add-student.html" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+          Add Student
+        </a>
+        <a href="/Portal/admin/students.html" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
+          View Students
+        </a>
+        <a href="/Portal/admin/finance.html" class="btn btn-secondary">Fees Module</a>
+        <a href="/Portal/admin/academics.html" class="btn btn-secondary">Academics</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3><a href="/Portal/admin/admissions.html">Admissions</a></h3>
+            <p id="statAdmissions">—</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Total Students</h3>
+            <p id="statStudents">—</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Fees Collected</h3>
+            <p id="statFees">—</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Staff + Non-Staff</h3>
+            <p id="statStaff">—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>CBC Performance • Term 1 2026</h3>
+          <div class="chart-area">
+            <div class="bar-chart" id="performanceChart">
+              <div class="bar-col"><div class="bar-value">72%</div><div class="bar-fill blue" style="height:72%"></div><div class="bar-label">English</div></div>
+              <div class="bar-col"><div class="bar-value">68%</div><div class="bar-fill blue" style="height:68%"></div><div class="bar-label">Maths</div></div>
+              <div class="bar-col"><div class="bar-value">75%</div><div class="bar-fill blue" style="height:75%"></div><div class="bar-label">Science</div></div>
+              <div class="bar-col"><div class="bar-value">80%</div><div class="bar-fill blue" style="height:80%"></div><div class="bar-label">CRE</div></div>
+              <div class="bar-col"><div class="bar-value">65%</div><div class="bar-fill blue" style="height:65%"></div><div class="bar-label">Kiswahili</div></div>
+              <div class="bar-col"><div class="bar-value">70%</div><div class="bar-fill blue" style="height:70%"></div><div class="bar-label">Social</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Fee Collection • This Term</h3>
+          <div class="fees-bars" id="feesChart">
+            <div class="fee-row"><div class="fee-label">PlayGroup</div><div class="fee-track"><div class="fee-fill" style="width:92%"></div></div><div class="fee-pct">92%</div></div>
+            <div class="fee-row"><div class="fee-label">PP1 – PP2</div><div class="fee-track"><div class="fee-fill" style="width:88%"></div></div><div class="fee-pct">88%</div></div>
+            <div class="fee-row"><div class="fee-label">Grade 1–3</div><div class="fee-track"><div class="fee-fill" style="width:85%"></div></div><div class="fee-pct">85%</div></div>
+            <div class="fee-row"><div class="fee-label">Grade 4–6</div><div class="fee-track"><div class="fee-fill" style="width:78%"></div></div><div class="fee-pct">78%</div></div>
+            <div class="fee-row"><div class="fee-label">J.S.S</div><div class="fee-track"><div class="fee-fill" style="width:70%"></div></div><div class="fee-pct">70%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2>Recent Admissions <small>(Last 7 days)</small></h2>
+          <a href="/Portal/admin/admissions.html" class="btn btn-primary">View All</a>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Parent</th>
+                <th>Class</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recentAdmissionsBody">
+              <tr><td colspan="6" style="text-align:center;color:#888;padding:20px;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Auth (optional in demo)
+    var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
+    // if (!token) window.location.href = '/Portal/admin/login.html';
+
+    var adminName = localStorage.getItem('adminName');
+    if (adminName) {
+      document.getElementById('adminName').textContent = adminName;
+      document.getElementById('welcomeName').textContent = adminName;
+    }
+
+    document.getElementById('pageDate').textContent =
+      'School overview • ' + new Date().toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'long', year: 'numeric'
+      });
+
+    function statusBadge(status) {
+      var s = String(status || 'pending').toLowerCase();
+      return '<span class="badge ' + s + '">' + (status || 'Pending') + '</span>';
+    }
+
+    function unwrap(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.data)) return data.data;
+      return [];
+    }
+
+    function apiGet(path) {
+      return fetch(path, {
+        headers: {
+          Authorization: token ? 'Bearer ' + token : '',
+          Accept: 'application/json'
+        }
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.status + ' ' + path);
+        return res.json();
+      });
+    }
+
+    function tryGet(paths) {
+      var i = 0;
+      function next() {
+        if (i >= paths.length) return Promise.resolve(null);
+        return apiGet(paths[i++]).catch(next);
+      }
+      return next();
+    }
+
+    function renderAdmissions(list) {
+    const tbody = document.getElementById("recentAdmissionsBody");
+
+    if (!list || list.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:20px">
+                    No accepted admissions
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = list.map(a => `
+        <tr>
+            <td>${a.student_name || a.studentName || a.student_name || "-"}</td>
+            <td>${a.parent_name || a.parentName || "-"}</td>
+            <td>${a.class_applied || a.classLevel || "-"}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td>${new Date(a.submitted_at).toLocaleDateString("en-GB")}</td>
+            <td>
+                <a class="btn-sm" href="/Portal/admin/admissions.html">
+                    View
+                </a>
+            </td>
+        </tr>
+    `).join("");
+}
+    async function loadDashboard() {
+      // Students
+      try {
+        var studentsData = await tryGet(['/api/students', '/api/admin/students']);
+        var students = unwrap(studentsData);
+        document.getElementById('statStudents').textContent = students.length || '—';
+      } catch (e) {
+        document.getElementById('statStudents').textContent = '—';
+      }
+
+    
+     // Admissions
+     try {
+    const admData = await tryGet(['/api/admissions']);
+    const admissions = unwrap(admData);
+
+    // Only accepted admissions
+    const acceptedAdmissions = admissions.filter(a =>
+        String(a.status).toLowerCase() === "accepted"
+    );
+
+    // Card count
+    document.getElementById("statAdmissions").textContent =
+        acceptedAdmissions.length;
+
+    // Table
+    renderAdmissions(acceptedAdmissions.slice(0, 10));
+
+    } catch (err) {
+    console.error("Admissions:", err);
+    document.getElementById("statAdmissions").textContent = "0";
+    renderAdmissions([]);
+   }  
+      // Staff
+     try {
+      const staffData = await apiGet('/api/staff');
+      const staff = unwrap(staffData);
+
+      document.getElementById('statStaff').textContent = staff.length;
+     } catch (err) {
+      console.error('Failed to load staff:', err);
+
+      document.getElementById('statStaff').textContent = '0';
+     }
+      // Fees
+      try {
+        var feeData = await tryGet(['/api/payments/summary', '/api/finance/summary', '/api/bills?limit=500']);
+        if (feeData && feeData.totalCollected != null) {
+          document.getElementById('statFees').textContent =
+            'KSh ' + Number(feeData.totalCollected).toLocaleString('en-KE');
+        } else if (feeData && feeData.yearToDate != null) {
+          document.getElementById('statFees').textContent =
+            'KSh ' + Number(feeData.yearToDate).toLocaleString('en-KE');
+        } else {
+          var bills = unwrap(feeData);
+          var collected = bills.reduce(function (sum, b) {
+            return sum + Number(b.amountPaid || b.paid || 0);
+          }, 0);
+          document.getElementById('statFees').textContent =
+            collected > 0 ? 'KSh ' + collected.toLocaleString('en-KE') : 'KSh —';
+        }
+      } catch (_) {
+        document.getElementById('statFees').textContent = 'KSh —';
+      }
+    }
+
+    document.getElementById('burger').addEventListener('click', function () {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    function logout() {
+      if (!confirm('Log out of Admin Panel?')) return false;
+      localStorage.removeItem('token');
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminName');
+      window.location.href = '/Portal/admin/login.html';
+      return true;
+    }
+
+    var toastTimer;
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

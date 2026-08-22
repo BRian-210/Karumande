@@ -4,234 +4,224 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Parent / Student Portal | Karumande Link School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --brand: #0b5cab;
+      --brand-2: #4f46e5;
+      --bg: #f4f7fb;
+      --surface: #fff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.08);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #f0f2f5; color: #333; min-height: 100vh; display: flex; flex-direction: column;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .top-nav {
-      background: #1a56a0; height: 52px; display: flex; align-items: center;
-      padding: 0 12px 0 8px; gap: 4px; position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.9);
+      border-bottom: 1px solid var(--line);
     }
-    .nav-apps {
-      display: flex; align-items: center; gap: 6px; padding: 0 10px; color: #fff;
-      font-size: 12px; font-weight: 600; cursor: pointer; height: 100%; white-space: nowrap;
+    .header-container {
+      max-width: 1100px; margin: 0 auto; padding: 0 20px;
+      height: 64px; display: flex; align-items: center; gap: 14px;
     }
-    .nav-apps:hover { background: rgba(255,255,255,.12); }
-    .nav-apps svg { width: 20px; height: 20px; }
-    .nav-item {
-      display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 100%;
-      color: rgba(255,255,255,.9); font-size: 14px; font-weight: 500; cursor: pointer;
-      text-decoration: none; position: relative; white-space: nowrap;
+    .header-title {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 15px; letter-spacing: -0.02em; flex: 1;
     }
-    .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
-    .nav-item.active { color: #fff; font-weight: 600; }
-    .nav-item.active::after {
-      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
-      background: #fff; border-radius: 3px 3px 0 0;
+    .header-title .mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; display: grid; place-items: center; font-size: 14px;
     }
-    .nav-item svg { width: 18px; height: 18px; opacity: .9; }
-    .nav-search { flex: 1; max-width: 320px; margin-left: 12px; position: relative; display: flex; gap: 6px; align-items: center; }
-    .nav-search input {
-      flex: 1; height: 34px; border: none; border-radius: 20px; padding: 0 14px 0 36px;
-      font-size: 13px; background: #fff; outline: none;
-    }
-    .nav-search > svg {
-      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-      width: 16px; height: 16px; color: #888; pointer-events: none;
-    }
-    .nav-search .search-btn {
-      height: 34px; padding: 0 14px; border: none; border-radius: 6px;
-      background: rgba(255,255,255,.2); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .nav-search .search-btn:hover { background: rgba(255,255,255,.3); }
-    .nav-avatar {
-      width: 34px; height: 34px; border-radius: 50%; background: #e0e7ff; margin-left: 12px;
-      overflow: hidden; border: 2px solid rgba(255,255,255,.5); flex-shrink: 0;
-    }
-    .topbar-actions { margin-left: 8px; }
     .logout-btn {
-      background: rgba(255,255,255,.15); color: #fff; border: none; border-radius: 6px;
-      padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 500;
+      height: 36px; padding: 0 14px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .logout-btn:hover { background: rgba(255,255,255,.25); }
-
-    .main { flex: 1; padding: 24px 28px 48px; max-width: 1200px; margin: 0 auto; width: 100%; }
-    .page-title { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
-    .page-sub { font-size: 13px; color: #666; margin-bottom: 20px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 5px;
-      font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; text-decoration: none;
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 56px; }
+    .child-selector {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+      box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
     }
-    .btn-primary { background: #1a56a0; color: #fff; border-color: #1a56a0; }
-    .btn-primary:hover { background: #154a8a; }
-    .btn-outline { background: #fff; color: #444; border-color: #d1d5db; }
-    .btn-outline:hover { background: #f5f7fa; }
-    .view-btn { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-    .view-btn:hover { background: #bae6fd; }
-    .edit-btn { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
-    .edit-btn:hover { background: #fde68a; }
-    .fees-btn { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-    .fees-btn:hover { background: #bbf7d0; }
-    .delete-btn { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .delete-btn:hover { background: #fecaca; }
+    .child-selector label { font-size: 13px; font-weight: 600; }
+    .child-selector select {
+      height: 38px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; font-size: 14px; min-width: 200px; background: #fafbfc;
+    }
+    .child-selector small { font-size: 12px; color: var(--muted); width: 100%; }
 
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; }
-    .stat .n { font-size: 24px; font-weight: 700; color: #1a56a0; }
-    .stat .l { font-size: 11px; color: #888; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
+    .cards {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px;
+    }
+    .card p { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-    .table-wrap { overflow-x: auto; }
+    section {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    section h2 {
+      font-size: 15px; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    section h2 svg { width: 18px; height: 18px; color: var(--brand); }
+
+    .table-container { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead { background: #4a6274; color: #fff; }
-    th { padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; white-space: nowrap; }
-    td { padding: 10px 12px; border-bottom: 1px solid #eee; white-space: nowrap; }
-    tbody tr:hover { background: #f0f4ff; }
-    .class-header td {
-      background: #e3f2fd !important; font-weight: 700; font-size: 14px; padding: 12px;
-      color: #1a56a0; border-bottom: 1px solid #bbdefb;
+    thead { background: linear-gradient(135deg, #0f2d52, #1a56a0); color: #fff; }
+    th {
+      padding: 11px 12px; text-align: left; font-weight: 600;
+      font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
     }
-    .class-header .count { font-weight: 500; color: #555; font-size: 12px; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #f0f5ff; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge.paid, .badge.success { background: #d1fae5; color: #065f46; }
+    .badge.partial, .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.unpaid { background: #fee2e2; color: #991b1b; }
+    .badge.unknown { background: #e2e8f0; color: #475569; }
+
+    .payment-form {
+      display: grid; gap: 12px; margin-bottom: 16px;
+    }
+    .form-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; font-size: 14px; background: #fafbfc; outline: none; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: rgba(11,92,171,0.4); box-shadow: 0 0 0 3px rgba(11,92,171,0.08); background: #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 42px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; box-shadow: 0 10px 24px rgba(11,92,171,0.25);
+    }
+    .btn.primary:disabled { opacity: .6; cursor: not-allowed; }
+    .payment-info {
+      background: #f8fafc; border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px; font-size: 13px; color: #475569;
+    }
+    .payment-info h4, .payment-info h5 { color: var(--text); margin-bottom: 8px; }
+    .payment-info ul { margin: 8px 0 0 18px; }
+    .payment-info li { margin-bottom: 8px; }
+    .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    .announcements { display: grid; gap: 10px; }
+    .announcement-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+      border-left: 4px solid var(--brand); background: #fafbfc;
+    }
+    .announcement-item h4 { font-size: 14px; margin-bottom: 4px; }
+    .announcement-item .date { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .announcement-item p { font-size: 13px; color: #475569; }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: #1a1a1a; color: #fff;
-      padding: 12px 20px; border-radius: 8px; font-size: 13px; opacity: 0;
-      transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 200; max-width: 320px;
+      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; opacity: 0;
+      transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 200;
+      max-width: 320px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Fees modal */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300;
-      align-items: center; justify-content: center;
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
     }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 10px; padding: 24px; width: 90%; max-width: 420px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.2);
-    }
-    .modal h3 { font-size: 16px; margin-bottom: 8px; }
-    .modal p { font-size: 13px; color: #666; margin-bottom: 14px; }
-    .modal input {
-      width: 100%; height: 40px; border: 1px solid #d1d5db; border-radius: 6px;
-      padding: 0 12px; font-size: 14px; margin-bottom: 16px; outline: none;
-    }
-    .modal input:focus { border-color: #1a56a0; }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-
-    @media (max-width: 800px) {
-      .stats { grid-template-columns: 1fr 1fr; }
-      .nav-item span { display: none; }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-container">
       <div class="header-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-        </svg>
+        <div class="mark">KL</div>
         Parent / Student Portal
       </div>
-      <button class="logout-btn" onclick="logout()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
-        </svg>
-        Logout
-      </button>
+      <button class="logout-btn" type="button" onclick="logout()">Logout</button>
     </div>
   </header>
 
   <div class="container">
-
-    <!-- Child Selector -->
     <div class="child-selector" id="childSelector">
       <label for="childSelect">Viewing profile for:</label>
-      <select id="childSelect" onchange="switchChild()">
-        <option value="">No children available</option>
-      </select>
-      <small>Switch between your children</small>
     </div>
 
-    <!-- Summary Cards -->
     <div class="cards" id="summaryCards">
-      <div class="card">
-        <h3>Student Name</h3>
-        <p id="studentName">—</p>
-      </div>
-      <div class="card">
-        <h3>Class / Grade</h3>
-        <p id="studentClass">—</p>
-      </div>
-      <div class="card">
-        <h3>Admission Number</h3>
-        <p id="studentAdmission">—</p>
-      </div>
-      <div class="card">
-        <h3>Fee Balance</h3>
-        <p id="feeBalance">KES —</p>
-      </div>
-      <div class="card">
-        <h3>Payment Status</h3>
-        <p><span class="badge unknown" id="feeStatus">—</span></p>
-      </div>
+      <div class="card"><h3>Student Name</h3><p id="studentName">—</p></div>
+      <div class="card"><h3>Class / Grade</h3><p id="studentClass">—</p></div>
+      <div class="card"><h3>Admission Number</h3><p id="studentAdmission">—</p></div>
+      <div class="card"><h3>Fee Balance</h3><p id="feeBalance">KES —</p></div>
+      <div class="card"><h3>Payment Status</h3><p><span class="badge unknown" id="feeStatus">—</span></p></div>
     </div>
 
-    <!-- Fees Summary -->
     <section>
-      <h2>
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
-        Fees Summary
-      </h2>
+      <h2>Fees Summary</h2>
       <div class="table-container">
         <table>
           <thead>
-            <tr>
-              <th>Term</th>
-              <th>Total Fee</th>
-              <th>Amount Paid</th>
-              <th>Balance</th>
-              <th>Status</th>
-            </tr>
+            <tr><th>Term</th><th>Total Fee</th><th>Amount Paid</th><th>Balance</th><th>Status</th></tr>
           </thead>
-          <tbody id="feesTableBody"></tbody>
+          <tbody id="feesTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Payment History -->
     <section>
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h6"/></svg>
-        Payment History
-      </h2>
+      <h2>Payment History</h2>
       <div class="table-container">
         <table>
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Amount</th>
-              <th>Method</th>
-              <th>Status</th>
-            </tr>
+            <tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
           </thead>
-          <tbody id="paymentsTableBody"></tbody>
+          <tbody id="paymentsTableBody">
+            <tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
-    <!-- M-Pesa Payment -->
     <section id="paymentSection">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-        Pay School Fees via M-Pesa
-      </h2>
+      <h2>Pay School Fees via M-Pesa</h2>
       <div class="payment-form">
         <div class="form-row">
           <div class="form-group">
@@ -243,7 +233,7 @@
             <input type="number" id="paymentAmount" placeholder="e.g. 5000" min="100" />
           </div>
           <div class="form-group">
-            <label for="paybillSelect">Select Paybill for Manual Payment</label>
+            <label for="paybillSelect">Paybill (manual)</label>
             <select id="paybillSelect" onchange="updatePaybillInfo()">
               <option value="equity">EQUITY Paybill: 676554</option>
               <option value="kcb">KCB Paybill: 522522</option>
@@ -251,218 +241,56 @@
             </select>
           </div>
         </div>
-        <div class="form-actions">
-          <button id="payBtn" class="btn primary" type="button" onclick="sendSTK()">
-            Send STK Push
-          </button>
+        <div>
+          <button id="payBtn" class="btn primary" type="button" onclick="sendSTK()">Send STK Push</button>
         </div>
       </div>
-
       <div class="payment-info">
-        <h4>Manual Payment Options:</h4>
-        <div id="selectedPaybillInfo">
-          <p><strong>Selected Paybill:</strong> <span id="selectedPaybillName">EQUITY Paybill: 676554</span></p>
-          <p><strong>Account/Reference:</strong> <span id="selectedAccountRef">—</span></p>
-        </div>
-        <div style="margin-top: 12px;">
-          <h5>All Available Paybills:</h5>
+        <h4>Manual payment options</h4>
+        <p><strong>Selected:</strong> <span id="selectedPaybillName">EQUITY Paybill: 676554</span></p>
+        <p><strong>Account / reference:</strong> <span id="selectedAccountRef">—</span></p>
+        <div style="margin-top:12px;">
+          <h5>All paybills</h5>
           <ul>
-            <li><strong>EQUITY Paybill:</strong> 676554<br>Account: <em id="equityAccount">—</em></li>
-            <li><strong>KCB Paybill:</strong> 522522<br>Account: <em id="kcbAccount">—</em></li>
-            <li><strong>FORTUNE Paybill:</strong> 852648<br>Account: <em id="fortuneAccount">—</em></li>
+            <li><strong>EQUITY 676554</strong> — Account: <em id="equityAccount">—</em></li>
+            <li><strong>KCB 522522</strong> — Account: <em id="kcbAccount">—</em></li>
+            <li><strong>FORTUNE 852648</strong> — Account: <em id="fortuneAccount">—</em></li>
           </ul>
         </div>
-        <p class="note"><strong>Important:</strong> Use your child's name and class as the account reference when paying manually.</p>
+        <p class="note"><strong>Important:</strong> Use your child’s name and class as the account reference when paying manually.</p>
       </div>
     </section>
 
-    <!-- Latest Results -->
     <section>
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-        Latest Exam Results
-      </h2>
+      <h2>Latest Exam Results</h2>
       <div class="table-container">
         <table>
           <thead>
-            <tr>
-              <th>Term</th>
-              <th>Subject</th>
-              <th>Marks (/100)</th>
-              <th>Grade</th>
-              <th>Remarks</th>
-            </tr>
+            <tr><th>Term</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr>
           </thead>
-          <tbody id="resultsTableBody"></tbody>
+          <tbody id="resultsTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Announcements -->
     <section>
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>
-        School Announcements
-      </h2>
-      <div id="announcementsContainer" class="announcements"></div>
+      <h2>School Announcements</h2>
+      <div id="dashboardAnnouncementsContainer" class="announcements"></div>
     </section>
-
   </div>
 
   <div class="toast" id="toast"></div>
 
+  <script src="/Portal/student/student-dashboard.js"></script>
   <script>
-    const children = [];
-    const announcements = [];
-
-    function fmt(n) {
-      return Number(n).toLocaleString('en-KE');
-    }
-
-    function statusBadge(s) {
-      const map = { paid: 'Paid', partial: 'Partial', unpaid: 'Unpaid', success: 'Success', pending: 'Pending' };
-      return `<span class="badge ${s}">${map[s] || s}</span>`;
-    }
-
-    function loadChild(idx) {
-      const c = children[idx];
-      if (!c) {
-        document.getElementById('studentName').textContent = '—';
-        document.getElementById('studentClass').textContent = '—';
-        document.getElementById('studentAdmission').textContent = '—';
-        document.getElementById('feeBalance').textContent = 'KES —';
-        document.getElementById('feeStatus').className = 'badge unknown';
-        document.getElementById('feeStatus').textContent = '—';
-        document.getElementById('feesTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">No fee records available.</td></tr>';
-        document.getElementById('paymentsTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">No payment history available.</td></tr>';
-        document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">No results available yet.</td></tr>';
-        document.getElementById('selectedAccountRef').textContent = '—';
-        document.getElementById('equityAccount').textContent = '—';
-        document.getElementById('kcbAccount').textContent = '—';
-        document.getElementById('fortuneAccount').textContent = '—';
-        document.getElementById('paymentAmount').value = '';
-        return;
-      }
-      document.getElementById('studentName').textContent = c.name;
-      document.getElementById('studentClass').textContent = c.cls;
-      document.getElementById('studentAdmission').textContent = c.admission;
-      document.getElementById('feeBalance').textContent = 'KES ' + fmt(c.balance);
-      const statusEl = document.getElementById('feeStatus');
-      statusEl.className = 'badge ' + c.status;
-      statusEl.textContent = c.status === 'paid' ? 'Fully Paid' : c.status === 'partial' ? 'Partial' : 'Unpaid';
-
-      // Fees
-      document.getElementById('feesTableBody').innerHTML = c.fees.map(f => `
-        <tr>
-          <td>${f.term}</td>
-          <td>${fmt(f.total)}</td>
-          <td>${fmt(f.paid)}</td>
-          <td>${fmt(f.balance)}</td>
-          <td>${statusBadge(f.status)}</td>
-        </tr>
-      `).join('');
-
-      // Payments
-      document.getElementById('paymentsTableBody').innerHTML = c.payments.map(p => `
-        <tr>
-          <td>${p.date}</td>
-          <td>${fmt(p.amount)}</td>
-          <td>${p.method}</td>
-          <td>${statusBadge(p.status)}</td>
-        </tr>
-      `).join('');
-
-      // Results
-      document.getElementById('resultsTableBody').innerHTML = c.results.map(r => `
-        <tr>
-          <td>${r.term}</td>
-          <td>${r.subject}</td>
-          <td>${r.marks}</td>
-          <td>${r.grade}</td>
-          <td>${r.remarks}</td>
-        </tr>
-      `).join('');
-
-      // Account refs
-      document.getElementById('selectedAccountRef').textContent = c.accountRef;
-      document.getElementById('equityAccount').textContent = c.accountRef;
-      document.getElementById('kcbAccount').textContent = '6351744#' + c.accountRef.replace(/\s/g, '');
-      document.getElementById('fortuneAccount').textContent = '70643#' + c.accountRef.replace(/\s/g, '');
-
-      // Pre-fill amount with balance if > 0
-      document.getElementById('paymentAmount').value = c.balance > 0 ? c.balance : '';
-    }
-
-    function switchChild() {
-      const idx = parseInt(document.getElementById('childSelect').value, 10);
-      if (Number.isNaN(idx) || !children[idx]) {
-        showToast('No child profile selected');
-        return;
-      }
-      loadChild(idx);
-      showToast('Switched to ' + children[idx].name);
-    }
-
-    function updatePaybillInfo() {
-      const sel = document.getElementById('paybillSelect');
-      document.getElementById('selectedPaybillName').textContent = sel.options[sel.selectedIndex].text;
-    }
-
-    function sendSTK() {
-      const phone = document.getElementById('paymentPhone').value.trim();
-      const amount = document.getElementById('paymentAmount').value;
-      if (!phone || !/^254[0-9]{9}$/.test(phone)) {
-        showToast('Enter a valid M-Pesa number (254XXXXXXXXX)');
-        return;
-      }
-      if (!amount || amount < 100) {
-        showToast('Enter an amount of at least KES 100');
-        return;
-      }
-      const btn = document.getElementById('payBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = 'Send STK Push';
-        showToast('STK Push sent to ' + phone + ' for KES ' + fmt(amount) + '. Check your phone.');
-      }, 1500);
-    }
-
-    function logout() {
-      if (confirm('Log out of the Parent / Student Portal?')) {
-        showToast('Logged out');
-        // In a real app: clear tokens and redirect
-      }
-    }
-
-    // Announcements
-    document.getElementById('announcementsContainer').innerHTML = announcements.length
-      ? announcements.map(a => `
-          <div class="announcement-item">
-            <h4>${a.title}</h4>
-            <div class="date">${a.date}</div>
-            <p>${a.body}</p>
-          </div>
-        `).join('')
-      : '<div class="announcement-item"><h4>No announcements</h4><p>There are no school announcements at the moment.</p></div>';
-
-    // Init
-    if (children.length) {
-      loadChild(0);
-    } else {
-      loadChild(-1);
-    }
-    updatePaybillInfo();
-
-    let toastTimer;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
-    }
+    // Fallback relative path
+    document.querySelector('script[src="/Portal/student-dashboard.js"]')?.addEventListener('error', function () {
+      var s = document.createElement('script');
+      s.src = 'student-dashboard.js';
+      document.body.appendChild(s);
+    });
   </script>
 </body>
 </html>

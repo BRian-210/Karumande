@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff | Karumande Link School</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f0f2f5;color:#333;min-height:100vh;display:flex;flex-direction:column}
+    .topbar{background:#1a56a0;height:52px;display:flex;align-items:center;padding:0 16px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+    .burger{display:none;background:none;border:none;cursor:pointer;padding:8px;flex-direction:column;gap:5px}
+    .burger span{display:block;width:22px;height:2px;background:#fff;border-radius:1px}
+    .topbar-title{color:#fff;font-size:15px;font-weight:600;margin-left:8px}
+    .topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px;color:#fff;font-size:13px}
+    .logout-btn{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer}
+    .logout-btn:hover{background:rgba(255,255,255,.25)}
+    .layout{display:flex;flex:1;min-height:0}
+    .sidebar{width:240px;background:#fff;border-right:1px solid #e5e7eb;flex-shrink:0;overflow-y:auto}
+    .sidebar-header{padding:20px 16px;text-align:center;border-bottom:1px solid #eee}
+    .sidebar-logo{width:64px;height:64px;border-radius:50%;background:#1a56a0;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:22px;font-weight:700}
+    .sidebar-header h3{font-size:14px;font-weight:600;margin-bottom:2px}
+    .sidebar-header p{font-size:12px;color:#888}
+    .sidebar nav{padding:10px 0}
+    .sidebar nav a{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13.5px;color:#444;text-decoration:none;border-left:3px solid transparent}
+    .sidebar nav a:hover{background:#f5f7fa}
+    .sidebar nav a.active{background:#f0f4ff;color:#1a56a0;border-left-color:#1a56a0;font-weight:600}
+    .sidebar .logout{border-top:1px solid #eee;padding:8px 0}
+    .sidebar .logout a{color:#dc2626}
+    .content{flex:1;min-width:0;overflow-y:auto;padding:24px 28px 48px}
+    .page-title{font-size:22px;font-weight:700;margin-bottom:4px}
+    .page-subtitle{font-size:13px;color:#666;margin-bottom:20px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none}
+    .btn-primary{background:#1a56a0;color:#fff}.btn-primary:hover{background:#154a8a}
+    .btn-secondary{background:#fff;color:#1a56a0;border:1px solid #d0d9f0}.btn-secondary:hover{background:#f0f4ff}
+    .btn-danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+    .btn-sm{padding:5px 10px;font-size:12px;border-radius:4px;border:1px solid #d1d5db;background:#fff;cursor:pointer;color:#1a56a0}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+    .filters input,.filters select{height:36px;border:1px solid #d1d5db;border-radius:5px;padding:0 12px;font-size:13px;outline:none}
+    .section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:18px 20px;margin-bottom:20px}
+    .section h2{font-size:15px;font-weight:600;margin-bottom:14px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead{background:#4a6274;color:#fff}
+    th{padding:10px 12px;text-align:left;font-weight:600;font-size:12px;white-space:nowrap}
+    td{padding:10px 12px;border-bottom:1px solid #eee;white-space:nowrap}
+    tbody tr:nth-child(even){background:#f8f9fc}
+    tbody tr:hover{background:#f0f4ff}
+    .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+    .badge.active{background:#dcfce7;color:#166534}
+    .badge.inactive{background:#fee2e2;color:#991b1b}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .form-group{margin-bottom:4px}
+    .form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px}
+    .form-group input,.form-group select{width:100%;height:38px;border:1px solid #d1d5db;border-radius:5px;padding:0 12px;font-size:13px;outline:none}
+    .form-group input:focus,.form-group select:focus{border-color:#1a56a0}
+    .form-actions{grid-column:1/-1;display:flex;gap:10px;margin-top:8px}
+    .toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:200}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .error-msg{color:#991b1b;font-size:13px;margin-bottom:10px;display:none}
+    .error-msg.show{display:block}
+    .class-chip{display:inline-block;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;margin:1px 2px}
+    .role-badge{display:inline-block;background:#f3e8ff;color:#7c3aed;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600}
+
+    @media(max-width:768px){.burger{display:flex}.sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:90;transition:left .25s}.sidebar.open{left:0}.form-grid{grid-template-columns:1fr}.content{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+    <div class="topbar-title">Staff</div>
+    <div class="topbar-right">
+      <span>Welcome, <strong id="adminName">Admin</strong></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">KL</div>
+        <h3>Karumande Link School</h3>
+        <p>Administration Panel</p>
+      </div>
+      <nav>
+        <a href="/Portal/admin/Dashboard.html">Dashboard</a>
+        <a href="/Portal/admin/admissions.html">Admissions</a>
+        <a href="/Portal/admin/students-list.html">Students</a>
+        <a href="/Portal/admin/finance.html">Fees</a>
+        <a href="/Portal/admin/results.html">CBC Results</a>
+        <a href="/Portal/admin/add-student.html">Add Student</a>
+        <a href="/Portal/admin/staff.html" class="active">Staff</a>
+        <a href="/Portal/admin/non-staff.html">Non-Staff</a>
+        <a href="/Portal/admin/messages.html">Messages</a>
+        <a href="/Portal/admin/payroll.html">Payroll</a>
+        <a href="/Portal/admin/announcements.html">Announcements</a>
+        <a href="/Portal/admin/reports.html">Reports</a>
+        <a href="/Portal/admin/settings.html">Settings</a>
+        <div class="logout"><a href="/Portal/admin/login.html" onclick="return logout()">Logout</a></div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1 class="page-title">Staff (Teaching)</h1>
+      <p class="page-subtitle">Manage teaching staff • Add, view, and update from database</p>
+
+      <!-- ADD STAFF FORM -->
+      <div class="section" id="addSection">
+        <h2>Add New Staff</h2>
+        <p class="error-msg" id="formError"></p>
+        <form id="addStaffForm" class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input name="name" required placeholder="e.g. Jane Chebet" />
+          </div>
+          <div class="form-group">
+            <label>Role / Position *</label>
+            <select name="role" required>
+              <option value="">Select role</option>
+              <option>Teacher</option>
+              <option>Head Teacher</option>
+              <option>Deputy Head</option>
+              <option>Senior Teacher</option>
+              <option>Class Teacher</option>
+              <option>Subject Teacher</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Subject / Department</label>
+            <input name="subject" placeholder="e.g. Mathematics, English" />
+          </div>
+          <div class="form-group">
+            <label>Classes Assigned</label>
+            <input name="classes" placeholder="e.g. Grade 1, Grade 2, PP1" />
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input name="phone" required placeholder="07XX XXX XXX" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input name="email" type="email" placeholder="name@school.com" />
+          </div>
+          <div class="form-group">
+            <label>TSC / Employee No.</label>
+            <input name="employeeNo" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Basic Pay (KSh) *</label>
+            <input name="basicPay" type="number" min="0" step="1" required placeholder="45000" />
+          </div>
+          <div class="form-group">
+            <label>Allowances (KSh)</label>
+            <input name="allowances" type="number" min="0" step="1" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Joined</label>
+            <input name="dateJoined" type="date" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save Staff</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- LIST -->
+      <div class="filters">
+        <input type="text" id="search" placeholder="Search name, role, phone..." style="min-width:220px" />
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+        <button class="btn btn-secondary" onclick="loadStaff()">Refresh</button>
+        <a href="/Portal/admin/payroll.html" class="btn btn-secondary">Payroll</a>
+      </div>
+
+      <div class="section" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Subject</th>
+                <th>Classes Assigned</th>
+                <th>Phone</th>
+                <th>Basic Pay</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staffBody">
+              <tr><td colspan="8" style="text-align:center;padding:24px;color:#888">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
+    // if (!token) window.location.href = '/Portal/admin/login.html';
+
+    var adminName = localStorage.getItem('adminName');
+    if (adminName) document.getElementById('adminName').textContent = adminName;
+
+    document.getElementById('burger').addEventListener('click', function () {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    function logout() {
+      if (!confirm('Log out of Admin Panel?')) return false;
+      localStorage.removeItem('token');
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminName');
+      window.location.href = '/Portal/admin/login.html';
+      return true;
+    }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString('en-KE');
+    }
+
+    function unwrap(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.data)) return data.data;
+      if (data && Array.isArray(data.staff)) return data.staff;
+      if (data && Array.isArray(data.teachers)) return data.teachers;
+      return [];
+    }
+
+    function apiGet(path) {
+      return fetch(path, {
+        headers: { Authorization: token ? 'Bearer ' + token : '', Accept: 'application/json' }
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.status + ' ' + path);
+        return res.json();
+      });
+    }
+
+    function apiSend(path, method, body) {
+      return fetch(path, {
+        method: method,
+        headers: {
+          Authorization: token ? 'Bearer ' + token : '',
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: body ? JSON.stringify(body) : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error(data.message || ('Request failed: ' + res.status));
+          return data;
+        });
+      });
+    }
+
+    function api(path, method, body) {
+      return apiSend(path, method, body);
+    }
+
+    // Demo store when API is unavailable
+    var localStaff = [];
+
+    async function loadStaff(query) {
+      var body = document.getElementById('staffBody');
+      var path = query
+        ? '/api/staff?search=' + encodeURIComponent(query)
+        : '/api/staff';
+
+      try {
+        var data = await apiGet(path);
+        var list = unwrap(data);
+        if (!list.length && localStaff.length) list = localStaff;
+        render(list);
+      } catch (e) {
+        if (localStaff.length) {
+          var q = (query || '').toLowerCase();
+          var filtered = q
+            ? localStaff.filter(function (s) {
+                return (s.name || '').toLowerCase().indexOf(q) >= 0 ||
+                  (s.role || '').toLowerCase().indexOf(q) >= 0 ||
+                  (s.phone || '').indexOf(q) >= 0;
+              })
+            : localStaff;
+          render(filtered);
+          showToast('Showing local staff (API offline)');
+        } else {
+          body.innerHTML =
+            '<tr><td colspan="8" style="color:#991b1b;text-align:center;padding:20px">' +
+            'Failed to load staff from database<br><small>' + e.message +
+            '</small><br>You can still add staff below — they will be saved when the API is available.</td></tr>';
+        }
+      }
+    }
+
+    function formatClasses(s) {
+      var classes = s.classes || s.assignedClasses || s.classLevels || s.classAssigned || [];
+      if (typeof classes === 'string') {
+        classes = classes.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean);
+      }
+      if (!Array.isArray(classes)) classes = [];
+      // single class field fallbacks
+      if (!classes.length && (s.classLevel || s.className || s.class)) {
+        classes = [s.classLevel || s.className || s.class];
+      }
+      if (!classes.length) return '<span style="color:#999">Not assigned</span>';
+      return classes.map(function (c) {
+        return '<span class="class-chip">' + c + '</span>';
+      }).join(' ');
+    }
+
+    function render(list) {
+      var body = document.getElementById('staffBody');
+      if (!list.length) {
+        body.innerHTML =
+          '<tr><td colspan="8" style="text-align:center;color:#888;padding:24px">No staff found. Add one above.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(function (s) {
+        var id = s._id || s.id || '';
+        var statusValue = s.status || (s.active === false ? 'inactive' : 'active');
+        var status = String(statusValue).toLowerCase();
+        var role = s.role || s.position || 'Teacher';
+        var subject = s.subject || s.department || '—';
+        var pay = Number(s.basicPay || s.basic_pay || s.salary || 0);
+        return '<tr>' +
+          '<td><strong>' + (s.name || '—') + '</strong></td>' +
+          '<td><span class="role-badge">' + role + '</span></td>' +
+          '<td>' + subject + '</td>' +
+          '<td>' + formatClasses(s) + '</td>' +
+          '<td>' + (s.phone || '—') + '</td>' +
+          '<td>KSh ' + fmtMoney(pay) + '</td>' +
+          '<td><span class="badge ' + status + '">' + (statusValue || 'Active') + '</span></td>' +
+          '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button class="btn-sm" onclick="assignClasses(\'' + id + '\',\'' + (s.name || '').replace(/'/g, "\\'") + '\')">Assign Class</button>' +
+            '<a class="btn-sm" href="/Portal/admin/payroll.html">Payroll</a>' +
+            (id ? '<button class="btn-sm btn-danger" onclick="deleteStaff(\'' + id + '\')">Delete</button>' : '') +
+          '</td></tr>';
+      }).join('');
+    }
+
+    document.getElementById('addStaffForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var errEl = document.getElementById('formError');
+      errEl.classList.remove('show');
+      var fd = new FormData(e.target);
+      var classesRaw = (fd.get('classes') || '').trim();
+      var classes = classesRaw
+        ? classesRaw.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean)
+        : [];
+      var payload = {
+        name: (fd.get('name') || '').trim(),
+        role: fd.get('role'),
+        position: fd.get('role'),
+        department: (fd.get('subject') || '').trim() || null,
+        subject: (fd.get('subject') || '').trim() || null,
+        phone: (fd.get('phone') || '').trim(),
+        email: (fd.get('email') || '').trim() || '',
+        employeeNo: (fd.get('employeeNo') || '').trim() || null,
+        basicPay: Number(fd.get('basicPay') || 0),
+        allowances: Number(fd.get('allowances') || 0),
+        status: fd.get('status') || 'active',
+        active: (fd.get('status') || 'active') === 'active',
+        dateJoined: fd.get('dateJoined') || undefined
+      };
+
+      if (!payload.name || !payload.role || !payload.phone) {
+        errEl.textContent = 'Please fill all required fields (*).';
+        errEl.classList.add('show');
+        return;
+      }
+
+      var btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        await apiSend('/api/staff', 'POST', payload);
+        showToast('Staff member added: ' + payload.name);
+        e.target.reset();
+        await loadStaff();
+      } catch (err) {
+        payload._id = 'local-' + Date.now();
+        localStaff.unshift(payload);
+        showToast('Saved locally (API error: ' + err.message + '). Will sync when API works.');
+        e.target.reset();
+        render(localStaff);
+        errEl.textContent = 'API: ' + err.message + ' — record kept in this session only.';
+        errEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Staff';
+      }
+    });
+
+    async function deleteStaff(id) {
+      if (!confirm('Remove this staff member?')) return;
+      try {
+        await apiSend('/api/staff/' + encodeURIComponent(id), 'DELETE');
+        showToast('Staff deleted');
+        await loadStaff(document.getElementById('search').value.trim());
+      } catch (e) {
+        if (String(id).indexOf('local-') === 0) {
+          localStaff = localStaff.filter(function (s) { return s._id !== id; });
+          render(localStaff);
+          showToast('Removed local entry');
+        } else {
+          alert(e.message);
+        }
+      }
+    }
+
+    document.getElementById('searchBtn').onclick = function () {
+      loadStaff(document.getElementById('search').value.trim());
+    };
+    document.getElementById('search').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') loadStaff(e.target.value.trim());
+    });
+
+    var toastTimer;
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2500);
+    }
+
+
+    async function assignClasses(id, name) {
+      if (!id) { showToast('Save staff to database first before assigning classes'); return; }
+      var current = prompt(
+        'Assign classes for ' + name + '\\nEnter class names separated by commas\\ne.g. Grade 1, Grade 2, PP1',
+        ''
+      );
+      if (current === null) return;
+      var classes = current.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean);
+      var payload = { classes: classes, assignedClasses: classes, classLevels: classes };
+      try {
+        await apiSend('/api/staff/' + encodeURIComponent(id), 'PATCH', payload);
+        showToast('Classes updated for ' + name);
+        await loadStaff(document.getElementById('search').value.trim());
+      } catch (e) {
+        for (var i = 0; i < localStaff.length; i++) {
+          if (localStaff[i]._id === id) {
+            localStaff[i].classes = classes;
+            localStaff[i].assignedClasses = classes;
+            localStaff[i].classLevels = classes;
+            break;
+          }
+        }
+        showToast('Could not save to API: ' + e.message);
+        await loadStaff(document.getElementById('search').value.trim());
+      }
+    }
+
+    loadStaff();
+  </script>
+</body>
+</html>

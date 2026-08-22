@@ -1,6 +1,6 @@
 const token = localStorage.getItem('token');
 if (!token) {
-  window.location.href = '/login.html';
+  window.location.href = '/Portal/login.html';
 }
 
 let currentStudent = null;
@@ -8,7 +8,8 @@ let currentStudent = null;
 function logout() {
   if (confirm('Are you sure you want to log out?')) {
     localStorage.removeItem('token');
-    window.location.href = '/login.html';
+    localStorage.removeItem('user');
+    window.location.href = '/Portal/login.html';
   }
 }
 
@@ -23,15 +24,9 @@ async function loadStudentData() {
       headers: { Authorization: `Bearer ${token}` }
     });
 
-    if (!studentsRes.ok) {
-      const errorText = await studentsRes.text();
-      console.error('Students API response:', studentsRes.status, errorText);
-      throw new Error(`Failed to load students: ${studentsRes.status} ${errorText}`);
-    }
-
     if (studentsRes.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/login.html';
+      window.location.href = '/Portal/login.html';
       return;
     }
 
@@ -46,7 +41,6 @@ async function loadStudentData() {
 
     if (!students || students.length === 0) {
       showMessage('No students found associated with this account. Please contact the school administration.', 'error');
-      // Hide loading states
       document.getElementById('feesTableBody').innerHTML = '<tr><td colspan="5" style="text-align: center;">No students found</td></tr>';
       document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="5" style="text-align: center;">No students found</td></tr>';
       const paymentsBody = document.getElementById('paymentsTableBody');
@@ -56,52 +50,72 @@ async function loadStudentData() {
       return;
     }
 
-    // For now, load the first student's data (in future could have multiple students)
-    const studentId = students[0]._id;
-    currentStudent = students[0];
-
-    // Load dashboard data for this student
-    const dashboardRes = await fetch(`/api/students/dashboard/${studentId}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-
-    if (!dashboardRes.ok) {
-      throw new Error('Failed to load dashboard data');
+    // Child selector if multiple
+    const childSelect = document.getElementById('childSelect');
+    if (childSelect && students.length > 1) {
+      const wrap = document.getElementById('childSelector');
+      if (wrap) wrap.style.display = '';
+      childSelect.innerHTML = students.map((s, i) => {
+        const name = s.name || s.fullName || 'Student';
+        const cls = s.classLevel || s.class || '';
+        return `<option value="${i}">${name}${cls ? ' (' + cls + ')' : ''}</option>`;
+      }).join('');
+      childSelect.onchange = async () => {
+        const idx = parseInt(childSelect.value, 10);
+        await loadOneStudent(students[idx]);
+      };
+    } else if (childSelect) {
+      const name = students[0].name || students[0].fullName || 'Student';
+      childSelect.innerHTML = `<option value="0">${name}</option>`;
     }
 
-    const dashboardData = await dashboardRes.json();
-
-    // Update UI with student data
-    updateStudentInfo(dashboardData);
-    updateFeesTable(dashboardData.fees);
-    updatePaymentsTable(dashboardData.fees);
-    updateResultsTable(dashboardData.results);
-    updatePaymentSection(dashboardData);
-
+    await loadOneStudent(students[0]);
   } catch (err) {
     console.error('Load dashboard error:', err);
     showMessage(`Error loading dashboard: ${err.message}`, 'error');
   }
 }
 
-function updateStudentInfo(data) {
-  document.getElementById('studentName').textContent = data.student.name;
-  document.getElementById('studentClass').textContent = data.student.classLevel;
-  document.getElementById('studentAdmission').textContent = data.student.admissionNumber;
+async function loadOneStudent(student) {
+  currentStudent = student;
+  const studentId = student._id || student.id;
 
-  // Update fee balance card
-  const balance = Number(data.fees.summary?.balance || 0);
+  const dashboardRes = await fetch(`/api/students/dashboard/${studentId}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  if (!dashboardRes.ok) {
+    throw new Error('Failed to load dashboard data');
+  }
+
+  const dashboardData = await dashboardRes.json();
+
+  updateStudentInfo(dashboardData);
+  updateFeesTable(dashboardData.fees);
+  updatePaymentsTable(dashboardData.fees);
+  updateResultsTable(dashboardData.results);
+  updatePaymentSection(dashboardData);
+}
+
+function updateStudentInfo(data) {
+  const student = data.student || data;
+  document.getElementById('studentName').textContent = student.name || '—';
+  document.getElementById('studentClass').textContent = student.classLevel || student.class || '—';
+  document.getElementById('studentAdmission').textContent = student.admissionNumber || student.admissionNo || '—';
+
+  const balance = Number(data.fees?.summary?.balance ?? data.balance ?? 0);
   document.getElementById('feeBalance').textContent =
     balance <= 0 ? 'Cleared' : `KES ${balance.toLocaleString()}`;
 
   const statusElement = document.getElementById('feeStatus');
-  const status = data.fees.summary?.status || (balance <= 0 ? 'paid' : 'unknown');
+  const status = data.fees?.summary?.status || (balance <= 0 ? 'paid' : 'unknown');
   statusElement.textContent = formatStatusLabel(status, balance);
   statusElement.className = `badge ${status}`;
 }
 
 function updateFeesTable(fees) {
   const tbody = document.getElementById('feesTableBody');
+  if (!tbody) return;
 
   if (!fees || !fees.recentBills || fees.recentBills.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No fee records found</td></tr>';
@@ -130,6 +144,7 @@ function updateFeesTable(fees) {
 
 function updateResultsTable(results) {
   const tbody = document.getElementById('resultsTableBody');
+  if (!tbody) return;
 
   if (!results || results.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No results found</td></tr>';
@@ -152,6 +167,17 @@ function updateResultsTable(results) {
           </tr>
         `);
       });
+    } else if (result.subject || result.name) {
+      const score = result.score ?? result.marks;
+      rows.push(`
+        <tr>
+          <td>${result.term || '—'}</td>
+          <td>${result.subject || result.name}</td>
+          <td>${score != null ? score : '—'}${result.maxScore ? '/' + result.maxScore : ''}</td>
+          <td>${result.grade || calculateGrade(score)}</td>
+          <td>${result.remarks || getRemarks(score)}</td>
+        </tr>
+      `);
     }
   });
 
@@ -161,35 +187,42 @@ function updateResultsTable(results) {
 
 function updatePaymentSection(data) {
   const paymentSection = document.getElementById('paymentSection');
-  paymentSection.style.display = 'block';
+  if (paymentSection) paymentSection.style.display = 'block';
 
-  // Update paybill account references
-  const studentName = data.student.name;
-  const classLevel = data.student.classLevel;
-  const accountRef = `${studentName} ${classLevel}`.replace(/\s+/g, ' ');
+  const student = data.student || data;
+  const studentName = student.name || '';
+  const classLevel = student.classLevel || student.class || '';
+  const accountRef = `${studentName} ${classLevel}`.replace(/\s+/g, ' ').trim();
 
-  document.getElementById('equityAccount').textContent = accountRef;
-  document.getElementById('kcbAccount').textContent = `6351744#${accountRef.replace(/\s+/g, '')}`;
-  document.getElementById('fortuneAccount').textContent = `70643#${accountRef}`;
+  const equity = document.getElementById('equityAccount');
+  const kcb = document.getElementById('kcbAccount');
+  const fortune = document.getElementById('fortuneAccount');
+  if (equity) equity.textContent = accountRef;
+  if (kcb) kcb.textContent = `6351744#${accountRef.replace(/\s+/g, '')}`;
+  if (fortune) fortune.textContent = `70643#${accountRef}`;
 
-  // Set up paybill selection handler
   const paybillSelect = document.getElementById('paybillSelect');
-  paybillSelect.addEventListener('change', () => updateSelectedPaybillInfo(accountRef));
+  if (paybillSelect) {
+    paybillSelect.onchange = () => updateSelectedPaybillInfo(accountRef);
+    updateSelectedPaybillInfo(accountRef);
+  }
 
-  // Initialize with default selection
-  updateSelectedPaybillInfo(accountRef);
-
-  // Set up payment button
-  document.getElementById('payBtn').addEventListener('click', () => initiatePayment(data.student.id));
+  const payBtn = document.getElementById('payBtn');
+  if (payBtn) {
+    payBtn.onclick = () => initiatePayment(student.id || student._id);
+  }
 }
 
 function updateSelectedPaybillInfo(accountRef) {
   const paybillSelect = document.getElementById('paybillSelect');
+  if (!paybillSelect) return;
   const selectedValue = paybillSelect.value;
   const selectedPaybillName = paybillSelect.options[paybillSelect.selectedIndex].text;
   const selectedAccountRef = document.getElementById('selectedAccountRef');
+  const nameEl = document.getElementById('selectedPaybillName');
 
-  document.getElementById('selectedPaybillName').textContent = selectedPaybillName;
+  if (nameEl) nameEl.textContent = selectedPaybillName;
+  if (!selectedAccountRef) return;
 
   if (selectedValue === 'equity') {
     selectedAccountRef.textContent = accountRef;
@@ -212,7 +245,6 @@ async function initiatePayment(studentId) {
     return;
   }
 
-  // Basic phone validation
   if (!/^254[0-9]{9}$/.test(phone)) {
     showMessage('Please enter phone number in format: 254712345678', 'error');
     return;
@@ -233,20 +265,17 @@ async function initiatePayment(studentId) {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await response.json().catch(() => ({}));
       throw new Error(error.message || 'Payment initiation failed');
     }
 
-    const result = await response.json();
+    await response.json();
     showMessage('STK Push sent! Check your phone to complete payment.', 'success');
 
-    // Clear form
     phoneInput.value = '';
     amountInput.value = '';
 
-    // Reload data after a delay to show updated balance
     setTimeout(() => loadStudentData(), 5000);
-
   } catch (err) {
     console.error('Payment error:', err);
     showMessage(`Payment failed: ${err.message}`, 'error');
@@ -255,6 +284,7 @@ async function initiatePayment(studentId) {
 
 function updatePaymentsTable(fees) {
   const tbody = document.getElementById('paymentsTableBody');
+  if (!tbody) return;
   if (!fees || !fees.recentPayments || fees.recentPayments.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No payments found</td></tr>';
     return;
@@ -287,7 +317,7 @@ function formatStatusLabel(status, balance = null) {
 }
 
 function calculateGrade(score) {
-  const percentage = (score / 100) * 100;
+  const percentage = Number(score) || 0;
   if (percentage >= 90) return 'A';
   if (percentage >= 80) return 'A-';
   if (percentage >= 75) return 'B+';
@@ -302,7 +332,7 @@ function calculateGrade(score) {
 }
 
 function getRemarks(score) {
-  const percentage = (score / 100) * 100;
+  const percentage = Number(score) || 0;
   if (percentage >= 90) return 'Excellent!';
   if (percentage >= 80) return 'Very Good';
   if (percentage >= 70) return 'Good';
@@ -312,7 +342,6 @@ function getRemarks(score) {
 }
 
 function showMessage(text, type = 'info') {
-  // Create a temporary message element
   const messageEl = document.createElement('div');
   messageEl.className = `message ${type}`;
   messageEl.textContent = text;
@@ -328,7 +357,6 @@ function showMessage(text, type = 'info') {
     max-width: 400px;
   `;
 
-  // Set background color based on type
   if (type === 'success') messageEl.style.backgroundColor = '#10b981';
   else if (type === 'error') messageEl.style.backgroundColor = '#ef4444';
   else messageEl.style.backgroundColor = '#3b82f6';
@@ -348,28 +376,32 @@ async function loadDashboardAnnouncements() {
     if (!response.ok) throw new Error('Failed to fetch announcements');
 
     const data = await response.json();
-    const announcements = data.data || [];
+    const announcements = data.data || data.announcements || data || [];
 
-    const container = document.getElementById('dashboardAnnouncementsContainer');
+    const container =
+      document.getElementById('dashboardAnnouncementsContainer') ||
+      document.getElementById('announcementsContainer');
     if (!container) return;
 
-    if (announcements.length === 0) {
-      container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--muted);"><p>No announcements at the moment.</p></div>';
+    if (!announcements.length) {
+      container.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;"><p>No announcements at the moment.</p></div>';
       return;
     }
 
     container.innerHTML = announcements.map(announcement => `
-      <div class="announcement">
-        <strong>${announcement.title}</strong>
-        <p>${announcement.body}</p>
-        <small style="color: var(--muted);">${new Date(announcement.createdAt).toLocaleDateString()}</small>
+      <div class="announcement-item">
+        <h4>${announcement.title || 'Announcement'}</h4>
+        <div class="date">${announcement.createdAt ? new Date(announcement.createdAt).toLocaleDateString() : ''}</div>
+        <p>${announcement.body || announcement.message || ''}</p>
       </div>
     `).join('');
   } catch (err) {
     console.error('Error loading announcements:', err);
-    const container = document.getElementById('dashboardAnnouncementsContainer');
+    const container =
+      document.getElementById('dashboardAnnouncementsContainer') ||
+      document.getElementById('announcementsContainer');
     if (container) {
-      container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--muted);"><p>Could not load announcements.</p></div>';
+      container.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;"><p>Could not load announcements.</p></div>';
     }
   }
 }

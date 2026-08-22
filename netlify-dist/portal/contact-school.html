@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="section-header">
+        <p class="eyebrow">Contact Us</p>
+        <h2 id="contact-heading">We’re Here to Help</h2>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <i class="fa-solid fa-phone" aria-hidden="true"></i>
+          <h3>Call or WhatsApp</h3>
+          <p><a href="tel:+254742052920" class="cta-button">+254 742 052 920</a></p>
+        </div>
+        <div class="contact-card">
+          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+          <h3>Email</h3>
+          <p><a href="mailto:karumandelinkschool@gmail.com">karumandelinkschool@gmail.com</a></p>
+        </div>
+        <div class="contact-card">
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+          <h3>Location</h3>
+          <p>Along Karumandi–Kianyaga Road, Kirinyaga County, Kenya</p>
+        </div>
+      </div>
+
+      <div class="contact-layout">
+        <iframe 
+          class="map" 
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1997.003!2d37.276!3d-0.582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2ske!4v1734890000" 
+          allowfullscreen="" 
+          loading="lazy" 
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Karumande Link School location on Google Maps">
+        </iframe>
+
+        <form class="contact-form" action="/submit-form" method="POST" novalidate>
+          <label for="parent-name">Your Name</label>
+          <input id="parent-name" type="text" name="name" placeholder="Parent/Guardian name" required />
+
+          <label for="parent-email">Email Address</label>
+          <input id="parent-email" type="email" name="email" placeholder="you@example.com" required />
+
+          <label for="parent-message">How can we help?</label>
+          <textarea id="parent-message" name="message" rows="5" placeholder="Admission inquiry, fees, transport..."></textarea>
+
+          <button type="submit" class="btn primary">
+            Send Message <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+</body>
+</html>
