@@ -153,7 +153,7 @@ app.use('/api/auth/register', authLimiter);
 // ========================
 app.use(
   cors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : ['http://localhost:3000'],
+    origin: allowedOrigins.length > 0 ? allowedOrigins : ['http://localhost:5432'],
     credentials: true,
   })
 );
@@ -328,10 +328,10 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    const PORT = process.env.PORT || 3000;
+    const PORT = process.env.PORT || 5432;
     const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}/`);
-      console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`Environment: ${process.env.NODE_ENV || 'production'}`);
       console.log(`Frontend served from: ${path.join(__dirname, 'Public')}`);
       console.log(`Admin Login: http://localhost:${PORT}/Portal/admin/login.html`);
     });
