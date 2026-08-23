@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const API_BASE = "";
+  const API_BASE = "https://karumande.onrender.com";
 
   function onReady(fn) {
     if (document.readyState === "loading") {

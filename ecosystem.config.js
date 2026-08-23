@@ -5,7 +5,7 @@ module.exports = {
     instances: 'max', // Use all CPU cores
     exec_mode: 'cluster', // Enable clustering
     env: {
-      NODE_ENV: 'development',
+      NODE_ENV: 'production',
       PORT: 3000
     },
     env_production: {

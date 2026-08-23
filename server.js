@@ -151,9 +151,8 @@ app.use('/api/auth/register', authLimiter);
 // ========================
 // Core Middleware
 // ========================
-app.use(
-  cors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : ['http://localhost:3000'],
+app.use(cors({
+    origin: "https://karumandelinkschool.netlify.app",
     credentials: true,
   })
 );
