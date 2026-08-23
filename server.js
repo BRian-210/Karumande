@@ -152,7 +152,9 @@ app.use('/api/auth/register', authLimiter);
 // Core Middleware
 // ========================
 app.use(cors({
-    origin: "https://karumandelinkschool.netlify.app",
+    origin: ["https://karumandelinkschool.netlify.app",
+             "https://karumande.onrender.com"
+    ],
     credentials: true,
   })
 );
@@ -195,7 +197,6 @@ app.use('/api/admin/students', authenticate, studentRoutes);
 app.use('/api/users', authenticate, usersRoutes);
 app.use('/api/payments', authenticate, paymentRoutes);
 app.use('/api/finance', authenticate, paymentRoutes);
-app.use('/api/teachers', authenticate, teacherRoutes);
 
 // Health Check
 // ========================

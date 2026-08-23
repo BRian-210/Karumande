@@ -3,13 +3,16 @@
   publish = "netlify-dist"
 
 [[redirects]]
+  from = "/api/*"
+  to = "https://karumande.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+  
+[[redirects]]
   from = "/portal"
   to = "/portal/login.html"
   status = 302
   force = true
 
-[[redirects]]
-  from = "/portal/"
-  to = "/portal/login.html"
-  status = 302
-  force = true
+
