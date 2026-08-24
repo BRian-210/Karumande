@@ -183,7 +183,7 @@
     <div class="brand-row">
       <div class="brand-mark">
         <img src="IMG-20260821-WA0001.jpg" alt=""
-             onerror="this.remove(); this.parentElement.textContent='KL';" />
+             onerror="if (this.parentElement) this.parentElement.textContent='KL';"/>
       </div>
       <div class="brand-text">
         <strong>Karumande Link School</strong>
@@ -251,7 +251,7 @@
     </div>
   </main>
 
-  <script src="/teachers/login.js"></script>
+  <script src="/Portal/teachers/login.js"></script>
   <script>
     document.getElementById('togglePassword')?.addEventListener('click', function () {
       var passInput = document.getElementById('password');

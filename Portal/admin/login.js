@@ -1,4 +1,4 @@
-const API_BASE = 'https://karumande.onrender.com';
+const API_BASE = '';
 const form = document.getElementById('loginForm');
 const errEl = document.getElementById('err');
 

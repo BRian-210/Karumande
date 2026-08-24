@@ -4,7 +4,7 @@
   // =========================================================
   // Configuration
   // =========================================================
-  const API_BASE = "https://karumande.onrender.com";
+  const API_BASE = "";
 
   // Change this if your teacher login page is elsewhere
   const TEACHER_LOGIN_URL = "/teachers/login.html";
