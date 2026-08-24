@@ -12,16 +12,6 @@ const sendEmail = require('../utils/sendEmail');
 
 const router = express.Router();
 
-const TEACHER_LOGIN_CODE = 'TH301';
-const TEACHER_LOGIN_PASSWORD = 'Link@2027';
-const TEACHER_LOGIN_USER = {
-  id: '00000000-0000-4000-8000-000000000301',
-  name: 'Teacher',
-  email: null,
-  role: 'teacher',
-  mustChangePassword: false,
-};
-
 
 /* ======================================================
  HELPER: Send Reset Email
@@ -96,13 +86,18 @@ router.post('/login', loginValidation, async (req, res) => {
     const submittedTeacherCode = String(teacherCode || username || '').trim();
 
     if (submittedTeacherCode) {
-      if (submittedTeacherCode !== TEACHER_LOGIN_CODE || password !== TEACHER_LOGIN_PASSWORD) {
-        return res.status(401).json({
-          message: "Invalid teacher code or password"
-        });
-      }
+      user = await users.findByTeacherCode(
+        submittedTeacherCode, 
+        {
+          includePasswordHash: true
+        }
+      );
+    }
 
-      user = TEACHER_LOGIN_USER;
+    if (!user) {
+      return res.status(401).json({
+        message: 'Invalid teacher code or password'
+      });
     }
 
     // ===============================
@@ -147,19 +142,18 @@ router.post('/login', loginValidation, async (req, res) => {
       });
     }
 
-    const validPassword = submittedTeacherCode
-      ? true
-      : await bcrypt.compare(
-          password,
-          user.passwordHash
-        );
+    const validPassword = await bcrypt.compare(
+     password,
+     user.passwordHash
+);
 
     if (!validPassword) {
-      return res.status(401).json({
-        message: "Invalid email/admission number or password"
-      });
-    }
-
+     return res.status(401).json({
+      message: submittedTeacherCode
+      ? "Invalid teacher code or password"
+      : "Invalid email/admission number or password"
+    });
+  }
     // ===============================
     // Generate JWT
     // ===============================
@@ -205,16 +199,22 @@ router.post('/login', loginValidation, async (req, res) => {
 
 router.get('/me', requireAuth, async (req, res) => {
   try {
-    if (req.user.id === TEACHER_LOGIN_USER.id) {
-      return res.json({ user: TEACHER_LOGIN_USER });
+    const user = await users.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
     }
 
-    const user = await users.findById(req.user.id);
-    if (!user) return res.status(404).json({ message: 'User not found' });
     return res.json({ user });
+
   } catch (error) {
     console.error('Get current user error:', error.message);
-    return res.status(500).json({ message: 'Failed to load user' });
+
+    return res.status(500).json({
+      message: 'Failed to load user'
+    });
   }
 });
 

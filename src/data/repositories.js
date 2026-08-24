@@ -86,6 +86,7 @@ function mapUser(row) {
     phone: row.phone,
     passwordHash: row.password_hash,
     role: row.role,
+    teacherCode: row.teacher_code,
     children: Array.isArray(row.children) ? row.children : [],
     passwordResetToken: row.password_reset_token,
     passwordResetExpires: row.password_reset_expires,
@@ -385,7 +386,31 @@ const users = {
     if (!includePasswordHash) delete user.passwordHash;
     return user;
   },
+  async findByTeacherCode(teacherCode, options = {}) {
+    const includePasswordHash = options.includePasswordHash === true;
 
+    if (!teacherCode) return null;
+
+    const result = await query(
+      `select * 
+       from public.users
+       where upper(trim(teacher_code)) = upper(trim($1))
+         and role = 'teacher'
+         and is_active = true
+       limit 1`,
+      [teacherCode]
+    );
+
+    const user = mapUser(result.rows[0]);
+
+    if (!user) return null;
+
+    if (!includePasswordHash) {
+      delete user.passwordHash;
+    }
+
+    return user;
+  },
   // ✅ NEW: Added for password reset
    async findByResetToken(token) {
     if (!token) return null;
