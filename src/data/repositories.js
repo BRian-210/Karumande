@@ -79,6 +79,7 @@ async function withTransaction(callback) {
 
 function mapUser(row) {
   if (!row) return null;
+
   return {
     id: row.id,
     name: row.name,
@@ -87,7 +88,9 @@ function mapUser(row) {
     passwordHash: row.password_hash,
     role: row.role,
     teacherCode: row.teacher_code,
-    children: Array.isArray(row.children) ? row.children : [],
+    children: Array.isArray(row.children)
+      ? row.children
+      : [],
     passwordResetToken: row.password_reset_token,
     passwordResetExpires: row.password_reset_expires,
     isActive: row.is_active,
@@ -97,8 +100,12 @@ function mapUser(row) {
     lockedUntil: row.locked_until,
     profilePhoto: row.profile_photo,
     employeeId: row.employee_id,
-    subjects: Array.isArray(row.subjects) ? row.subjects : [],
-    classesAssigned: Array.isArray(row.classes_assigned) ? row.classes_assigned : [],
+    subjects: Array.isArray(row.subjects)
+      ? row.subjects
+      : [],
+    classesAssigned: Array.isArray(row.classes_assigned)
+      ? row.classes_assigned
+      : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

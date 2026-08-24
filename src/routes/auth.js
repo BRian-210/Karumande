@@ -78,85 +78,160 @@ router.post('/login', loginValidation, async (req, res) => {
     });
   }
 
-  const { email, password, admissionNo, teacherCode, username } = req.body;
-
-  let user = null;
+  const {
+    email,
+    password,
+    admissionNo,
+    teacherCode,
+    username
+  } = req.body;
 
   try {
-    const submittedTeacherCode = String(teacherCode || username || '').trim();
+    let user = null;
 
+    const submittedTeacherCode = String(
+      teacherCode || username || ''
+    ).trim();
+
+    // ==========================================
+    // TEACHER LOGIN
+    // ==========================================
     if (submittedTeacherCode) {
       user = await users.findByTeacherCode(
-        submittedTeacherCode, 
+        submittedTeacherCode,
         {
           includePasswordHash: true
         }
       );
+
+      if (!user) {
+        return res.status(401).json({
+          message: 'Invalid teacher code or password'
+        });
+      }
+
+      // Extra protection: teacher login endpoint
+      // can only authenticate teacher accounts.
+      if (user.role !== 'teacher') {
+        return res.status(403).json({
+          message: 'This account is not a teacher account'
+        });
+      }
     }
 
-    if (!user) {
-      return res.status(401).json({
-        message: 'Invalid teacher code or password'
-      });
-    }
-
-    // ===============================
-    // Student Login
-    // ===============================
+    // ==========================================
+    // STUDENT LOGIN
+    // ==========================================
     else if (admissionNo) {
-      const trimmedAdmissionNo = admissionNo.trim();
-      const student = await students.findByAdmissionNumber(trimmedAdmissionNo);
+      const trimmedAdmissionNo =
+        String(admissionNo).trim();
+
+      const student =
+        await students.findByAdmissionNumber(
+          trimmedAdmissionNo
+        );
 
       if (!student) {
         return res.status(401).json({
-          message: "Invalid admission number or password"
+          message: 'Invalid admission number or password'
         });
       }
 
       if (!student.userId) {
         return res.status(401).json({
-          message: "This student does not have a login account yet."
+          message:
+            'This student does not have a login account yet.'
         });
       }
 
-      user = await users.findById(student.userId, {
-        includePasswordHash: true
-      });
+      user = await users.findById(
+        student.userId,
+        {
+          includePasswordHash: true
+        }
+      );
+
+      if (!user) {
+        return res.status(401).json({
+          message: 'Student login account not found'
+        });
+      }
     }
 
-    // ===============================
-    // Staff/Admin/Teacher Login
-    // ===============================
+    // ==========================================
+    // ADMIN / STAFF LOGIN BY EMAIL
+    // ==========================================
     else if (email) {
-      user = await users.findByEmail(email.trim(), {
-        includePasswordHash: true
+      user = await users.findByEmail(
+        String(email).trim(),
+        {
+          includePasswordHash: true
+        }
+      );
+
+      if (!user) {
+        return res.status(401).json({
+          message: 'Invalid email or password'
+        });
+      }
+    }
+
+    // ==========================================
+    // NO LOGIN IDENTIFIER
+    // ==========================================
+    else {
+      return res.status(400).json({
+        message:
+          'Email, admission number, or teacher code is required'
       });
     }
 
-    // ===============================
-    // User Not Found
-    // ===============================
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid email/admission number or password"
+    // ==========================================
+    // ACCOUNT STATUS
+    // ==========================================
+    if (user.isActive === false) {
+      return res.status(403).json({
+        message: 'This account is inactive'
+      });
+    }
+
+    // ==========================================
+    // PASSWORD CHECK
+    // ==========================================
+    if (!user.passwordHash) {
+      console.error(
+        'Login failed: account has no password hash',
+        user.id
+      );
+
+      return res.status(500).json({
+        message: 'This account is not configured correctly'
       });
     }
 
     const validPassword = await bcrypt.compare(
-     password,
-     user.passwordHash
-);
+      password,
+      user.passwordHash
+    );
 
     if (!validPassword) {
-     return res.status(401).json({
-      message: submittedTeacherCode
-      ? "Invalid teacher code or password"
-      : "Invalid email/admission number or password"
-    });
-  }
-    // ===============================
-    // Generate JWT
-    // ===============================
+      return res.status(401).json({
+        message: submittedTeacherCode
+          ? 'Invalid teacher code or password'
+          : admissionNo
+            ? 'Invalid admission number or password'
+            : 'Invalid email or password'
+      });
+    }
+
+    // ==========================================
+    // UPDATE LAST LOGIN
+    // ==========================================
+    await users.updateLastLogin(user.id);
+
+    // ==========================================
+    // GENERATE JWT
+    // ==========================================
     const token = jwt.sign(
       {
         id: user.id,
@@ -166,18 +241,14 @@ router.post('/login', loginValidation, async (req, res) => {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "24h"
+        expiresIn: '24h'
       }
     );
 
-    if (!submittedTeacherCode) {
-      await users.updateLastLogin(user.id);
-    }
-
-    // ===============================
-    // Success
-    // ===============================
-    res.json({
+    // ==========================================
+    // SUCCESS
+    // ==========================================
+    return res.json({
       success: true,
       token,
       user: {
@@ -185,14 +256,17 @@ router.post('/login', loginValidation, async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        mustChangePassword: user.mustChangePassword || false
+        teacherCode: user.teacherCode || null,
+        mustChangePassword:
+          user.mustChangePassword || false
       }
     });
 
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({
-      message: "Server error"
+    console.error('Login error:', error);
+
+    return res.status(500).json({
+      message: 'Server error'
     });
   }
 });

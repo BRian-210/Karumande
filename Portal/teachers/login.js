@@ -1,8 +1,6 @@
 (function () {
   "use strict";
 
-  const API_BASE = "";
-
   function onReady(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn);
@@ -26,14 +24,19 @@
       console.error("Teacher login: #loginForm not found");
       return;
     }
+
     if (!codeInput || !passInput) {
-      console.error("Teacher login: #teacherCode or #password not found");
+      console.error(
+        "Teacher login: #teacherCode or #password not found"
+      );
       return;
     }
 
     function showError(msg) {
       const text = String(msg || "Login failed");
+
       console.error("[teacher login]", text);
+
       if (errEl) {
         errEl.textContent = text;
         errEl.style.display = "block";
@@ -45,15 +48,19 @@
 
     function hideError() {
       if (!errEl) return;
+
       errEl.textContent = "";
       errEl.style.display = "none";
       errEl.classList.remove("show");
     }
 
     function setBusy(busy) {
-      if (btn) btn.disabled = !!busy;
-      // Optional label inside button
+      if (btn) {
+        btn.disabled = !!busy;
+      }
+
       const label = btn && btn.querySelector("span");
+
       if (label) {
         if (busy) {
           label.dataset.prev = label.textContent;
@@ -64,21 +71,9 @@
       }
     }
 
-    function isTeacherRole(user) {
-      if (!user) return true; // no user object → don't block
-      const role = String(user.role || user.userRole || user.type || "").toLowerCase();
-      if (!role) return true;
-      if (role === "teacher" || role === "staff" || role === "tutor") return true;
-      if (Array.isArray(user.roles)) {
-        return user.roles.some(function (r) {
-          return String(r).toLowerCase() === "teacher";
-        });
-      }
-      return false;
-    }
-
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
+
       hideError();
 
       const teacherCode = (codeInput.value || "").trim();
@@ -92,58 +87,42 @@
       setBusy(true);
 
       try {
-        let res = await fetch(API_BASE + "/api/auth/login", {
+        const res = await fetch("/api/auth/login", {
           method: "POST",
+
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json"
           },
+
           body: JSON.stringify({
             teacherCode: teacherCode,
-            code: teacherCode,
-            username: teacherCode,
-            password: password,
-            role: "teacher"
+            password: password
           })
         });
 
         let data = {};
+
         try {
           data = await res.json();
         } catch (_) {
           data = {};
         }
 
-        if (!res.ok && (res.status === 404 || res.status === 501)) {
-          res = await fetch(API_BASE + "/api/teachers/login", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify({
-              teacherCode: teacherCode,
-              code: teacherCode,
-              password: password
-            })
-          });
-          try {
-            data = await res.json();
-          } catch (_) {
-            data = {};
-          }
-        }
-
         if (!res.ok) {
           throw new Error(
             data.message ||
-              data.error ||
-              data.msg ||
-              "Login failed (" + res.status + "). Check code and password."
+            data.error ||
+            "Login failed (" + res.status + ")."
           );
         }
 
-        const user = data.user || data.teacher || (data.data && data.data.user) || null;
+        const user =
+          data.user ||
+          data.teacher ||
+          (data.data && data.data.user) ||
+          null;
+
         const token =
           data.token ||
           data.accessToken ||
@@ -151,43 +130,58 @@
           null;
 
         if (!token) {
-          throw new Error("Server did not return a token.");
-        }
-
-        if (user && !isTeacherRole(user)) {
           throw new Error(
-            "This login is only for teachers. (Got role: " +
-              (user.role || "unknown") +
-              ")"
+            "Server did not return a token."
           );
         }
 
-        try {
-          localStorage.setItem("token", token);
-          localStorage.setItem("teacherToken", token);
-          if (user) localStorage.setItem("user", JSON.stringify(user));
-        } catch (_) {
-          /* private mode */
+        // Teacher portal must only accept teacher accounts
+        if (user && user.role !== "teacher") {
+          throw new Error(
+            "This login is only for teachers."
+          );
         }
 
+        localStorage.setItem("token", token);
+        localStorage.setItem("teacherToken", token);
+
+        if (user) {
+          localStorage.setItem(
+            "user",
+            JSON.stringify(user)
+          );
+        }
+
+        // Force password change if required
         if (user && user.mustChangePassword) {
-          try {
-            localStorage.setItem(
-              "redirectAfterPasswordChange",
-              "/teachers/dashboard.html"
-            );
-          } catch (_) {}
-          window.location.href = "/change-password.html";
+          localStorage.setItem(
+            "redirectAfterPasswordChange",
+            "/portal/teachers/dashboard.html"
+          );
+
+          window.location.href =
+            "/change-password.html";
+
           return;
         }
 
-        window.location.href = data.redirect || "/teachers/dashboard.html";
+        // Successful teacher login
+        window.location.href =
+          data.redirect ||
+          "/portal/teachers/dashboard.html";
+
       } catch (err) {
-        if (err && err.name === "TypeError" && /fetch/i.test(err.message || "")) {
-          showError("Cannot reach the server. Is npm start running?");
-        } else {
-          showError((err && err.message) || "Login failed");
-        }
+        console.error(
+          "Teacher login error:",
+          err
+        );
+
+        showError(
+          err && err.message
+            ? err.message
+            : "Login failed."
+        );
+
       } finally {
         setBusy(false);
       }
