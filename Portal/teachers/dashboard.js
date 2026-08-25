@@ -1,6 +1,6 @@
 const token = localStorage.getItem('token') || localStorage.getItem('teacherToken');
 if (!token) {
-  window.location.href = '/teachers/login.html';
+  window.location.href = '/Portal/teachers/login.html';
 }
 
 // ==================== SUBJECT CONFIG ====================
@@ -31,7 +31,7 @@ const PRIMARY_SUBJECTS = [
 
 function getSubjectsByClass(classLevel) {
   if (!classLevel) return PRIMARY_SUBJECTS;
-  const earlyChildhoodClasses = ['Playgroup', 'PP1', 'PP2', 'PP3'];
+  const earlyChildhoodClasses = ['Playgroup', 'PP1', 'PP2'];
   return earlyChildhoodClasses.includes(classLevel) ? EARLY_CHILDHOOD_SUBJECTS : PRIMARY_SUBJECTS;
 }
 
@@ -513,9 +513,6 @@ elements.loadBtn?.addEventListener('click', async () => {
     }
 
     currentStudents = students.map(s => {
-      // Normalize student id from various response shapes:
-      // - direct student object (s.id / s._id)
-      // - result object with nested student (s.student.id or s.student._id)
       const nested = s.student || s.student_id || null;
       const idFromNested = nested && (nested.id || nested._id || nested);
       const id = idFromNested || s._id || s.id || '';
