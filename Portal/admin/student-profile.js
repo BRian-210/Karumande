@@ -5,7 +5,7 @@
     return;
   }
 
-  const API_BASE = ''; // '' = same origin; or 'https://api.karumandelinkschool.ac.ke'
+  const API_BASE = '';
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -42,7 +42,7 @@
     // Populate basic info
     document.getElementById('studentName').textContent = s.name || 'Unknown Student';
     document.getElementById('admissionNumber').textContent = s.admissionNumber || 'N/A';
-    document.getElementById('classLevel').textContent = s.classLevel || 'N/A'; // e.g., "Grade 5"
+    document.getElementById('classLevel').textContent = s.classLevel || 'N/A';
     document.getElementById('stream').textContent = s.stream || '-';
 
     if (s.parent) {

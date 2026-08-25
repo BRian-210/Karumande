@@ -90,5 +90,60 @@
           btn.innerHTML = 'Send message <i class="fa-solid fa-paper-plane"></i>';
         });
     });
+    
+  document.addEventListener("DOMContentLoaded", function () {
+
+     const gallery = document.querySelector(".gallery-grid");
+
+     if (!gallery) return;
+
+     let autoSlide;
+
+  function startGallery() {
+    autoSlide = setInterval(() => {
+
+      const firstItem = gallery.querySelector("figure");
+
+      if (!firstItem) return;
+
+      const gap = 12;
+      const slideWidth = firstItem.offsetWidth + gap;
+
+      gallery.scrollBy({
+        left: slideWidth,
+        behavior: "smooth"
+      });
+      setTimeout(() => {
+
+        if (
+          gallery.scrollLeft +
+          gallery.clientWidth >=
+          gallery.scrollWidth - 10
+        ) {
+
+          gallery.scrollTo({
+            left: 0,
+            behavior: "smooth"
+          });
+
+        }
+
+      }, 700);
+
+    }, 3000);
+  }
+
+  function stopGallery() {
+    clearInterval(autoSlide);
+  }
+
+  startGallery();
+  gallery.addEventListener("mouseenter", stopGallery);
+  gallery.addEventListener("mouseleave", startGallery);
+
+  gallery.addEventListener("touchstart", stopGallery);
+  gallery.addEventListener("touchend", startGallery);
+
 
     loadAnnouncements();
+  });

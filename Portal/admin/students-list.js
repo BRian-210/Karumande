@@ -47,8 +47,8 @@ function renderStudents(students) {
   });
 
   // Sort classes (you can customize this order)
-  const classOrder = ['PlayGroup', 'PP1', 'PP2', 'Grade 1', 'Grade 2', 'Grade 3', 
-                      'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Unassigned'];
+  const classOrder = ['PlayGroup', 'PP1X', 'PP1Y', 'PP2X', 'PP2Y', 'Grade 1X', 'Grade 1Y', 'Grade 2X', 'Grade 2Y', 'Grade 2Z', 'Grade 3X', 'Grade 3Y', 
+                      'Grade 4X', 'Grade 4Y', 'Grade 4Z', 'Grade 5X', 'Grade 5Y', 'Grade 5Z', 'Grade 6X', 'Grade 6Y', 'Grade7X', 'Grade 7Y', 'Grade 8X', 'Grade 8Y', 'Grade 9', 'Unassigned'];
   const sortedClasses = Object.keys(groupedByClass).sort((a, b) => {
     const indexA = classOrder.indexOf(a);
     const indexB = classOrder.indexOf(b);
