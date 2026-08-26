@@ -629,172 +629,651 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    // Auth (optional in demo)
-    var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
-    // if (!token) window.location.href = '/Portal/admin/login.html';
+ <script>
+  // Auth
+  var token =
+    localStorage.getItem('token') ||
+    localStorage.getItem('adminToken') ||
+    '';
 
-    var adminName = localStorage.getItem('adminName');
-    if (adminName) {
-      document.getElementById('adminName').textContent = adminName;
-      document.getElementById('welcomeName').textContent = adminName;
-    }
+  var adminName = localStorage.getItem('adminName');
 
-    document.getElementById('pageDate').textContent =
-      'School overview • ' + new Date().toLocaleDateString('en-GB', {
-        day: '2-digit', month: 'long', year: 'numeric'
-      });
+  if (adminName) {
+    document.getElementById('adminName').textContent = adminName;
+    document.getElementById('welcomeName').textContent = adminName;
+  }
 
-    function statusBadge(status) {
-      var s = String(status || 'pending').toLowerCase();
-      return '<span class="badge ' + s + '">' + (status || 'Pending') + '</span>';
-    }
-
-    function unwrap(data) {
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.data)) return data.data;
-      return [];
-    }
-
-    function apiGet(path) {
-      return fetch(path, {
-        headers: {
-          Authorization: token ? 'Bearer ' + token : '',
-          Accept: 'application/json'
-        }
-      }).then(function (res) {
-        if (!res.ok) throw new Error(res.status + ' ' + path);
-        return res.json();
-      });
-    }
-
-    function tryGet(paths) {
-      var i = 0;
-      function next() {
-        if (i >= paths.length) return Promise.resolve(null);
-        return apiGet(paths[i++]).catch(next);
-      }
-      return next();
-    }
-
-    function renderAdmissions(list) {
-    const tbody = document.getElementById("recentAdmissionsBody");
-
-    if (!list || list.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align:center;padding:20px">
-                    No accepted admissions
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    tbody.innerHTML = list.map(a => `
-        <tr>
-            <td>${a.student_name || a.studentName || a.student_name || "-"}</td>
-            <td>${a.parent_name || a.parentName || "-"}</td>
-            <td>${a.class_applied || a.classLevel || "-"}</td>
-            <td>${statusBadge(a.status)}</td>
-            <td>${new Date(a.submitted_at).toLocaleDateString("en-GB")}</td>
-            <td>
-                <a class="btn-sm" href="/Portal/admin/admissions.html">
-                    View
-                </a>
-            </td>
-        </tr>
-    `).join("");
-}
-    async function loadDashboard() {
-      // Students
-      try {
-        var studentsData = await tryGet(['/api/students', '/api/admin/students']);
-        var students = unwrap(studentsData);
-        document.getElementById('statStudents').textContent = students.length || '—';
-      } catch (e) {
-        document.getElementById('statStudents').textContent = '—';
-      }
-
-    
-     // Admissions
-     try {
-    const admData = await tryGet(['/api/admissions']);
-    const admissions = unwrap(admData);
-
-    // Only accepted admissions
-    const acceptedAdmissions = admissions.filter(a =>
-        String(a.status).toLowerCase() === "accepted"
-    );
-
-    // Card count
-    document.getElementById("statAdmissions").textContent =
-        acceptedAdmissions.length;
-
-    // Table
-    renderAdmissions(acceptedAdmissions.slice(0, 10));
-
-    } catch (err) {
-    console.error("Admissions:", err);
-    document.getElementById("statAdmissions").textContent = "0";
-    renderAdmissions([]);
-   }  
-      // Staff
-     try {
-      const staffData = await apiGet('/api/staff');
-      const staff = unwrap(staffData);
-
-      document.getElementById('statStaff').textContent = staff.length;
-     } catch (err) {
-      console.error('Failed to load staff:', err);
-
-      document.getElementById('statStaff').textContent = '0';
-     }
-      // Fees
-      try {
-        var feeData = await tryGet(['/api/payments/summary', '/api/finance/summary', '/api/bills?limit=500']);
-        if (feeData && feeData.totalCollected != null) {
-          document.getElementById('statFees').textContent =
-            'KSh ' + Number(feeData.totalCollected).toLocaleString('en-KE');
-        } else if (feeData && feeData.yearToDate != null) {
-          document.getElementById('statFees').textContent =
-            'KSh ' + Number(feeData.yearToDate).toLocaleString('en-KE');
-        } else {
-          var bills = unwrap(feeData);
-          var collected = bills.reduce(function (sum, b) {
-            return sum + Number(b.amountPaid || b.paid || 0);
-          }, 0);
-          document.getElementById('statFees').textContent =
-            collected > 0 ? 'KSh ' + collected.toLocaleString('en-KE') : 'KSh —';
-        }
-      } catch (_) {
-        document.getElementById('statFees').textContent = 'KSh —';
-      }
-    }
-
-    document.getElementById('burger').addEventListener('click', function () {
-      document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('pageDate').textContent =
+    'School overview • ' +
+    new Date().toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
     });
 
-    function logout() {
-      if (!confirm('Log out of Admin Panel?')) return false;
-      localStorage.removeItem('token');
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminName');
-      window.location.href = '/Portal/admin/login.html';
-      return true;
+
+  function statusBadge(status) {
+    var s = String(status || 'pending').toLowerCase();
+
+    return '<span class="badge ' +
+      s +
+      '">' +
+      (status || 'Pending') +
+      '</span>';
+  }
+
+
+  function unwrap(data) {
+    if (Array.isArray(data)) return data;
+
+    if (data && Array.isArray(data.data)) {
+      return data.data;
     }
 
-    var toastTimer;
-    function showToast(msg) {
-      var t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    if (data && Array.isArray(data.applications)) {
+      return data.applications;
     }
 
-    loadDashboard();
-  </script>
+    return [];
+  }
+
+
+  function apiGet(path) {
+    return fetch(path, {
+      headers: {
+        Authorization: token ? 'Bearer ' + token : '',
+        Accept: 'application/json'
+      }
+    }).then(function (res) {
+
+      if (!res.ok) {
+        throw new Error(res.status + ' ' + path);
+      }
+
+      return res.json();
+    });
+  }
+
+
+  function tryGet(paths) {
+    var i = 0;
+
+    function next() {
+
+      if (i >= paths.length) {
+        return Promise.resolve(null);
+      }
+
+      return apiGet(paths[i++]).catch(next);
+    }
+
+    return next();
+  }
+
+  function showAdmissionNotification(pendingAdmissions) {
+
+    var notification =
+      document.getElementById('admissionNotification');
+
+    if (!notification) {
+
+      notification = document.createElement('div');
+
+      notification.id = 'admissionNotification';
+
+      notification.innerHTML = `
+        <div class="admission-notification-icon">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+
+        <div class="admission-notification-content">
+          <strong id="admissionNotificationTitle">
+            New admission application
+          </strong>
+
+          <p id="admissionNotificationText">
+            A new student has applied for admission.
+          </p>
+        </div>
+
+        <a
+          href="/Portal/admin/admissions.html"
+          class="admission-notification-button"
+        >
+          Review
+        </a>
+      `;
+      var statStudents =
+        document.getElementById('statStudents');
+
+      var cardsContainer =
+        statStudents
+          ? statStudents.closest('.stats-grid, .stats, .cards')
+          : null;
+
+      if (cardsContainer && cardsContainer.parentNode) {
+
+        cardsContainer.parentNode.insertBefore(
+          notification,
+          cardsContainer
+        );
+
+      } else {
+
+        var main =
+          document.querySelector('main') ||
+          document.querySelector('.main-content') ||
+          document.body;
+
+        main.prepend(notification);
+      }
+    }
+
+
+    var title =
+      document.getElementById(
+        'admissionNotificationTitle'
+      );
+
+    var text =
+      document.getElementById(
+        'admissionNotificationText'
+      );
+
+
+    if (!pendingAdmissions.length) {
+
+      notification.style.display = 'none';
+
+      return;
+    }
+
+
+    notification.style.display = 'flex';
+
+
+    if (pendingAdmissions.length === 1) {
+
+      var application = pendingAdmissions[0];
+
+      var studentName =
+        application.student_name ||
+        application.studentName ||
+        'A student';
+
+      var classApplied =
+        application.class_applied ||
+        application.classApplied ||
+        'a class';
+
+      title.textContent =
+        'New admission application';
+
+      text.textContent =
+        studentName +
+        ' has applied for ' +
+        classApplied +
+        '.';
+
+    } else {
+
+      title.textContent =
+        pendingAdmissions.length +
+        ' new admission applications';
+
+      text.textContent =
+        pendingAdmissions.length +
+        ' students are waiting for admission review.';
+    }
+  }
+
+  function updateAdmissionBadge(pendingAdmissions) {
+
+    var badge =
+      document.getElementById('admissionBadge');
+
+
+    if (!badge) {
+
+      var admissionsLink =
+        document.querySelector(
+          'a[href*="admissions"]'
+        );
+
+      if (admissionsLink) {
+
+        badge =
+          document.createElement('span');
+
+        badge.id = 'admissionBadge';
+
+        badge.className =
+          'admission-badge';
+
+        admissionsLink.appendChild(badge);
+      }
+    }
+
+
+    if (!badge) return;
+
+
+    if (!pendingAdmissions.length) {
+
+      badge.style.display = 'none';
+
+      return;
+    }
+
+
+    badge.textContent =
+      pendingAdmissions.length;
+
+    badge.style.display =
+      'inline-flex';
+  }
+
+  function renderAdmissions(list) {
+
+    var tbody =
+      document.getElementById(
+        'recentAdmissionsBody'
+      );
+
+    if (!tbody) return;
+
+
+    if (!list || list.length === 0) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td
+            colspan="6"
+            style="text-align:center;padding:20px"
+          >
+            No pending admission applications
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+
+    tbody.innerHTML =
+      list.map(function (a) {
+
+        var studentName =
+          a.student_name ||
+          a.studentName ||
+          '-';
+
+        var parentName =
+          a.parent_name ||
+          a.parentName ||
+          '-';
+
+        var classApplied =
+          a.class_applied ||
+          a.classLevel ||
+          '-';
+
+        var submitted =
+          a.submitted_at ||
+          a.submittedAt ||
+          a.created_at ||
+          a.createdAt;
+
+
+        var dateText = '-';
+
+        if (submitted) {
+
+          var date =
+            new Date(submitted);
+
+          if (!isNaN(date.getTime())) {
+
+            dateText =
+              date.toLocaleDateString(
+                'en-GB'
+              );
+          }
+        }
+
+
+        return `
+          <tr>
+
+            <td>
+              ${studentName}
+            </td>
+
+            <td>
+              ${parentName}
+            </td>
+
+            <td>
+              ${classApplied}
+            </td>
+
+            <td>
+              ${statusBadge(a.status)}
+            </td>
+
+            <td>
+              ${dateText}
+            </td>
+
+            <td>
+              <a
+                class="btn-sm"
+                href="/Portal/admin/admissions.html"
+              >
+                View
+              </a>
+            </td>
+
+          </tr>
+        `;
+
+      }).join('');
+  }
+
+
+  async function loadDashboard() {
+
+    try {
+
+      var studentsData =
+        await tryGet([
+          '/api/students',
+          '/api/admin/students'
+        ]);
+
+      var students =
+        unwrap(studentsData);
+
+      document.getElementById(
+        'statStudents'
+      ).textContent =
+        students.length || '—';
+
+    } catch (e) {
+
+      document.getElementById(
+        'statStudents'
+      ).textContent = '—';
+    }
+    try {
+
+      var admData =
+        await tryGet([
+          '/api/admissions'
+        ]);
+
+      var admissions =
+        unwrap(admData);
+
+      var pendingAdmissions =
+        admissions.filter(function (a) {
+
+          return String(
+            a.status || 'pending'
+          ).toLowerCase() === 'pending';
+
+        });
+
+      document.getElementById(
+        'statAdmissions'
+      ).textContent =
+        pendingAdmissions.length;
+
+      renderAdmissions(
+        pendingAdmissions.slice(0, 10)
+      );
+
+
+      showAdmissionNotification(
+        pendingAdmissions
+      );
+      updateAdmissionBadge(
+        pendingAdmissions
+      );
+
+
+    } catch (err) {
+
+      console.error(
+        'Admissions:',
+        err
+      );
+
+      document.getElementById(
+        'statAdmissions'
+      ).textContent = '0';
+
+      renderAdmissions([]);
+
+      showAdmissionNotification([]);
+
+      updateAdmissionBadge([]);
+    }
+
+    try {
+
+      const staffData =
+        await apiGet('/api/staff');
+
+      const staff =
+        unwrap(staffData);
+
+      document.getElementById(
+        'statStaff'
+      ).textContent =
+        staff.length;
+
+    } catch (err) {
+
+      console.error(
+        'Failed to load staff:',
+        err
+      );
+
+      document.getElementById(
+        'statStaff'
+      ).textContent = '0';
+    }
+
+    try {
+
+      var feeData =
+        await tryGet([
+          '/api/payments/summary',
+          '/api/finance/summary',
+          '/api/bills?limit=500'
+        ]);
+
+
+      if (
+        feeData &&
+        feeData.totalCollected != null
+      ) {
+
+        document.getElementById(
+          'statFees'
+        ).textContent =
+          'KSh ' +
+          Number(
+            feeData.totalCollected
+          ).toLocaleString('en-KE');
+
+      } else if (
+        feeData &&
+        feeData.yearToDate != null
+      ) {
+
+        document.getElementById(
+          'statFees'
+        ).textContent =
+          'KSh ' +
+          Number(
+            feeData.yearToDate
+          ).toLocaleString('en-KE');
+
+      } else {
+
+        var bills =
+          unwrap(feeData);
+
+        var collected =
+          bills.reduce(
+            function (sum, b) {
+
+              return sum +
+                Number(
+                  b.amountPaid ||
+                  b.paid ||
+                  0
+                );
+
+            },
+            0
+          );
+
+
+        document.getElementById(
+          'statFees'
+        ).textContent =
+          collected > 0
+            ? 'KSh ' +
+              collected.toLocaleString('en-KE')
+            : 'KSh —';
+      }
+
+    } catch (_) {
+
+      document.getElementById(
+        'statFees'
+      ).textContent =
+        'KSh —';
+    }
+  }
+
+  setInterval(
+    async function () {
+
+      try {
+
+        var admData =
+          await apiGet('/api/admissions');
+
+        var admissions =
+          unwrap(admData);
+
+        var pendingAdmissions =
+          admissions.filter(
+            function (a) {
+
+              return String(
+                a.status || 'pending'
+              ).toLowerCase() === 'pending';
+
+            }
+          );
+
+
+        document.getElementById(
+          'statAdmissions'
+        ).textContent =
+          pendingAdmissions.length;
+
+
+        renderAdmissions(
+          pendingAdmissions.slice(0, 10)
+        );
+
+
+        showAdmissionNotification(
+          pendingAdmissions
+        );
+
+
+        updateAdmissionBadge(
+          pendingAdmissions
+        );
+
+      } catch (err) {
+
+        console.error(
+          'Admission refresh failed:',
+          err
+        );
+      }
+
+    },
+    30000
+  );
+
+  document
+    .getElementById('burger')
+    .addEventListener(
+      'click',
+      function () {
+
+        document
+          .getElementById('sidebar')
+          .classList.toggle('open');
+
+      }
+    );
+
+  function logout() {
+
+    if (
+      !confirm(
+        'Log out of Admin Panel?'
+      )
+    ) {
+      return false;
+    }
+
+
+    localStorage.removeItem('token');
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminName');
+
+    window.location.href =
+      '/Portal/admin/login.html';
+
+    return true;
+  }
+
+  var toastTimer;
+
+  function showToast(msg) {
+
+    var t =
+      document.getElementById('toast');
+
+    t.textContent = msg;
+
+    t.classList.add('show');
+
+    clearTimeout(toastTimer);
+
+    toastTimer =
+      setTimeout(
+        function () {
+
+          t.classList.remove('show');
+
+        },
+        2200
+      );
+  }
+  loadDashboard();
+
+</script>
 </body>
 </html>

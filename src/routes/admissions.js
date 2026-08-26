@@ -36,7 +36,10 @@ const allowedMimeTypes = new Set([
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024, files: 3 },
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 3
+  },
   fileFilter(req, file, cb) {
     if (!allowedMimeTypes.has(file.mimetype)) {
       return cb(new Error('Invalid file type. Only JPG, PNG, and PDF files are allowed.'));
@@ -138,15 +141,17 @@ router.post(
 router.get('/recent', requireAuth, requireRole('admin'), async (req, res) => {
   try {
     const items = await admissions.list({
-      withStudent: true,
-      status: 'accepted',
+      status: 'pending',
       limit: 50,
       offset: 0,
     });
+
     return res.json(items);
   } catch (error) {
     console.error('List recent admissions error:', error);
-    return res.status(500).json({ message: 'Failed to load recent admissions.' });
+    return res.status(500).json({
+      message: 'Failed to load recent admissions.'
+    });
   }
 });
 
