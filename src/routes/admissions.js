@@ -37,8 +37,7 @@ const allowedMimeTypes = new Set([
 const upload = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024,
-    files: 3
+    fileSize: 10 * 1024 * 1024,
   },
   fileFilter(req, file, cb) {
     if (!allowedMimeTypes.has(file.mimetype)) {
@@ -83,8 +82,20 @@ function removeUploadedFiles(filesByField = {}) {
     });
 }
 
+function admissionTimer(req, res, next) {
+  const started = Date.now();
+
+  res.on('finish', () => {
+    console.log(
+      `⏱️ Admission request completed in ${Date.now() - started}ms`
+    );
+  });
+
+  next();
+}
 router.post(
   '/',
+  admissionTimer,
   upload.fields([
     { name: 'photo', maxCount: 1 },
     { name: 'birthCertificate', maxCount: 1 },
