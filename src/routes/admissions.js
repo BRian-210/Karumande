@@ -5,7 +5,7 @@ const path = require('path');
 const { body, validationResult } = require('express-validator');
 
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { admissions, query } = require('../data/repositories');
+const { admissions,students,query,withTransaction,createStudentAccount } = require('../data/repositories');
 
 const router = express.Router();
 
@@ -184,35 +184,204 @@ router.patch(
   '/:id/status',
   requireAuth,
   requireRole('admin'),
-  [body('status').isIn(['pending', 'accepted', 'rejected']).withMessage('Valid status is required')],
+  [
+    body('status')
+      .isIn(['pending', 'accepted', 'rejected'])
+      .withMessage('Valid status is required')
+  ],
   async (req, res) => {
     if (!validateRequest(req, res)) return;
 
+    const admissionId = req.params.id;
+    const newStatus = req.body.status;
+
     try {
-      const values = [req.params.id, req.body.status, new Date(), req.user.id];
+      if (newStatus === 'accepted') {
+        const result = await withTransaction(async (client) => {
+
+
+          const admissionResult = await client.query(
+            `
+            SELECT *
+            FROM public.admissions
+            WHERE id = $1
+            FOR UPDATE
+            `,
+            [admissionId]
+          );
+
+          const admission = admissionResult.rows[0];
+
+          if (!admission) {
+            const error = new Error('Admission not found.');
+            error.status = 404;
+            throw error;
+          }
+          if (admission.status === 'accepted' && admission.student_id) {
+            const existingStudent = await client.query(
+              `
+              SELECT *
+              FROM public.students
+              WHERE id = $1
+              `,
+              [admission.student_id]
+            );
+
+            return {
+              admission,
+              student: existingStudent.rows[0] || null,
+              alreadyProcessed: true
+            };
+          }
+
+          const year = new Date().getFullYear();
+
+          const countResult = await client.query(
+            `
+            SELECT COUNT(*)::int AS count
+            FROM public.students
+            WHERE admission_number LIKE $1
+            `,
+            [`${year}%`]
+          );
+
+          const nextNumber = countResult.rows[0].count + 1;
+
+          const admissionNumber =
+            `${year}${String(nextNumber).padStart(3, '0')}`;
+
+          const studentResult = await client.query(
+            `
+            INSERT INTO public.students (
+              name,
+              admission_number,
+              class_level,
+              stream,
+              gender,
+              dob,
+              parent_id,
+              status,
+              active,
+              photo,
+              previous_school,
+              medical_info
+            )
+            VALUES (
+              $1,
+              $2,
+              $3,
+              $4,
+              $5,
+              $6,
+              NULL,
+              'active',
+              true,
+              $7,
+              $8,
+              $9
+            )
+            RETURNING *
+            `,
+            [
+              admission.student_name,
+              admissionNumber,
+              admission.class_applied,
+              null,
+              admission.gender,
+              admission.dob,
+              admission.photo,
+              admission.previous_school,
+              admission.medical_info
+            ]
+          );
+
+          const student = studentResult.rows[0];
+          const account = await createStudentAccount(student, client);
+          const updatedAdmissionResult = await client.query(
+            `
+            UPDATE public.admissions
+            SET
+              status = 'accepted',
+              student_id = $1,
+              reviewed_at = NOW(),
+              reviewed_by = $2
+            WHERE id = $3
+            RETURNING *
+            `,
+            [
+              student.id,
+              req.user.id,
+              admissionId
+            ]
+          );
+
+          return {
+            admission: updatedAdmissionResult.rows[0],
+            student,
+            account,
+            alreadyProcessed: false
+          };
+        });
+        return res.json({
+          message: result.alreadyProcessed
+            ? 'Admission was already accepted and is linked to a student.'
+            : 'Admission accepted and student created successfully.',
+
+          application: result.admission,
+          student: result.student,
+
+          login: result.student
+            ? {
+                username: result.student.admission_number,
+                password: result.student.admission_number
+              }
+            : null
+        });
+      }
       const result = await query(
-        `update public.admissions
-         set status = $2,
-             reviewed_at = $3,
-             reviewed_by = $4
-         where id = $1
-         returning *`,
-        values
+        `
+        UPDATE public.admissions
+        SET
+          status = $2,
+          reviewed_at = NOW(),
+          reviewed_by = $3
+        WHERE id = $1
+        RETURNING *
+        `,
+        [
+          admissionId,
+          newStatus,
+          req.user.id
+        ]
       );
 
       if (!result.rows[0]) {
-        return res.status(404).json({ message: 'Admission not found.' });
+        return res.status(404).json({
+          message: 'Admission not found.'
+        });
       }
 
       return res.json({
-        message: 'Admission status updated successfully.',
-        application: result.rows[0],
+        message: `Admission ${newStatus} successfully.`,
+        application: result.rows[0]
       });
+
     } catch (error) {
       console.error('Update admission status error:', error);
-      return res.status(500).json({ message: 'Failed to update admission status.' });
+
+      if (error.status === 404) {
+        return res.status(404).json({
+          message: error.message
+        });
+      }
+
+      return res.status(500).json({
+        message: 'Failed to update admission status.',
+        error: process.env.NODE_ENV === 'production'
+          ? error.message
+          : undefined
+      });
     }
   }
 );
-
 module.exports = router;
