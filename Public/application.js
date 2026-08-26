@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
         name: 'photo',
         containerId: 'photoUpload',
         previewId: 'photoPreview',
-        maxSizeMB: 5,
+        maxSizeMB: 10,
         acceptedTypes: ['image/jpeg', 'image/png', 'image/jpg'],
         allowPreview: true // show image thumbnail
       },
