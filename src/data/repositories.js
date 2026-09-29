@@ -79,7 +79,6 @@ async function withTransaction(callback) {
 
 function mapUser(row) {
   if (!row) return null;
-
   return {
     id: row.id,
     name: row.name,
@@ -87,10 +86,7 @@ function mapUser(row) {
     phone: row.phone,
     passwordHash: row.password_hash,
     role: row.role,
-    teacherCode: row.teacher_code,
-    children: Array.isArray(row.children)
-      ? row.children
-      : [],
+    children: Array.isArray(row.children) ? row.children : [],
     passwordResetToken: row.password_reset_token,
     passwordResetExpires: row.password_reset_expires,
     isActive: row.is_active,
@@ -100,12 +96,8 @@ function mapUser(row) {
     lockedUntil: row.locked_until,
     profilePhoto: row.profile_photo,
     employeeId: row.employee_id,
-    subjects: Array.isArray(row.subjects)
-      ? row.subjects
-      : [],
-    classesAssigned: Array.isArray(row.classes_assigned)
-      ? row.classes_assigned
-      : [],
+    subjects: Array.isArray(row.subjects) ? row.subjects : [],
+    classesAssigned: Array.isArray(row.classes_assigned) ? row.classes_assigned : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -393,31 +385,7 @@ const users = {
     if (!includePasswordHash) delete user.passwordHash;
     return user;
   },
-  async findByTeacherCode(teacherCode, options = {}) {
-    const includePasswordHash = options.includePasswordHash === true;
 
-    if (!teacherCode) return null;
-
-    const result = await query(
-      `select * 
-       from public.users
-       where upper(trim(teacher_code)) = upper(trim($1))
-         and role = 'teacher'
-         and is_active = true
-       limit 1`,
-      [teacherCode]
-    );
-
-    const user = mapUser(result.rows[0]);
-
-    if (!user) return null;
-
-    if (!includePasswordHash) {
-      delete user.passwordHash;
-    }
-
-    return user;
-  },
   // ✅ NEW: Added for password reset
    async findByResetToken(token) {
     if (!token) return null;

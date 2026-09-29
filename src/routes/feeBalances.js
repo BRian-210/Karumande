@@ -3,11 +3,14 @@ const router = express.Router();
 const feeBalanceController = require('../controllers/feeBalanceController');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
-// Attach auth middleware per-route to avoid issues with Router.use
+// Require authentication and admin role for these routes
+router.use(requireAuth);
+router.use(requireRole('admin'));
+
 router.route('/:studentId')
-    .get(requireAuth, requireRole('admin'), feeBalanceController.getFeeBalance);
+    .get(feeBalanceController.getFeeBalance);
 
 router.route('/update')
-    .post(requireAuth, requireRole('admin'), feeBalanceController.updateFeeBalance);
+    .post(feeBalanceController.updateFeeBalance);
 
 module.exports = router;

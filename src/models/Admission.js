@@ -11,8 +11,8 @@ const AdmissionSchema = new Schema({
   studentName: { type: String, required: true, trim: true },
   gender: {
   type: String,
-  enum: ['male', 'female'],
-  default: 'select',
+  enum: ['male', 'female', 'other'],
+  default: 'other',
   set: v => v ? v.toLowerCase() : 'other'
 },
   dob: { type: Date },
