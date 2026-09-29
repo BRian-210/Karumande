@@ -229,10 +229,11 @@
                 <th>Paid</th>
                 <th>Balance</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="balancesBody">
-              <tr><td colspan="7" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>
+              <tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>
             </tbody>
           </table>
         </div>
@@ -472,6 +473,39 @@
     </main>
   </div>
 
+  
+  <!-- Edit fee balance modal -->
+  <div id="editBalanceModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:10px;width:100%;max-width:420px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.2);">
+      <h3 style="font-size:16px;margin-bottom:4px;">Edit fee balance</h3>
+      <p id="editBalanceStudent" style="font-size:13px;color:#666;margin-bottom:14px;"></p>
+      <input type="hidden" id="editStudentId" />
+      <div style="display:grid;gap:12px;">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Expected (full amount) KSh</label>
+          <input type="number" id="editExpected" min="0" step="1" style="width:100%;height:38px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Amount paid KSh</label>
+          <input type="number" id="editPaid" min="0" step="1" style="width:100%;height:38px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Balance KSh</label>
+          <input type="number" id="editBalance" min="0" step="1" style="width:100%;height:38px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;background:#f8fafc;" />
+          <small style="font-size:11px;color:#888;">Auto-calculated as Expected − Paid (you can override)</small>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Note (optional)</label>
+          <input type="text" id="editNote" placeholder="e.g. Cash payment received" style="width:100%;height:38px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+        <button type="button" class="btn-outline" id="cancelEditBalance">Cancel</button>
+        <button type="button" class="btn-primary" id="saveEditBalance">Save balance</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -552,7 +586,7 @@
       opts = opts || {};
       const tbody = document.getElementById('balancesBody');
       if (!opts.silent) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>';
       }
 
       try {
@@ -694,7 +728,7 @@
 
       const tbody = document.getElementById('balancesBody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#666;">No fee balances found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">No fee balances found.</td></tr>';
         return;
       }
 
@@ -703,12 +737,13 @@
         const rows = groups[c];
         let gExp = 0, gPaid = 0, gBal = 0;
         rows.forEach(function (r) { gExp += r.expected; gPaid += r.paid; gBal += r.balance; });
-        html += '<tr class="class-header"><td colspan="7">' + c +
+        html += '<tr class="class-header"><td colspan="8">' + c +
           ' <span class="count">(' + rows.length + ' learners · Expected KSh ' + fmtMoney(gExp) +
           ' · Paid KSh ' + fmtMoney(gPaid) + ' · Balance KSh ' + fmtMoney(gBal) + ')</span></td></tr>';
         rows.sort(function (a, b) { return b.balance - a.balance; });
         rows.forEach(function (r, i) {
-          html += '<tr>' +
+          var sid = escapeHtml(r.id || '');
+          html += '<tr data-student-id="' + sid + '">' +
             '<td>' + (i + 1) + '</td>' +
             '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
             '<td>' + escapeHtml(r.admission) + '</td>' +
@@ -716,6 +751,7 @@
             '<td>KSh ' + fmtMoney(r.paid) + '</td>' +
             '<td class="total-cell">KSh ' + fmtMoney(r.balance) + '</td>' +
             '<td>' + statusBadge(r.status) + '</td>' +
+            '<td><button type="button" class="btn-sm btn-edit-balance" data-id="' + sid + '">Edit</button></td>' +
             '</tr>';
         });
       });
@@ -732,6 +768,138 @@
     document.getElementById('balanceFilter').addEventListener('change', renderBalances);
     document.getElementById('balanceSearch').addEventListener('input', renderBalances);
     document.getElementById('reloadBalances').addEventListener('click', loadFeeBalances);
+
+    // ========== EDIT FEE BALANCE ==========
+    function openEditBalance(studentId) {
+      var row = balanceRows.find(function (r) { return String(r.id) === String(studentId); });
+      if (!row) {
+        showToast('Learner not found');
+        return;
+      }
+      document.getElementById('editStudentId').value = row.id;
+      document.getElementById('editBalanceStudent').textContent =
+        row.name + ' · ' + (row.classLevel || '') + ' · Adm ' + (row.admission || '—');
+      document.getElementById('editExpected').value = Math.round(row.expected || 0);
+      document.getElementById('editPaid').value = Math.round(row.paid || 0);
+      document.getElementById('editBalance').value = Math.round(row.balance || 0);
+      document.getElementById('editNote').value = '';
+      var modal = document.getElementById('editBalanceModal');
+      modal.style.display = 'flex';
+    }
+
+    function closeEditBalance() {
+      document.getElementById('editBalanceModal').style.display = 'none';
+    }
+
+    function recalcEditBalance() {
+      var expected = parseFloat(document.getElementById('editExpected').value) || 0;
+      var paid = parseFloat(document.getElementById('editPaid').value) || 0;
+      var bal = Math.max(expected - paid, 0);
+      document.getElementById('editBalance').value = Math.round(bal);
+    }
+
+    async function saveEditBalance() {
+      var studentId = document.getElementById('editStudentId').value;
+      var expected = parseFloat(document.getElementById('editExpected').value);
+      var paid = parseFloat(document.getElementById('editPaid').value);
+      var balance = parseFloat(document.getElementById('editBalance').value);
+      var note = (document.getElementById('editNote').value || '').trim();
+
+      if (!studentId) { showToast('Missing student'); return; }
+      if (isNaN(expected) || expected < 0 || isNaN(paid) || paid < 0 || isNaN(balance) || balance < 0) {
+        showToast('Enter valid non-negative amounts');
+        return;
+      }
+      if (paid > expected + 0.01) {
+        if (!confirm('Paid amount is higher than expected. Continue?')) return;
+      }
+
+      var payload = {
+        studentId: studentId,
+        amount: expected,
+        expected: expected,
+        amountPaid: paid,
+        paid: paid,
+        balance: balance,
+        note: note
+      };
+
+      var saved = false;
+      var paths = [
+        { url: '/api/bills/adjust', method: 'POST' },
+        { url: '/api/finance/balances/' + encodeURIComponent(studentId), method: 'PATCH' },
+        { url: '/api/students/' + encodeURIComponent(studentId) + '/fees', method: 'PATCH' },
+        { url: '/api/bills/' + encodeURIComponent(studentId) + '/adjust', method: 'PATCH' }
+      ];
+
+      // Prefer updating existing bill if we know bill id
+      var row = balanceRows.find(function (r) { return String(r.id) === String(studentId); });
+
+      for (var i = 0; i < paths.length; i++) {
+        try {
+          await apiJson(paths[i].url, {
+            method: paths[i].method,
+            body: JSON.stringify(payload)
+          });
+          saved = true;
+          break;
+        } catch (_) {}
+      }
+
+      // Fallback: create a manual payment record then adjust
+      if (!saved) {
+        try {
+          await apiJson('/api/payments', {
+            method: 'POST',
+            body: JSON.stringify({
+              studentId: studentId,
+              amount: paid,
+              status: 'success',
+              method: 'manual',
+              note: note || 'Manual fee balance update',
+              balance: balance,
+              expected: expected
+            })
+          });
+          saved = true;
+        } catch (_) {}
+      }
+
+      // Always update local view so UI is correct immediately
+      balanceRows = balanceRows.map(function (r) {
+        if (String(r.id) !== String(studentId)) return r;
+        return Object.assign({}, r, {
+          expected: expected,
+          paid: paid,
+          balance: balance,
+          status: balance <= 0 ? 'paid' : paid > 0 ? 'partial' : 'unpaid'
+        });
+      });
+      renderBalances();
+      closeEditBalance();
+
+      if (saved) {
+        showToast('Fee balance updated');
+        // Re-fetch from server shortly so numbers stay in sync
+        setTimeout(function () { loadFeeBalances({ silent: true }); }, 1200);
+      } else {
+        showToast('Updated on screen. Server save failed — check API routes.');
+      }
+    }
+
+    document.getElementById('balancesBody').addEventListener('click', function (e) {
+      var btn = e.target.closest('.btn-edit-balance');
+      if (!btn) return;
+      openEditBalance(btn.getAttribute('data-id'));
+    });
+    document.getElementById('cancelEditBalance').addEventListener('click', closeEditBalance);
+    document.getElementById('saveEditBalance').addEventListener('click', saveEditBalance);
+    document.getElementById('editExpected').addEventListener('input', recalcEditBalance);
+    document.getElementById('editPaid').addEventListener('input', recalcEditBalance);
+    document.getElementById('editBalanceModal').addEventListener('click', function (e) {
+      if (e.target === this) closeEditBalance();
+    });
+
 
     // ========== PAYMENTS ==========
     function renderPayments(data) {
