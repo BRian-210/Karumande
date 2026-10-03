@@ -4,7 +4,13 @@
   // =========================================================
   // Configuration
   // =========================================================
-  const API_BASE = "";
+  const API_BASE = (() => {
+    const configured = (window.__API_BASE__ || '').replace(/\/$/, '');
+    if (configured) return configured;
+
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    return isLocalHost ? 'http://localhost:3000' : 'https://karumande.onrender.com';
+  })();
 
   // Change this if your teacher login page is elsewhere
   const TEACHER_LOGIN_URL = "/teachers/login.html";
@@ -120,7 +126,7 @@
   // =========================================================
   async function validateTokenAndRedirect(token) {
     try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(`${API_BASE}/api/auth/me`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -187,7 +193,7 @@
       setLoading(true);
 
       try {
-        const response = await fetch(`${API_BASE}/auth/login`, {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ phone, otp })
@@ -243,7 +249,7 @@
             password
           };
 
-      const response = await fetch(`${API_BASE}/auth/login`, {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
 
         method: "POST",
 

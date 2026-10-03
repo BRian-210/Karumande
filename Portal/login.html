@@ -177,6 +177,14 @@
   </div>
 
   <script>
+    // —— Backend API target ——
+    var API_BASE = (window.__API_BASE__ || '').replace(/\/$/, '');
+    if (!API_BASE) {
+      API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:3000'
+        : 'https://karumande.onrender.com';
+    }
+
     // —— Teacher → teachers login page ——
     var TEACHER_LOGIN_URL = '/Portal/teachers/login.html';
 
@@ -229,7 +237,7 @@
       errorEl.textContent = '';
 
       try {
-        var res = await fetch('/api/auth/request-otp', {
+        var res = await fetch(API_BASE + '/api/auth/request-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ phone: phone })
@@ -359,7 +367,7 @@
               role: 'student'
             };
 
-        var res = await fetch('/api/auth/login', {
+        var res = await fetch(API_BASE + '/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload)
