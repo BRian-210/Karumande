@@ -20,7 +20,7 @@ const createTransporter = () => {
     secure: EMAIL_SMTP_SECURE,
     auth: { user: EMAIL_USER, pass: EMAIL_APP_PASSWORD },
     tls: {
-      rejectUnauthorized: false, // optional
+      rejectUnauthorized: true,
     },
     // Timeouts to fail fast and produce clearer errors when network is blocking
     connectionTimeout: 10000,

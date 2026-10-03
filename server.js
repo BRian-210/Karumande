@@ -11,6 +11,7 @@ const path = require('path');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const Stripe = require('stripe');
 const { Router } = require('express');
 
 const { connectDB, disconnectDB } = require('./src/config/db');
@@ -183,17 +184,72 @@ app.use('/admin', express.static(path.join(__dirname, 'Portal', 'admin')));
 
 // ========================
 
-// Fee Balances routes
-app.use('/api/fee-balances', feeBalanceRoutes);
-app.use('/api/messages', messageRoutes);
-app.use('/api/messages/sent', messageRoutes);
-app.use('/api/messages/sms', messageRoutes);
-app.use('/api/messages/send', messageRoutes);
-app.use('/api/sms', messageRoutes);
-app.use('/api/sms/send', messageRoutes);
-app.use('/api/notifications', messageRoutes);
-app.use('/api/students', authenticate, studentRoutes);
-app.use('/api/admin/students', authenticate, studentRoutes);
+// Messaging, notifications and fee balance routes (protected)
+app.use(
+  '/api/fee-balances',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'accountant', 'student'),
+  feeBalanceRoutes
+);
+
+app.use(
+  '/api/messages',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'teacher', 'staff', 'student'),
+  messageRoutes
+);
+
+app.use(
+  '/api/messages/sent',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'teacher', 'staff', 'student'),
+  messageRoutes
+);
+
+app.use(
+  '/api/messages/sms',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'teacher', 'staff', 'student'),
+  messageRoutes
+);
+
+app.use(
+  '/api/messages/send',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'teacher', 'staff', 'student'),
+  messageRoutes
+);
+
+app.use(
+  '/api/sms',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'staff'),
+  messageRoutes
+);
+
+app.use(
+  '/api/sms/send',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'staff'),
+  messageRoutes
+);
+
+app.use(
+  '/api/notifications',
+  authenticate,
+  mustChangePassword,
+  authorize('admin', 'teacher', 'staff', 'parent', 'student'),
+  messageRoutes
+);
+
+app.use('/api/admin/students', authenticate, mustChangePassword, authorize('admin'), studentRoutes);
 app.use('/api/users', authenticate, usersRoutes);
 app.use('/api/payments', authenticate, paymentRoutes);
 app.use('/api/finance', authenticate, paymentRoutes);
@@ -223,44 +279,66 @@ app.use('/submit-form', contactRoutes); // Website contact form submissions
 // Payment Webhook
 // ========================
 app.post('/api/webhook/payments', express.raw({ type: 'application/json' }), async (req, res) => {
-  const signature = req.headers['x-razorpay-signature'] || req.headers['stripe-signature'];
-  if (!signature) return res.status(400).json({ message: 'Missing webhook signature' });
-
+  // Verify supported providers' signatures: Razorpay and Stripe
   try {
-    let event;
+    if (req.headers['stripe-signature']) {
+      const stripeSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      if (!stripeSecret) {
+        console.error('Stripe webhook secret not configured');
+        return res.status(500).json({ message: 'Webhook secret not configured' });
+      }
+
+      const stripe = Stripe(process.env.STRIPE_SECRET_KEY || '');
+      let event;
+      try {
+        event = stripe.webhooks.constructEvent(req.rawBody, req.headers['stripe-signature'], stripeSecret);
+      } catch (sigErr) {
+        console.error('Stripe webhook signature verification failed:', sigErr.message);
+        return res.status(400).json({ message: 'Invalid Stripe webhook signature' });
+      }
+
+      console.log('Stripe webhook received:', event.type || 'unknown', new Date());
+      // TODO: Process Stripe payment events here
+      return res.json({ received: true });
+    }
 
     if (req.headers['x-razorpay-signature']) {
       const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-      if (!secret) throw new Error('Razorpay webhook secret not configured');
-
-      const generatedSig = crypto.createHmac('sha256', secret).update(req.rawBody).digest('hex');
-      if (!crypto.timingSafeEqual(Buffer.from(generatedSig), Buffer.from(signature))) {
-        return res.status(400).json({ message: 'Invalid webhook signature' });
+      if (!secret) {
+        console.error('Razorpay webhook secret not configured');
+        return res.status(500).json({ message: 'Webhook secret not configured' });
       }
 
-      event = JSON.parse(req.rawBody);
+      const signature = req.headers['x-razorpay-signature'];
+      const generatedSig = crypto.createHmac('sha256', secret).update(req.rawBody).digest('hex');
+      if (!crypto.timingSafeEqual(Buffer.from(generatedSig), Buffer.from(signature))) {
+        console.error('Razorpay webhook signature verification failed');
+        return res.status(400).json({ message: 'Invalid Razorpay webhook signature' });
+      }
+
+      const event = JSON.parse(req.rawBody);
+      console.log('Razorpay webhook received:', event?.event || 'unknown', new Date());
+      // TODO: Process Razorpay payment events here
+      return res.json({ received: true });
     }
 
-    console.log('Payment webhook received:', event?.type || 'unknown', new Date());
-    // TODO: Process payment events here
-
-    res.json({ received: true });
+    return res.status(400).json({ message: 'Missing webhook signature' });
   } catch (err) {
-    console.error('Webhook error:', err.message);
-    res.status(400).json({ message: `Webhook Error: ${err.message}` });
+    console.error('Webhook error:', err && err.message ? err.message : err);
+    return res.status(400).json({ message: 'Webhook processing error' });
   }
 });
 
 // ========================
 // Protected Routes
 // ========================
-app.use('/api/students', authenticate, mustChangePassword, authorize('admin', 'staff', 'parent'), studentRoutes);
+app.use('/api/students', authenticate, mustChangePassword, authorize('admin', 'staff', 'parent', 'student', 'teacher'), studentRoutes);
 app.use('/api/bills', authenticate, mustChangePassword, authorize('admin', 'accountant'), billRoutes);
 app.use('/api/fee-structures', authenticate, mustChangePassword, authorize('admin', 'accountant'), feeStructureRoutes);
 app.use('/api/results', authenticate, mustChangePassword, authorize('admin', 'teacher', 'student', 'parent'), resultRoutes);
 app.use('/api/content', authenticate, mustChangePassword, authorize('admin', 'teacher'), contentRoutes);
 app.use('/api/reports', authenticate, mustChangePassword, authorize('admin', 'accountant'), reportRoutes);
-app.use('/api/staff', staffRoutes);
+app.use('/api/staff', authenticate, mustChangePassword, authorize('admin'), staffRoutes);
 // Site settings (logo upload etc.)
 app.use('/api/settings', authenticate, mustChangePassword, authorize('admin'), settingsRoutes);
 
@@ -278,15 +356,17 @@ app.use('/api', (req, res) => {
 // Global Error Handler
 // ========================
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err.stack);
+  console.error('Unhandled error:', err && err.stack ? err.stack : err);
   const status = err.status || 500;
-  const isUploadError = err.name === 'MulterError';
+  const isUploadError = err && err.name === 'MulterError';
   const statusCode = isUploadError ? 400 : status;
-  const message = err.message || 'Something went wrong!';
-  res.status(statusCode).json({
-    message,
-    ...(process.env.NODE_ENV === 'production' && { error: err.stack }),
-  });
+  const message = err && err.message ? err.message : 'Something went wrong!';
+  const payload = { message };
+  // In non-production show additional error details to help debugging locally
+  if (process.env.NODE_ENV !== 'production') {
+    payload.error = err && err.stack ? err.stack : undefined;
+  }
+  res.status(statusCode).json(payload);
 });
 
 // ========================

@@ -386,6 +386,21 @@ const users = {
     return user;
   },
 
+  async findByPhone(phone, options = {}) {
+    const includePasswordHash = options.includePasswordHash === true;
+    const normalized = String(phone || '').trim();
+    if (!normalized) return null;
+
+    const result = await query(
+      `select * from public.users where phone = $1 limit 1`,
+      [normalized]
+    );
+    const user = mapUser(result.rows[0]);
+    if (!user) return null;
+    if (!includePasswordHash) delete user.passwordHash;
+    return user;
+  },
+
   // ✅ NEW: Added for password reset
    async findByResetToken(token) {
     if (!token) return null;
@@ -582,6 +597,10 @@ const students = {
       where.push(`s.id = $${index++}`);
       values.push(filters.studentId);
     }
+    if (filters.userId) {
+      where.push(`s.user_id = $${index++}`);
+      values.push(filters.userId);
+    }
     if (filters.search) {
       where.push(`(s.name ilike $${index} or coalesce(s.admission_number, '') ilike $${index})`);
       values.push(`%${filters.search}%`);
@@ -593,9 +612,20 @@ const students = {
       index += 1;
     }
 
-    const orderBy = filters.orderBy || 's.name asc';
-    const limit = Number.isFinite(filters.limit) ? ` limit ${Number(filters.limit)}` : '';
-    const offset = Number.isFinite(filters.offset) ? ` offset ${Number(filters.offset)}` : '';
+    const allowedOrderBy = {
+      name: 's.name asc',
+      name_desc: 's.name desc',
+      newest: 's.created_at desc',
+    };
+    const orderBy = allowedOrderBy[filters.orderBy] || 's.name asc';
+    const safeLimit = Number.isFinite(filters.limit)
+      ? Math.max(1, Math.min(100, Math.trunc(filters.limit)))
+      : 50;
+    const safeOffset = Number.isFinite(filters.offset)
+      ? Math.max(0, Math.trunc(filters.offset))
+      : 0;
+    const limit = ` limit ${safeLimit}`;
+    const offset = ` offset ${safeOffset}`;
     const result = await query(
       `select s.*,
               u.id as parent_id,

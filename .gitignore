@@ -10,3 +10,6 @@ npm-debug.log*
 
 # Node modules
 node_modules/
+
+#cert
+certs/*.crt

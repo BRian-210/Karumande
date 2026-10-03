@@ -1,11 +1,11 @@
 // utils/sendSMS.js
 const AfricasTalking = require('africastalking');
 const initializeClient = () => {
-  const apiKey = process.env.AT_API_KEY?.trim();
-  const username = process.env.AT_USERNAME?.trim();
+  const apiKey = process.env.AFRICASTALKING_API_KEY?.trim();
+  const username = process.env.AFRICASTALKING_USERNAME?.trim();
 
   if (!apiKey || !username) {
-    console.warn("Africa's Talking credentials missing: AT_API_KEY and/or AT_USERNAME not set. SMS sending is disabled.");
+    console.warn("Africa's Talking credentials missing: AFRICASTALKING_API_KEY and/or AFRICASTALKING_USERNAME not set. SMS sending is disabled.");
     return null;
   }
 
@@ -27,7 +27,7 @@ const smsClient = atClient ? atClient.SMS : null;
  * @returns {Promise<Object>} Africa's Talking API response
  * @throws {Error} If sending fails or inputs are invalid
  */
-const sendSMS = async ({ to, message, from = process.env.AT_SENDER_ID || 'KARUMANDE' }) => {
+const sendSMS = async ({ to, message, from = process.env.AFRICASTALKING_SENDER_ID || 'KARUMANDE' }) => {
   // Basic input validation
   if (!to || typeof to !== 'string') {
     throw new Error('Valid recipient phone number(s) required');
@@ -141,13 +141,11 @@ const sendSMS = async ({ to, message, from = process.env.AT_SENDER_ID || 'KARUMA
 
 // Optional: Validate credentials on startup
 if (process.env.NODE_ENV !== 'test') {
-  try {
-    // Africa's Talking doesn't have a direct "verify" endpoint,
-    // but we can log readiness
-    console.log('Africa\'s Talking SMS client initialized');
-    console.log('Sender ID:', 'KARUMANDE');
-  } catch (err) {
-    console.error('Africa\'s Talking initialization failed:', err.message);
+  if (smsClient) {
+    console.log("Africa's Talking SMS client initialized");
+    console.log('Sender ID:', process.env.AFRICASTALKING_SENDER_ID || 'KARUMANDE');
+  } else {
+    console.warn("Africa's Talking SMS client NOT initialized — credentials missing. SMS sending is disabled.");
   }
 }
 

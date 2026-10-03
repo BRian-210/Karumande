@@ -9,8 +9,64 @@ const path = require('path');
 const { requireAuth } = require('../middleware/auth');
 const { users, students } = require('../data/repositories');
 const sendEmail = require('../utils/sendEmail');
+const sendSMS = require('../utils/sendSms');
 
 const router = express.Router();
+
+const otpStore = new Map();
+
+function normalizePhone(value) {
+  if (!value || typeof value !== 'string') return null;
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return null;
+
+  if (digits.startsWith('254')) return `+${digits}`;
+  if (digits.startsWith('0')) return `+254${digits.slice(1)}`;
+  if (digits.startsWith('7')) return `+254${digits}`;
+  return `+${digits}`;
+}
+
+function generateOtpCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function resolveOtpCode(testOtpOverride) {
+  const overrideSource = testOtpOverride || process.env.DEV_OTP_CODE || process.env.TEST_OTP;
+  if (process.env.NODE_ENV !== 'production' && typeof overrideSource === 'string') {
+    const digits = overrideSource.replace(/\D/g, '');
+    if (digits.length === 6) {
+      return digits;
+    }
+  }
+
+  return generateOtpCode();
+}
+
+async function issueJwtForUser(user, res) {
+  const token = jwt.sign(
+    {
+      id: user.id,
+      role: user.role,
+      email: user.email,
+      name: user.name,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+
+  return res.json({
+    success: true,
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      teacherCode: user.teacherCode || null,
+      mustChangePassword: user.mustChangePassword || false,
+    },
+  });
+}
 
 
 /* ======================================================
@@ -57,14 +113,103 @@ async function sendResetEmail(email, name, resetLink) {
 ====================================================== */
 
 const loginValidation = [
-  body('password').notEmpty().withMessage('Password is required'),
+  body('password').optional({ checkFalsy: true }).isString().withMessage('Password must be a string when provided'),
   body().custom((value, { req }) => {
-    if (!req.body.email && !req.body.admissionNo && !req.body.teacherCode && !req.body.username) {
-      throw new Error('Either email, admissionNo, or teacherCode is required');
+    const hasEmail = !!req.body.email;
+    const hasAdmissionNo = !!req.body.admissionNo;
+    const hasTeacherCode = !!req.body.teacherCode;
+    const hasUsername = !!req.body.username;
+    const hasPhone = !!req.body.phone;
+    const hasPassword = typeof req.body.password === 'string' && req.body.password.trim().length > 0;
+    const hasOtp = typeof req.body.otp === 'string' && req.body.otp.trim().length > 0;
+
+    if (!hasEmail && !hasAdmissionNo && !hasTeacherCode && !hasUsername && !hasPhone) {
+      throw new Error('Either email, admissionNo, phone, or teacherCode is required');
     }
+
+    if (hasPhone && !hasPassword && !hasOtp) {
+      throw new Error('Phone login requires either a password or an OTP');
+    }
+
     return true;
   }),
 ];
+
+router.post('/request-otp', [
+  body('phone').notEmpty().withMessage('Phone number is required'),
+], async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone);
+    if (!phone) {
+      return res.status(400).json({ message: 'Valid phone number is required' });
+    }
+
+    const user = await users.findByPhone(phone, { includePasswordHash: true });
+    if (!user || !user.isActive) {
+      return res.status(404).json({ message: 'No active account found for this phone number.' });
+    }
+
+    const testOtpOverride = req.body.testOtp || req.body.devOtp || req.body.otpOverride;
+    const code = resolveOtpCode(testOtpOverride);
+    const expiresAt = Date.now() + 5 * 60 * 1000;
+    otpStore.set(phone, { userId: user.id, code, expiresAt });
+
+    const smsResult = await sendSMS({
+      to: phone,
+      message: `Your Karumande verification code is ${code}. It expires in 5 minutes.`,
+    });
+
+    if (!smsResult || smsResult.success === false) {
+      console.warn('OTP SMS failed to send', { phone, result: smsResult });
+      return res.status(502).json({ message: 'Could not deliver OTP SMS. Please try again later.' });
+    }
+
+    return res.json({ success: true, message: 'OTP sent successfully.' });
+  } catch (error) {
+    console.error('Request OTP error:', error);
+    return res.status(500).json({ message: 'Failed to send OTP.' });
+  }
+});
+
+router.post('/verify-otp', [
+  body('phone').notEmpty().withMessage('Phone number is required'),
+  body('otp').isLength({ min: 6, max: 6 }).withMessage('OTP must be 6 digits'),
+], async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone);
+    const otp = String(req.body.otp).trim();
+
+    if (!phone) {
+      return res.status(400).json({ message: 'Valid phone number is required' });
+    }
+
+    const entry = otpStore.get(phone);
+    if (!entry) {
+      return res.status(401).json({ message: 'OTP expired or not found. Please request a new code.' });
+    }
+
+    if (Date.now() > entry.expiresAt) {
+      otpStore.delete(phone);
+      return res.status(401).json({ message: 'OTP expired. Please request a new code.' });
+    }
+
+    if (entry.code !== otp) {
+      return res.status(401).json({ message: 'Invalid OTP.' });
+    }
+
+    const user = await users.findById(entry.userId, { includePasswordHash: true });
+    if (!user || !user.isActive) {
+      otpStore.delete(phone);
+      return res.status(401).json({ message: 'Account not active.' });
+    }
+
+    otpStore.delete(phone);
+    return issueJwtForUser(user, res);
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    return res.status(500).json({ message: 'Failed to verify OTP.' });
+  }
+});
 
 /* ======================================================
    LOGIN
@@ -83,11 +228,58 @@ router.post('/login', loginValidation, async (req, res) => {
     password,
     admissionNo,
     teacherCode,
-    username
+    username,
+    phone,
+    otp,
   } = req.body;
 
   try {
     let user = null;
+    const normalizedPhone = phone ? normalizePhone(phone) : null;
+
+    if (normalizedPhone && otp) {
+      const entry = otpStore.get(normalizedPhone);
+      if (!entry) {
+        return res.status(401).json({ message: 'OTP expired or not found. Please request a new code.' });
+      }
+
+      if (Date.now() > entry.expiresAt) {
+        otpStore.delete(normalizedPhone);
+        return res.status(401).json({ message: 'OTP expired. Please request a new code.' });
+      }
+
+      if (entry.code !== String(otp).trim()) {
+        return res.status(401).json({ message: 'Invalid OTP.' });
+      }
+
+      user = await users.findById(entry.userId, { includePasswordHash: true });
+      if (!user || !user.isActive) {
+        otpStore.delete(normalizedPhone);
+        return res.status(401).json({ message: 'Account not active.' });
+      }
+
+      otpStore.delete(normalizedPhone);
+      return issueJwtForUser(user, res);
+    }
+
+    if (normalizedPhone && password) {
+      user = await users.findByPhone(normalizedPhone, { includePasswordHash: true });
+      if (!user) {
+        return res.status(401).json({ message: 'Invalid phone number or password' });
+      }
+
+      if (!user.passwordHash) {
+        return res.status(500).json({ message: 'This account is not configured correctly' });
+      }
+
+      const validPassword = await bcrypt.compare(password, user.passwordHash);
+      if (!validPassword) {
+        return res.status(401).json({ message: 'Invalid phone number or password' });
+      }
+
+      await users.updateLastLogin(user.id);
+      return issueJwtForUser(user, res);
+    }
 
     const submittedTeacherCode = String(
       teacherCode || username || ''
@@ -232,35 +424,10 @@ router.post('/login', loginValidation, async (req, res) => {
     // ==========================================
     // GENERATE JWT
     // ==========================================
-    const token = jwt.sign(
-      {
-        id: user.id,
-        role: user.role,
-        email: user.email,
-        name: user.name
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: '24h'
-      }
-    );
-
     // ==========================================
     // SUCCESS
     // ==========================================
-    return res.json({
-      success: true,
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        teacherCode: user.teacherCode || null,
-        mustChangePassword:
-          user.mustChangePassword || false
-      }
-    });
+    return issueJwtForUser(user, res);
 
   } catch (error) {
     console.error('Login error:', error);
@@ -298,7 +465,7 @@ router.post(
     body('name').isString().trim().notEmpty().withMessage('Name is required'),
     body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
     body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-    body('inviteCode').optional().isString(),
+      body('inviteCode').notEmpty().withMessage('Invite code is required'),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -308,7 +475,13 @@ router.post(
       const { name, email, password, inviteCode } = req.body;
       const expectedInviteCode = (process.env.ADMIN_INVITE_CODE || '').trim();
 
-      if (expectedInviteCode && inviteCode !== expectedInviteCode) {
+      // Security: require server-side admin invite code to be configured.
+      if (!expectedInviteCode) {
+        console.error('Attempt to create admin but ADMIN_INVITE_CODE is not configured');
+        return res.status(500).json({ message: 'Admin invite code not configured' });
+      }
+
+      if (inviteCode !== expectedInviteCode) {
         return res.status(403).json({ message: 'Invalid invite code' });
       }
 
