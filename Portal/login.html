@@ -120,15 +120,34 @@
               </label>
             </div>
 
-            <label for="admissionNo">Admission Number</label>
-            <input type="text" id="admissionNo" name="admissionNo"
-                   placeholder="Enter Admission Number" required autocomplete="username" />
+            <div class="mode-toggle" style="display:flex; gap:10px; margin-bottom:18px;">
+              <button type="button" id="passwordModeBtn" class="mode-btn active" style="flex:1; height:38px; border:1px solid #dfe3ee; border-radius:8px; background:#eef2ff; color:#1d43d6; font-weight:600; cursor:pointer;">Password</button>
+              <button type="button" id="otpModeBtn" class="mode-btn" style="flex:1; height:38px; border:1px solid #dfe3ee; border-radius:8px; background:#fff; color:#374151; font-weight:600; cursor:pointer;">Phone OTP</button>
+            </div>
 
-            <label for="password">Password</label>
-            <div class="password-box">
-              <input type="password" id="password" name="password"
-                     placeholder="Enter Password" required autocomplete="current-password" />
-              <i class="fa-regular fa-eye" id="togglePassword" title="Show password"></i>
+            <div id="passwordLoginFields">
+              <label for="admissionNo">Admission Number</label>
+              <input type="text" id="admissionNo" name="admissionNo"
+                     placeholder="Enter Admission Number" autocomplete="username" />
+
+              <label for="password">Password</label>
+              <div class="password-box">
+                <input type="password" id="password" name="password"
+                       placeholder="Enter Password" autocomplete="current-password" />
+                <i class="fa-regular fa-eye" id="togglePassword" title="Show password"></i>
+              </div>
+            </div>
+
+            <div id="otpLoginFields" style="display:none;">
+              <label for="phoneInput">Phone Number</label>
+              <input type="tel" id="phoneInput" name="phoneInput"
+                     placeholder="e.g. +254712345678" autocomplete="tel" />
+
+              <label for="otpInput">OTP Code</label>
+              <input type="text" id="otpInput" name="otpInput"
+                     placeholder="Enter the 6-digit OTP" inputmode="numeric" maxlength="6" />
+
+              <button type="button" id="requestOtpBtn" style="width:100%; margin-bottom:12px; height:44px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:600; cursor:pointer;">Send OTP</button>
             </div>
 
             <div id="error"></div>
@@ -159,15 +178,78 @@
 
   <script>
     // —— Teacher → teachers login page ——
-    // Change this path if your teachers login lives elsewhere
     var TEACHER_LOGIN_URL = '/Portal/teachers/login.html';
-    // Fallbacks tried if the primary path 404s are not auto-followed;
-    // we navigate directly on radio select / submit.
 
     var studentRole = document.getElementById('studentRole');
     var teacherRole = document.getElementById('teacherRole');
     var labelStudent = document.getElementById('labelStudent');
     var labelTeacher = document.getElementById('labelTeacher');
+    var passwordModeBtn = document.getElementById('passwordModeBtn');
+    var otpModeBtn = document.getElementById('otpModeBtn');
+    var passwordLoginFields = document.getElementById('passwordLoginFields');
+    var otpLoginFields = document.getElementById('otpLoginFields');
+    var requestOtpBtn = document.getElementById('requestOtpBtn');
+    var phoneInput = document.getElementById('phoneInput');
+    var otpInput = document.getElementById('otpInput');
+
+    function setLoginMode(mode) {
+      var isOtp = mode === 'otp';
+      passwordLoginFields.style.display = isOtp ? 'none' : 'block';
+      otpLoginFields.style.display = isOtp ? 'block' : 'none';
+      passwordModeBtn.classList.toggle('active', !isOtp);
+      otpModeBtn.classList.toggle('active', isOtp);
+      passwordModeBtn.style.background = isOtp ? '#fff' : '#eef2ff';
+      passwordModeBtn.style.color = isOtp ? '#374151' : '#1d43d6';
+      otpModeBtn.style.background = isOtp ? '#eef2ff' : '#fff';
+      otpModeBtn.style.color = isOtp ? '#1d43d6' : '#374151';
+      if (isOtp) {
+        document.getElementById('admissionNo').removeAttribute('required');
+        document.getElementById('password').removeAttribute('required');
+      } else {
+        document.getElementById('admissionNo').setAttribute('required', 'required');
+        document.getElementById('password').setAttribute('required', 'required');
+      }
+    }
+
+    passwordModeBtn.addEventListener('click', function () { setLoginMode('password'); });
+    otpModeBtn.addEventListener('click', function () { setLoginMode('otp'); });
+
+    requestOtpBtn.addEventListener('click', async function () {
+      var phone = phoneInput.value.trim();
+      var errorEl = document.getElementById('error');
+      if (!phone) {
+        errorEl.textContent = 'Enter your phone number to receive an OTP.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      requestOtpBtn.disabled = true;
+      requestOtpBtn.textContent = 'Sending...';
+      errorEl.classList.remove('show');
+      errorEl.textContent = '';
+
+      try {
+        var res = await fetch('/api/auth/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ phone: phone })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.message || 'Unable to send OTP');
+        errorEl.textContent = 'OTP sent successfully. Enter the code below.';
+        errorEl.classList.add('show');
+        errorEl.style.background = '#e8f7ef';
+        errorEl.style.color = '#166534';
+      } catch (err) {
+        errorEl.textContent = err.message || 'Unable to send OTP';
+        errorEl.classList.add('show');
+        errorEl.style.background = '#ffe5e5';
+        errorEl.style.color = '#c62828';
+      } finally {
+        requestOtpBtn.disabled = false;
+        requestOtpBtn.textContent = 'Send OTP';
+      }
+    });
 
     function goToTeacherLogin() {
       window.location.href = TEACHER_LOGIN_URL;
@@ -228,8 +310,11 @@
         return;
       }
 
+      var isOtpMode = otpModeBtn.classList.contains('active');
       var admissionNo = document.getElementById('admissionNo').value.trim();
       var password = document.getElementById('password').value;
+      var phone = phoneInput.value.trim();
+      var otp = otpInput.value.trim();
       var errorEl = document.getElementById('error');
       var btn = document.getElementById('loginBtn');
       var loginText = document.getElementById('loginText');
@@ -237,11 +322,27 @@
 
       errorEl.classList.remove('show');
       errorEl.textContent = '';
+      errorEl.style.background = '#ffe5e5';
+      errorEl.style.color = '#c62828';
 
-      if (!admissionNo || !password) {
-        errorEl.textContent = 'Enter admission number and password.';
-        errorEl.classList.add('show');
-        return;
+      if (isOtpMode) {
+        if (!phone) {
+          errorEl.textContent = 'Enter your phone number.';
+          errorEl.classList.add('show');
+          return;
+        }
+
+        if (!otp) {
+          errorEl.textContent = 'Enter the OTP sent to your phone.';
+          errorEl.classList.add('show');
+          return;
+        }
+      } else {
+        if (!admissionNo || !password) {
+          errorEl.textContent = 'Enter admission number and password.';
+          errorEl.classList.add('show');
+          return;
+        }
       }
 
       btn.disabled = true;
@@ -249,15 +350,19 @@
       loadingText.style.display = 'inline';
 
       try {
+        var payload = isOtpMode
+          ? { phone: phone, otp: otp }
+          : {
+              admissionNo: admissionNo,
+              admissionNumber: admissionNo,
+              password: password,
+              role: 'student'
+            };
+
         var res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            admissionNo: admissionNo,
-            admissionNumber: admissionNo,
-            password: password,
-            role: 'student'
-          })
+          body: JSON.stringify(payload)
         });
         var data = await res.json().catch(function () { return {}; });
         if (!res.ok) {
@@ -277,12 +382,11 @@
 
         window.location.href = data.redirect || '/Portal/student/student-dashboard.html';
       } catch (err) {
-        // Fallback endpoint
         try {
           var res2 = await fetch('/api/students/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ admissionNo: admissionNo, password: password })
+            body: JSON.stringify({ admissionNo: admissionNo, password: password, phone: phone, otp: otp })
           });
           var data2 = await res2.json().catch(function () { return {}; });
           if (!res2.ok) throw new Error(data2.message || err.message);

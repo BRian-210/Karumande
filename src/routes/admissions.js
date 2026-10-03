@@ -6,27 +6,9 @@ const { body, validationResult } = require('express-validator');
 
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { admissions,students,query,withTransaction,createStudentAccount } = require('../data/repositories');
+const storageAdapter = require('../utils/storage');
 
 const router = express.Router();
-
-const uploadDir = path.join(__dirname, '../../public/uploads/admissions');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, uploadDir);
-  },
-  filename(req, file, cb) {
-    const ext = path.extname(file.originalname || '').toLowerCase() || '.bin';
-    const safeBase = path
-      .basename(file.originalname || 'upload', ext)
-      .replace(/[^a-z0-9-_]+/gi, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 60) || 'upload';
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}-${safeBase}${ext}`);
-  },
-});
 
 const allowedMimeTypes = new Set([
   'image/jpeg',
@@ -34,8 +16,9 @@ const allowedMimeTypes = new Set([
   'application/pdf',
 ]);
 
+// Use memory storage and upload via adapter to support local or S3 storage
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024,
   },
@@ -78,7 +61,8 @@ function removeUploadedFiles(filesByField = {}) {
     .flat()
     .filter(Boolean)
     .forEach((file) => {
-      fs.unlink(file.path, () => {});
+      // Only unlink when a physical path exists (disk storage). Memory uploads have no path.
+      if (file && file.path) fs.unlink(file.path, () => {});
     });
 }
 
@@ -114,10 +98,17 @@ router.post(
       const birthCertificate = files.birthCertificate?.[0];
 
       if (!photo || !birthCertificate) {
-        removeUploadedFiles(files);
-        return res.status(400).json({
-          message: 'Student photo and birth certificate are required.',
-        });
+        return res.status(400).json({ message: 'Student photo and birth certificate are required.' });
+      }
+
+      // Upload files via adapter
+      const uploadedPhoto = await storageAdapter.upload({ buffer: photo.buffer, filename: photo.originalname || 'photo.jpg', folder: 'uploads/admissions' });
+      const uploadedBirth = await storageAdapter.upload({ buffer: birthCertificate.buffer, filename: birthCertificate.originalname || 'birth.pdf', folder: 'uploads/admissions' });
+
+      const transferFile = files.transferLetter?.[0];
+      let uploadedTransfer = null;
+      if (transferFile) {
+        uploadedTransfer = await storageAdapter.upload({ buffer: transferFile.buffer, filename: transferFile.originalname || 'transfer.pdf', folder: 'uploads/admissions' });
       }
 
       const created = await admissions.create({
@@ -131,9 +122,9 @@ router.post(
         classApplied: req.body.classApplied.trim(),
         previousSchool: req.body.previousSchool?.trim() || null,
         medicalInfo: req.body.medicalInfo?.trim() || null,
-        photo: publicFilePath(photo),
-        birthCertificate: publicFilePath(birthCertificate),
-        transferLetter: publicFilePath(files.transferLetter?.[0]),
+        photo: uploadedPhoto.url || uploadedPhoto.path,
+        birthCertificate: uploadedBirth.url || uploadedBirth.path,
+        transferLetter: uploadedTransfer ? (uploadedTransfer.url || uploadedTransfer.path) : null,
         status: 'pending',
       });
 

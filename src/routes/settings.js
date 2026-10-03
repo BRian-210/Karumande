@@ -2,23 +2,15 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const storageAdapter = require('../utils/storage');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { siteConfigs } = require('../data/repositories');
 
 const router = express.Router();
 
-// multer storage to public/uploads
-const uploadDir = path.join(__dirname, '../../public/uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) { cb(null, uploadDir); },
-  filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname) || '.png';
-    cb(null, 'site-logo' + ext);
-  }
-});
+// Use memory storage and forward to storage adapter
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
@@ -37,7 +29,12 @@ const upload = multer({
 router.post('/logo', requireAuth, requireRole('admin'), upload.single('logo'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
-    const publicPath = `/uploads/${req.file.filename}`;
+    const result = await storageAdapter.upload({
+      buffer: req.file.buffer,
+      filename: req.file.originalname || 'logo.png',
+      folder: 'uploads',
+    });
+    const publicPath = result.url || `/uploads/${result.path}`;
     await siteConfigs.upsert('logoPath', publicPath);
     return res.json({ message: 'Logo uploaded', path: publicPath });
   } catch (err) {

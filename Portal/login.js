@@ -172,6 +172,55 @@
     //----------------------------------------------------------
     const identifier = els.identifier.value.trim();
     const password = els.password.value;
+    const phoneInput = document.getElementById("phoneInput");
+    const otpInput = document.getElementById("otpInput");
+    const otpMode = document.getElementById("otpModeBtn")?.classList.contains("active");
+
+    if (otpMode) {
+      const phone = (phoneInput?.value || "").trim();
+      const otp = (otpInput?.value || "").trim();
+      if (!phone || !otp) {
+        showError("Please enter your phone number and OTP.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, otp })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "OTP login failed.");
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        if (data.user.mustChangePassword) {
+          const role = String(data.user.role || '').toLowerCase();
+          let next = '/student-dashboard.html';
+          if (role === 'admin') next = '/Portal/admin/Dashboard.html';
+          else if (role === 'teacher' || role === 'staff') next = '/teachers/dashboard.html';
+          localStorage.setItem('redirectAfterPasswordChange', next);
+          window.location.href = '/change-password.html';
+          return;
+        }
+
+        redirectByRole(data.user.role);
+        return;
+      } catch (err) {
+        showError(err.message);
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
 
     if (!identifier || !password) {
       showError("Please enter your admission number/email and password.");
@@ -247,6 +296,22 @@
     }
 
   });
+
+  const otpModeBtn = document.getElementById("otpModeBtn");
+  const passwordModeBtn = document.getElementById("passwordModeBtn");
+
+  function setLoginMode(mode) {
+    const isOtp = mode === "otp";
+    const passwordFields = document.getElementById("passwordLoginFields");
+    const otpFields = document.getElementById("otpLoginFields");
+    if (passwordFields) passwordFields.style.display = isOtp ? "none" : "block";
+    if (otpFields) otpFields.style.display = isOtp ? "block" : "none";
+    if (passwordModeBtn) passwordModeBtn.classList.toggle("active", !isOtp);
+    if (otpModeBtn) otpModeBtn.classList.toggle("active", isOtp);
+  }
+
+  if (passwordModeBtn) passwordModeBtn.addEventListener("click", () => setLoginMode("password"));
+  if (otpModeBtn) otpModeBtn.addEventListener("click", () => setLoginMode("otp"));
 
   // =========================================================
   // Auto Focus
