@@ -46,7 +46,7 @@ async function stkPush({ phone, amount, accountReference, description, callbackU
     PartyB: shortCode,
     PhoneNumber: phone,
     CallBackURL: callbackUrl || process.env.DARAJA_CALLBACK_URL,
-    AccountReference: accountReference || 'KARUMANDE',
+    AccountReference: accountReference || 'Link',
     TransactionDesc: description || 'Fees'
   };
 
