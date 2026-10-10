@@ -9,6 +9,29 @@ function db() {
 async function query(text, params = []) {
   return db().query(text, params);
 }
+
+const tableColumnCache = new Map();
+
+async function getExistingColumn(tableName, columnNames) {
+  const cacheKey = `${tableName}:${columnNames.join('|')}`;
+  if (tableColumnCache.has(cacheKey)) return tableColumnCache.get(cacheKey);
+
+  const result = await query(
+    `
+    select column_name
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = $1
+      and column_name = any($2::text[])
+    `,
+    [tableName, columnNames]
+  );
+
+  const existing = new Set(result.rows.map((row) => row.column_name));
+  const column = columnNames.find((name) => existing.has(name)) || null;
+  tableColumnCache.set(cacheKey, column);
+  return column;
+}
 async function createStudentAccount(student, client = null) {
     const executor = client || db();
     const admissionNumber = student.admissionNumber || student.admission_number;
@@ -95,7 +118,8 @@ function mapUser(row) {
     failedLoginAttempts: row.failed_login_attempts,
     lockedUntil: row.locked_until,
     profilePhoto: row.profile_photo,
-    employeeId: row.employee_id,
+    employeeId: row.employee_id || row.teacher_code,
+    teacherCode: row.teacher_code || row.employee_id,
     subjects: Array.isArray(row.subjects) ? row.subjects : [],
     classesAssigned: Array.isArray(row.classes_assigned) ? row.classes_assigned : [],
     createdAt: row.created_at,
@@ -395,6 +419,31 @@ const users = {
       `select * from public.users where phone = $1 limit 1`,
       [normalized]
     );
+    const user = mapUser(result.rows[0]);
+    if (!user) return null;
+    if (!includePasswordHash) delete user.passwordHash;
+    return user;
+  },
+
+  async findByTeacherCode(teacherCode, options = {}) {
+    const includePasswordHash = options.includePasswordHash === true;
+    const normalized = String(teacherCode || '').trim();
+    if (!normalized) return null;
+    const teacherCodeColumn = await getExistingColumn('users', ['teacher_code', 'employee_id']);
+
+    if (!teacherCodeColumn) {
+      throw new Error('Teacher login is not configured: users.teacher_code column is missing.');
+    }
+
+    const result = await query(
+      `select *
+       from public.users
+       where role = 'teacher'
+         and lower(${teacherCodeColumn}) = lower($1)
+       limit 1`,
+      [normalized]
+    );
+
     const user = mapUser(result.rows[0]);
     if (!user) return null;
     if (!includePasswordHash) delete user.passwordHash;

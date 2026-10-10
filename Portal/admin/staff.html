@@ -90,7 +90,7 @@
         <a href="/Portal/admin/staff.html" class="active">Staff</a>
         <a href="/Portal/admin/non-staff.html">Non-Staff</a>
         <a href="/Portal/admin/messages.html">Messages</a>
-        <a href="/Portal/admin/payroll.html">Payroll</a>
+        <a href="/Portal/admin/staff.html">Staff</a>
         <a href="/Portal/admin/announcements.html">Announcements</a>
         <a href="/Portal/admin/reports.html">Reports</a>
         <a href="/Portal/admin/settings.html">Settings</a>
@@ -174,7 +174,7 @@
         <input type="text" id="search" placeholder="Search name, role, phone..." style="min-width:220px" />
         <button class="btn btn-primary" id="searchBtn">Search</button>
         <button class="btn btn-secondary" onclick="loadStaff()">Refresh</button>
-        <a href="/Portal/admin/payroll.html" class="btn btn-secondary">Payroll</a>
+        <a href="/Portal/admin/staff.html" class="btn btn-secondary">Staff</a>
       </div>
 
       <div class="section" style="padding:0">
@@ -340,7 +340,7 @@
           '<td><span class="badge ' + status + '">' + (statusValue || 'Active') + '</span></td>' +
           '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button class="btn-sm" onclick="assignClasses(\'' + id + '\',\'' + (s.name || '').replace(/'/g, "\\'") + '\')">Assign Class</button>' +
-            '<a class="btn-sm" href="/Portal/admin/payroll.html">Payroll</a>' +
+            '<a class="btn-sm" href="/Portal/admin/staff.html">Staff</a>' +
             (id ? '<button class="btn-sm btn-danger" onclick="deleteStaff(\'' + id + '\')">Delete</button>' : '') +
           '</td></tr>';
       }).join('');

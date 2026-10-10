@@ -26,7 +26,7 @@
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/admin/dashboard.html"><i class="fa-solid fa-home"></i> Dashboard</a>
+        <a href="/Portal/admin/Dashboard.html"><i class="fa-solid fa-home"></i> Dashboard</a>
         <a href="/admin/admissions.html"><i class="fa-solid fa-user-plus"></i> Admissions</a>
         <a href="/admin/students.html"><i class="fa-solid fa-users"></i> Students</a>
         <a href="/admin/fees.html" class="active"><i class="fa-solid fa-money-bill-wave"></i> Fees</a>
@@ -184,13 +184,14 @@
 
   <script>
     // Auth protection
-    if (!localStorage.getItem('adminToken')) {
+    if (!localStorage.getItem('token') && !localStorage.getItem('adminToken')) {
       window.location.href = '/Portal/admin/login.html';
     }
 
     function logout() {
       if (confirm('Log out of admin panel?')) {
         localStorage.removeItem('adminToken');
+        localStorage.removeItem('token');
         localStorage.removeItem('adminName');
         window.location.href = '/Portal/admin/login.html';
       }
@@ -200,6 +201,7 @@
     document.getElementById('mobileToggle').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('open');
     });
+  </script>
   <script src="/Portal/admin/fees.js"></script>
 </body>
 </html>

@@ -2,15 +2,17 @@ module.exports = {
   apps: [{
     name: 'karumande-school',
     script: 'server.js',
-    instances: 'max', // Use all CPU cores
+    instances: 2,
     exec_mode: 'cluster', // Enable clustering
     env: {
       NODE_ENV: 'production',
-      PORT: 3000
+      PORT: 3000,
+      DB_POOL_MAX: 4
     },
     env_production: {
       NODE_ENV: 'production',
-      PORT: 3000
+      PORT: 3000,
+      DB_POOL_MAX: 4
     },
     // Restart policy
     max_memory_restart: '1G', // Restart if memory exceeds 1GB
