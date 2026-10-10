@@ -27,7 +27,7 @@ const smsClient = atClient ? atClient.SMS : null;
  * @returns {Promise<Object>} Africa's Talking API response
  * @throws {Error} If sending fails or inputs are invalid
  */
-const sendSMS = async ({ to, message, from = process.env.AFRICASTALKING_SENDER_ID || 'KARUMANDE' }) => {
+const sendSMS = async ({ to, message, from = process.env.AFRICASTALKING_SENDER_ID || 'Link' }) => {
   // Basic input validation
   if (!to || typeof to !== 'string') {
     throw new Error('Valid recipient phone number(s) required');
@@ -143,7 +143,7 @@ const sendSMS = async ({ to, message, from = process.env.AFRICASTALKING_SENDER_I
 if (process.env.NODE_ENV !== 'test') {
   if (smsClient) {
     console.log("Africa's Talking SMS client initialized");
-    console.log('Sender ID:', process.env.AFRICASTALKING_SENDER_ID || 'KARUMANDE');
+    console.log('Sender ID:', process.env.AFRICASTALKING_SENDER_ID || 'Link');
   } else {
     console.warn("Africa's Talking SMS client NOT initialized — credentials missing. SMS sending is disabled.");
   }
