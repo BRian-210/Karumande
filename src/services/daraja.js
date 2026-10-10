@@ -3,7 +3,7 @@ const crypto = require('crypto');
 function resolveBaseUrl() {
   return process.env.MPESA_ENV === 'live'
     ? 'https://api.safaricom.co.ke'
-    : 'https://sandbox.safaricom.co.ke';
+    : 'https://Sandbox.safaricom.co.ke';
 }
 
 async function getAccessToken() {
