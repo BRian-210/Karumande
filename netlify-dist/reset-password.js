@@ -11,6 +11,12 @@ document.querySelectorAll('.toggle-password').forEach(btn => {
 const form = document.getElementById('resetPasswordForm');
 const msg = document.getElementById('message');
 const submitBtn = document.getElementById('submitBtn');
+const query = new URLSearchParams(window.location.search);
+const isGuardianVerification = query.get('guardian') === '1';
+if (isGuardianVerification) {
+  document.querySelector('h1').textContent = 'Verify Guardian Portal Access';
+  submitBtn.textContent = 'Verify and Set Password';
+}
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
@@ -20,11 +26,7 @@ form.addEventListener('submit', async e => {
 
   const newPassword = document.getElementById('newPassword').value.trim();
   const confirmPassword = document.getElementById('confirmPassword').value.trim();
-  const token = new URLSearchParams(window.location.search).get('token');
-
-  // Debug logging
-  console.log('Token from URL:', token ? token.substring(0, 15) + '...' : 'MISSING');
-  console.log('New Password Length:', newPassword.length);
+  const token = query.get('token');
 
   if (!token) {
     msg.textContent = "Invalid or expired reset link. Please request a new one.";
@@ -45,12 +47,12 @@ form.addEventListener('submit', async e => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = "Resetting...";
-  msg.textContent = "Resetting your password...";
+  submitBtn.textContent = isGuardianVerification ? 'Verifying...' : 'Resetting...';
+  msg.textContent = isGuardianVerification ? 'Verifying guardian relationship...' : 'Resetting your password...';
   msg.className = 'message';
 
   try {
-    const res = await fetch('/api/auth/reset-password', {
+    const res = await fetch(isGuardianVerification ? '/api/auth/verify-guardian' : '/api/auth/reset-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ 
@@ -61,14 +63,14 @@ form.addEventListener('submit', async e => {
 
     const data = await res.json();
 
-    console.log('Server Response:', res.status, data);   // ← Debug
-
     if (res.ok) {
-      msg.textContent = "✅ Password reset successful! Redirecting to login...";
+      msg.textContent = isGuardianVerification
+        ? '✅ Guardian relationship verified and password set. Redirecting to login...'
+        : '✅ Password reset successful! Redirecting to login...';
       msg.className = 'message success';
 
       setTimeout(() => {
-        window.location.href = '/login.html';
+        window.location.href = '/portal/login.html';
       }, 2000);
     } else {
       msg.textContent = data.message || "Failed to reset password.";
@@ -80,6 +82,6 @@ form.addEventListener('submit', async e => {
     msg.className = 'message error';
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Reset Password";
+    submitBtn.textContent = isGuardianVerification ? 'Verify and Set Password' : 'Reset Password';
   }
 });

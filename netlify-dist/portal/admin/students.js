@@ -2,7 +2,7 @@ const API_BASE = ''; // e.g., 'https://api.karumande.ac.ke' or leave empty for s
 
 // Auth protection (admin login stores `token`)
 if (!localStorage.getItem('token')) {
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 }
 
 // Dynamic current date
@@ -88,7 +88,7 @@ function logout() {
     localStorage.removeItem('adminToken'); // backwards-compat
     localStorage.removeItem('adminName');
     sessionStorage.clear();
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
   }
 }
 

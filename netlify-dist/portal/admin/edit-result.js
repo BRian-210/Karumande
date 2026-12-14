@@ -2,7 +2,7 @@
 
 const token = localStorage.getItem('token') || localStorage.getItem('adminToken');
 if (!token) {
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 }
 
 // Get result ID from URL
@@ -11,7 +11,7 @@ const resultId = urlParams.get('id');
 
 if (!resultId) {
   alert('No result ID provided. Redirecting...');
-  window.location.href = '/admin/results.html';
+  window.location.href = '/portal/admin/results.html';
 }
 
 const elements = {
@@ -41,7 +41,7 @@ async function loadResult() {
       localStorage.removeItem('token');
       localStorage.removeItem('adminToken');
       alert('Session expired. Redirecting to login...');
-      window.location.href = '/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
       return;
     }
 
@@ -183,7 +183,7 @@ elements.editResultForm.addEventListener('submit', async (e) => {
         window.opener.location.reload();
         window.close();
       } else {
-        window.location.href = '/admin/results.html';
+        window.location.href = '/portal/admin/results.html';
       }
     }, 1500);
     
@@ -217,7 +217,7 @@ function logout() {
   if (confirm('Log out of Admin Panel?')) {
     localStorage.removeItem('token');
     localStorage.removeItem('adminToken');
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
   }
 }
 

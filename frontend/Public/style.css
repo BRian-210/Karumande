@@ -1,0 +1,339 @@
+@import url('css/base.css');
+@import url('css/application.css');
+@import url('css/parent.css');
+@import url('css/admin.css');
+@import url('css/teacher.css');
+@import url('css/portal-premium.css');
+
+/* ====================== ROOT & GLOBAL ====================== */
+:root {
+  --brand: #0d47a1;
+  --brand-dark: #083070;
+  --accent: #f4b400;
+  --ink: #0f172a;
+  --muted: #475569;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 25px 50px rgba(15, 23, 42, 0.12);
+  --radius: 16px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15.8px;       /* Good balance for 720px width */
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #e0eaff 0%, #f0f7ff 100%);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Modern subtle background */
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(13, 71, 161, 0.08) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(244, 180, 0, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ====================== HEADER ====================== */
+.header {
+  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  color: white;
+  text-align: center;
+  padding: 80px 20px 100px;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  clip-path: ellipse(150% 100% at 50% 0%);
+  z-index: 1000;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+.header-content {
+  max-width: 880px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.school-logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 6px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+  margin-bottom: 24px;
+  background: white;
+  transition: var(--transition);
+}
+
+.school-logo:hover {
+  transform: scale(1.06) rotate(4deg);
+}
+
+.header h1 {
+  font-size: clamp(2rem, 5.5vw, 2.8rem);
+  margin-bottom: 16px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.header p {
+  font-size: 1.1rem;
+  max-width: 680px;
+  margin: 0 auto;
+  opacity: 0.95;
+}
+
+/* ====================== MAIN CONTAINER ====================== */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+.form-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 48px 32px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  transition: var(--transition);
+  width: 100%;
+}
+
+.form-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.14);
+}
+
+.form-title {
+  font-size: 2.2rem;
+  text-align: center;
+  margin-bottom: 12px;
+  color: var(--brand-dark);
+  font-weight: 800;
+}
+
+.form-subtitle {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 48px;
+  font-size: 1.1rem;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ====================== FORM STYLES ====================== */
+.section {
+  margin-bottom: 48px;
+}
+
+.section h3 {
+  font-size: 1.55rem;
+  color: var(--brand-dark);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid rgba(13, 71, 161, 0.2);
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 1.02rem;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 16px 18px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 1.02rem;
+  transition: var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: white;
+  box-shadow: 0 0 0 5px rgba(13, 71, 161, 0.18);
+}
+
+/* File Upload */
+.file-upload {
+  padding: 36px 20px;
+  border: 3px dashed rgba(13, 71, 161, 0.35);
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.file-upload:hover {
+  border-color: var(--brand);
+  background: rgba(240, 247, 255, 0.95);
+}
+
+/* Submit Button */
+.submit-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 1.22rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 20px;
+  box-shadow: 0 12px 30px rgba(13, 71, 161, 0.35);
+  transition: var(--transition);
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(13, 71, 161, 0.45);
+}
+
+/* ====================== RESPONSIVE - CRITICAL FOR 720px ====================== */
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+
+  .header {
+    padding: 70px 16px 90px;
+  }
+
+  .container {
+    margin: -60px auto 60px;
+    padding: 0 16px;
+  }
+
+  .form-card {
+    padding: 36px 24px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .form-title {
+    font-size: 1.95rem;
+  }
+
+  .section h3 {
+    font-size: 1.45rem;
+  }
+
+  .school-logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="date"],
+  select,
+  textarea {
+    padding: 15px;
+    font-size: 1rem;
+  }
+
+  .submit-btn {
+    padding: 16px;
+    font-size: 1.15rem;
+  }
+}
+
+/* Extra tight for 720px width */
+@media (max-width: 720px) {
+  html {
+    font-size: 14.8px;
+  }
+
+  .container,
+  .form-card {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .header h1 {
+    font-size: 2.1rem;
+  }
+
+  .form-subtitle {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-card {
+    padding: 28px 18px;
+  }
+
+  .header {
+    padding: 60px 14px 80px;
+  }
+}

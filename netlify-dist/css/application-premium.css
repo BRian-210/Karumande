@@ -1,0 +1,686 @@
+.application-page {
+  --application-brand: #17664f;
+  --application-brand-dark: #124a3b;
+  --application-ink: #17251f;
+  --application-muted: #64736b;
+  --application-line: #e5ebe6;
+  --application-bg: #f5f8f5;
+  --application-gold: #d29d3d;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  color: var(--application-ink);
+  background: var(--application-bg);
+  display: block;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+.application-page *,
+.application-page *::before,
+.application-page *::after {
+  box-sizing: border-box;
+}
+
+.application-page [hidden] {
+  display: none !important;
+}
+
+.application-page .application-header {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 18px 24px 92px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 86% 20%, rgba(108, 173, 132, .24), transparent 35%),
+    linear-gradient(125deg, #123f34 0%, #17664f 56%, #28785b 100%);
+  clip-path: none;
+}
+
+.application-page .application-header::before {
+  position: absolute;
+  top: -210px;
+  right: -100px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 50%;
+  content: "";
+}
+
+.application-page .application-header-inner {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.application-page .application-topbar {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.application-page .application-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+}
+
+.application-page .school-logo {
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 2px solid rgba(255, 255, 255, .56);
+  border-radius: 14px;
+  background: #fff;
+  object-fit: cover;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+}
+
+.application-page .application-brand-copy,
+.application-page .application-brand-copy span {
+  display: block;
+}
+
+.application-page .application-brand-copy strong {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.application-page .application-brand-copy span {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, .68);
+  font-size: 11px;
+}
+
+.application-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .88);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.application-page .back-link:hover {
+  border-color: rgba(255, 255, 255, .4);
+  background: rgba(255, 255, 255, .1);
+}
+
+.application-page .application-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: end;
+  gap: 56px;
+  padding-top: 72px;
+}
+
+.application-page .application-eyebrow,
+.application-page .form-eyebrow {
+  margin: 0 0 14px;
+  color: #dceade;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.application-page .application-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.application-page .application-eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e4bb68;
+  box-shadow: 0 0 0 4px rgba(228, 187, 104, .16);
+}
+
+.application-page .application-hero h1 {
+  display: block;
+  margin: 0 0 16px;
+  color: #fff;
+  font-size: clamp(2.6rem, 5vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -.06em;
+  line-height: 1.04;
+}
+
+.application-page .application-hero h1 span {
+  color: #c3dfc7;
+}
+
+.application-page .application-hero-copy > p:last-child {
+  max-width: 520px;
+  margin: 0;
+  color: rgba(255, 255, 255, .78);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.application-page .application-trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .09);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+  backdrop-filter: blur(12px);
+}
+
+.application-page .trust-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  color: #f0d99e;
+  background: rgba(255, 255, 255, .12);
+}
+
+.application-page .application-trust strong {
+  display: block;
+  margin: 1px 0 5px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.application-page .application-trust p {
+  margin: 0;
+  color: rgba(255, 255, 255, .72);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.application-page .application-container {
+  position: relative;
+  z-index: 2;
+  width: min(900px, calc(100% - 40px));
+  max-width: none;
+  margin: -38px auto 80px;
+  padding: 0;
+}
+
+.application-page .form-card {
+  width: 100%;
+  padding: clamp(26px, 5vw, 52px);
+  border: 1px solid rgba(30, 55, 42, .08);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(26, 48, 36, .1);
+  transition: none;
+}
+
+.application-page .form-card:hover {
+  transform: none;
+  box-shadow: 0 24px 64px rgba(26, 48, 36, .1);
+}
+
+.application-page .form-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--application-line);
+}
+
+.application-page .form-eyebrow {
+  margin-bottom: 8px;
+  color: var(--application-brand);
+  font-size: 10px;
+}
+
+.application-page .form-title {
+  margin: 0 0 8px;
+  color: var(--application-ink);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.application-page .form-subtitle {
+  margin: 0;
+  color: var(--application-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.application-page .form-subtitle .required {
+  color: #bf5948;
+}
+
+.application-page .secure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid #e5eee7;
+  border-radius: 999px;
+  color: #3e7054;
+  background: #f5f9f5;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.application-page #admissionForm .form-section {
+  margin: 0 0 34px;
+  padding: 0;
+}
+
+.application-page #admissionForm .form-section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  color: var(--application-ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.application-page #admissionForm .form-section > h3::after {
+  display: none;
+}
+
+.application-page #admissionForm .form-section > h3 i {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-radius: 11px;
+  color: var(--application-brand);
+  background: #edf5ef;
+  font-size: 14px;
+}
+
+.application-page #admissionForm .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.application-page #admissionForm .form-group {
+  min-width: 0;
+  margin: 0 0 18px;
+}
+
+.application-page #admissionForm label {
+  display: block;
+  margin: 0 0 7px;
+  color: #34443b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.application-page #admissionForm label .required {
+  color: #bf5948;
+}
+
+.application-page #admissionForm input:not([type="file"]):not([type="checkbox"]),
+.application-page #admissionForm select,
+.application-page #admissionForm textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #dfe7e0;
+  border-radius: 11px;
+  color: var(--application-ink);
+  background: #fbfcfb;
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.application-page #admissionForm textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.application-page #admissionForm input::placeholder,
+.application-page #admissionForm textarea::placeholder {
+  color: #9aa79e;
+}
+
+.application-page #admissionForm input:focus,
+.application-page #admissionForm select:focus,
+.application-page #admissionForm textarea:focus {
+  border-color: #4a9670;
+  outline: 0;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(38, 125, 83, .11);
+  transform: none;
+}
+
+.application-page #admissionForm .file-upload {
+  position: relative;
+  min-height: 142px;
+  padding: 23px 16px;
+  border: 1px dashed #cbd9ce;
+  border-radius: 13px;
+  background: #f8faf8;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.application-page #admissionForm .file-upload:hover,
+.application-page #admissionForm .file-upload.dragover,
+.application-page #admissionForm .file-upload:focus-within {
+  border-color: #4a9670;
+  background: #f0f7f1;
+  box-shadow: none;
+  transform: none;
+}
+
+.application-page #admissionForm .file-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.application-page #admissionForm .file-upload > i {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--application-brand);
+  font-size: 23px;
+}
+
+.application-page #admissionForm .file-upload p {
+  margin: 4px 0;
+  color: #415047;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.application-page #admissionForm .file-upload p strong {
+  color: var(--application-brand);
+}
+
+.application-page #admissionForm .file-upload .file-info {
+  margin-top: 6px;
+  color: #829087;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.application-page #admissionForm .file-preview {
+  position: relative;
+  display: none;
+  margin-top: 9px;
+  padding: 12px 42px 12px 12px;
+  border: 1px solid #e2ebe3;
+  border-radius: 12px;
+  background: #f7faf7;
+  backdrop-filter: none;
+}
+
+.application-page #admissionForm .file-preview-img {
+  width: 62px;
+  height: 62px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.application-page #admissionForm .file-preview .file-info {
+  margin: 0;
+  color: var(--application-muted);
+  font-size: 11px;
+}
+
+.application-page #admissionForm .file-preview .file-name {
+  color: var(--application-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.application-page #admissionForm .file-preview .file-meta {
+  margin-top: 3px;
+  color: var(--application-muted);
+  font-size: 11px;
+}
+
+.application-page #admissionForm .remove-file {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--application-line);
+  border-radius: 8px;
+  color: #59685f;
+  background: #fff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.application-page #admissionForm .checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 6px 0 20px;
+  padding: 16px;
+  border: 1px solid #e6ece6;
+  border-radius: 13px;
+  background: #f8faf8;
+  font-size: 12px;
+  backdrop-filter: none;
+}
+
+.application-page #admissionForm .checkbox-group input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  accent-color: var(--application-brand);
+}
+
+.application-page #admissionForm .checkbox-group label {
+  margin: 0;
+  color: #526158;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.application-page .submit-btn {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  padding: 13px 20px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--application-brand);
+  box-shadow: 0 9px 22px rgba(23, 102, 79, .2);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.application-page .submit-btn::before {
+  display: none;
+}
+
+.application-page .submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--application-brand-dark);
+  box-shadow: 0 12px 26px rgba(23, 102, 79, .25);
+}
+
+.application-page .submit-btn:disabled {
+  opacity: .7;
+  transform: none;
+}
+
+.application-page .form-error,
+.application-page .success-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 15px 17px;
+  border: 1px solid;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.application-page .form-error {
+  border-color: #f0d1cb;
+  color: #8d392e;
+  background: #fff7f5;
+}
+
+.application-page .success-message {
+  border-color: #cfe6d4;
+  color: #245c3e;
+  background: #f2faf3;
+}
+
+.application-page .form-error i,
+.application-page .success-message > i {
+  margin-top: 2px;
+  font-size: 17px;
+}
+
+.application-page .success-message strong {
+  display: block;
+  margin: 0 0 3px;
+  color: #245c3e;
+  font-size: 13px;
+}
+
+.application-page .success-message p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.application-page #admissionForm.is-submitted {
+  opacity: .55;
+  pointer-events: none;
+}
+
+.application-page :focus-visible {
+  outline: 3px solid var(--application-gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .application-page .application-header {
+    padding: 14px 20px 72px;
+  }
+
+  .application-page .application-hero {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-top: 54px;
+  }
+
+  .application-page .application-trust {
+    max-width: 430px;
+  }
+
+  .application-page .form-intro {
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .application-page #admissionForm .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+}
+
+@media (max-width: 480px) {
+  .application-page .application-header {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .application-page .back-link {
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .application-page .back-link i {
+    font-size: 13px;
+  }
+
+  .application-page .application-hero {
+    padding-top: 44px;
+  }
+
+  .application-page .application-hero h1 {
+    font-size: clamp(2.45rem, 12vw, 3.3rem);
+  }
+
+  .application-page .application-container {
+    width: calc(100% - 24px);
+    margin-top: -30px;
+    margin-bottom: 36px;
+  }
+
+  .application-page .form-card {
+    padding: 24px 18px;
+    border-radius: 19px;
+  }
+
+  .application-page #admissionForm .form-section {
+    margin-bottom: 28px;
+  }
+
+  .application-page #admissionForm .file-upload {
+    min-height: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application-page *,
+  .application-page *::before,
+  .application-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

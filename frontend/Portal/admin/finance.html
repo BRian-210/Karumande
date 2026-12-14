@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karumande Link School Finance</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f0f2f5; color: #333; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .top-nav {
+      background: #1a56a0; height: 52px; display: flex; align-items: center;
+      padding: 0 12px; gap: 4px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 100%;
+      color: rgba(255,255,255,.9); font-size: 14px; font-weight: 500; text-decoration: none;
+      position: relative; white-space: nowrap;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .nav-item.active { color: #fff; font-weight: 600; }
+    .nav-item.active::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: #fff; border-radius: 3px 3px 0 0;
+    }
+    .layout { display: flex; flex: 1; min-height: 0; }
+    .sidebar {
+      width: 230px; background: #fff; border-right: 1px solid #e5e7eb; flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .school-block { padding: 18px 16px; text-align: center; border-bottom: 1px solid #eee; }
+    .school-logo {
+      width: 64px; height: 64px; border-radius: 50%; background: #f9c74f;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
+      font-size: 22px; font-weight: 700;
+    }
+    .school-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .school-badge {
+      display: inline-block; background: #6b2d8b; color: #fff; font-size: 11px;
+      font-weight: 600; padding: 3px 12px; border-radius: 14px;
+    }
+    .side-section { border-bottom: 1px solid #eee; }
+    .side-section-header {
+      display: flex; justify-content: space-between; padding: 10px 14px 6px;
+      font-size: 11px; font-weight: 700; color: #888; letter-spacing: .6px; text-transform: uppercase;
+      cursor: pointer;
+    }
+    .side-section-header .toggle { color: #1a56a0; }
+    .side-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 16px;
+      font-size: 13.5px; color: #444; text-decoration: none; border-left: 3px solid transparent;
+    }
+    .side-item:hover { background: #f5f7fa; }
+    .side-item.active {
+      background: #f0f4ff; color: #1a56a0; border-left-color: #6b2d8b; font-weight: 600;
+    }
+    .main { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 20px 48px; }
+    .page-panel { display: none; flex-direction: column; gap: 14px; }
+    .page-panel.active { display: flex; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px; background: #1a56a0; color: #fff;
+      border: none; border-radius: 5px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: #154a8a; }
+    .btn-outline {
+      background: #fff; border: 1px solid #d1d5db; border-radius: 5px; padding: 7px 12px;
+      font-size: 13px; color: #444; cursor: pointer; font-weight: 500;
+    }
+    .btn-sm {
+      padding: 5px 10px; font-size: 12px; border-radius: 4px; border: 1px solid #d1d5db;
+      background: #fff; cursor: pointer; color: #1a56a0; font-weight: 500;
+    }
+    .summary-header { display: flex; align-items: center; gap: 14px; }
+    .summary-header h2 { font-size: 17px; font-weight: 600; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; text-align: center;
+    }
+    .stat-card .value { font-size: 18px; font-weight: 700; color: #1a56a0; }
+    .stat-card .label {
+      font-size: 10px; font-weight: 600; color: #888; text-transform: uppercase; margin-top: 4px;
+    }
+    .tabs-bar { display: flex; border-bottom: 1px solid #e5e7eb; }
+    .tab {
+      padding: 10px 18px; font-size: 14px; font-weight: 500; color: #666; cursor: pointer;
+      border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .tab.active { color: #1a56a0; border-bottom-color: #1a56a0; font-weight: 600; }
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .search-box input {
+      height: 34px; border: 1px solid #d1d5db; border-radius: 20px; padding: 0 14px; font-size: 13px; width: 200px;
+    }
+    .table-wrap, .fee-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;
+    }
+    .data-table, .fee-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table thead, .fee-table thead { background: #4a6274; color: #fff; }
+    .data-table th, .fee-table th {
+      padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; white-space: nowrap;
+    }
+    .data-table td, .fee-table td {
+      padding: 10px 12px; border-bottom: 1px solid #eee; white-space: nowrap;
+    }
+    .data-table tbody tr:nth-child(even), .fee-table tbody tr:nth-child(even) { background: #f8f9fc; }
+    .data-table tbody tr:hover, .fee-table tbody tr:hover { background: #f0f4ff; }
+    .class-header td {
+      background: #e3f2fd !important; font-weight: 700; color: #1a56a0; font-size: 13px;
+    }
+    .class-header .count { font-weight: 500; color: #555; font-size: 12px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+    }
+    .badge.paid { background: #dcfce7; color: #166534; }
+    .badge.partial { background: #fef9c3; color: #854d0e; }
+    .badge.unpaid, .badge.pending { background: #fee2e2; color: #991b1b; }
+    .fee-page-title { font-size: 18px; font-weight: 600; }
+    .fee-page-sub { font-size: 13px; color: #666; }
+    .fee-card-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; }
+    .fee-card-header h2 { font-size: 16px; margin-bottom: 4px; }
+    .fee-card-header p { font-size: 13px; color: #666; }
+    .fee-add-form {
+      display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 20px; align-items: center;
+    }
+    .fee-add-form select, .fee-add-form input {
+      height: 36px; border: 1px solid #d1d5db; border-radius: 5px; padding: 0 12px; font-size: 13px;
+    }
+    .fee-add-form input[type="number"] { width: 110px; }
+    .payment-note {
+      padding: 16px 20px; background: #f8f9fc; border-top: 1px solid #e5e7eb;
+      font-size: 13px; color: #444; line-height: 1.6;
+    }
+    .payment-note ul { margin: 8px 0 0 18px; }
+    .total-cell { font-weight: 700; color: #1a56a0; }
+    .published-fee-input {
+      width: 84px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;
+      padding: 0 7px; font-size: 12px; text-align: right;
+    }
+    .published-fee-input:focus, .published-daily-rates input:focus {
+      outline: 2px solid #93c5fd; outline-offset: 1px;
+    }
+    .published-daily-rates { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+    .published-daily-rates label { display: flex; align-items: center; gap: 8px; }
+    .published-daily-rates input {
+      width: 88px; height: 32px; border: 1px solid #cbd5e1; border-radius: 4px;
+      padding: 0 7px; font-size: 12px;
+    }
+    .published-schedule-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-top: 14px;
+    }
+    .published-schedule-status { color: #526158; font-size: 12px; }
+    .published-schedule-actions button:disabled { opacity: .6; cursor: not-allowed; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1a1a1a; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 13px; opacity: 0;
+      transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .filters select, .filters input {
+      height: 36px; border: 1px solid #d1d5db; border-radius: 5px; padding: 0 12px; font-size: 13px;
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .stat-cards { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
+</head>
+<body class="portal-admin-page">
+  <nav class="top-nav">
+    <a href="/portal/admin/Dashboard.html" class="nav-item">Home</a>
+    <a href="/portal/admin/students.html" class="nav-item">Students</a>
+    <a href="/portal/admin/finance.html" class="nav-item active">Finance</a>
+    <a href="/portal/admin/staff.html" class="nav-item">Payroll</a>
+    <a href="/portal/admin/messages.html" class="nav-item">Messages</a>
+    <a href="/portal/admin/reports.html" class="nav-item">Reports</a>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="school-block">
+        <img class="school-logo" src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="object-fit:contain;background:#fff;padding:3px;" />
+        <div class="school-name">Karumande Link School</div>
+        <span class="school-badge">Primary School</span>
+      </div>
+      <div class="side-section">
+        <div class="side-section-header" onclick="toggleSection(this)">INCOME <span class="toggle">− COLLAPSE</span></div>
+        <div class="side-items">
+          <a href="#" class="side-item active" data-page="fee-balances">Fee Balances</a>
+          <a href="#" class="side-item" data-page="fee-structure">Fee Structure</a>
+          <a href="#" class="side-item" data-page="payments">Payments / Money Out</a>
+          <a href="#" class="side-item" data-page="receipts">Receipts</a>
+        </div>
+      </div>
+      <div class="side-section">
+        <div class="side-section-header" onclick="toggleSection(this)">PURCHASES <span class="toggle">− COLLAPSE</span></div>
+        <div class="side-items">
+          <a href="#" class="side-item" data-page="bills">Bills &amp; Expenses</a>
+          <a href="#" class="side-item" data-page="lpo">LPO / LSO</a>
+          <a href="#" class="side-item" data-page="suppliers">Suppliers</a>
+          <a href="#" class="side-item" data-page="purchase-items">My Purchase Items</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- FEE BALANCES (default) -->
+      <div class="page-panel active" id="page-fee-balances">
+        <div class="fee-page-title">Pending fee balances</div>
+        <p class="fee-page-sub">Learners grouped by class · expected fee vs paid vs balance. Open a learner’s fees to manage bills and record payments.</p>
+
+        <div class="stat-cards" id="balanceStats">
+          <div class="stat-card"><div class="value" id="statExpected">—</div><div class="label">Total expected</div></div>
+          <div class="stat-card"><div class="value" id="statPaid">—</div><div class="label">Total paid</div></div>
+          <div class="stat-card"><div class="value" id="statBalance">—</div><div class="label">Outstanding</div></div>
+          <div class="stat-card"><div class="value" id="statLearners">—</div><div class="label">Learners with balance</div></div>
+        </div>
+
+        <div class="filters">
+          <select id="balanceClass">
+            <option value="">All classes</option>
+            <option>Playgroup</option><option>PP1</option><option>PP2</option>
+            <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+            <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+            <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+          </select>
+          <select id="balanceFilter">
+            <option value="pending">With balance only</option>
+            <option value="all">All learners</option>
+            <option value="cleared">Cleared only</option>
+          </select>
+          <input type="search" id="balanceSearch" placeholder="Search name or admission…" />
+          <button type="button" class="btn-primary" id="reloadBalances">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Learner</th>
+                <th>Adm No.</th>
+                <th>Expected (full)</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="balancesBody">
+              <tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="page-panel" id="page-payments">
+        <div><button class="btn-primary" type="button" onclick="showToast('Make payment form')">Make Payment</button></div>
+        <div class="summary-header"><h2>Payments summary</h2></div>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="value" id="payYtd">—</div><div class="label">Collected</div></div>
+          <div class="stat-card"><div class="value" id="payCount">—</div><div class="label">Records</div></div>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-right">
+            <div class="search-box">
+              <input type="text" id="search-payments" placeholder="Search payments" oninput="filterPayments()" />
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Payee</th><th>Amount</th><th>Status</th><th>Reference</th><th>Term</th><th>Paid On</th>
+              </tr>
+            </thead>
+            <tbody id="payments-body">
+              <tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FEE STRUCTURE -->
+      <div class="page-panel" id="page-fee-structure">
+        <div class="fee-page-title">Fee Structure</div>
+        <p class="fee-page-sub">Amounts learners are expected to pay per class / term</p>
+        <div class="fee-card" style="margin-bottom:14px;">
+          <div class="fee-card-header">
+            <h2>Published 2027 Term 1 fee schedule</h2>
+            <p>Edit any amount below; totals recalculate automatically. Grades 7–9 use the JSS schedule.</p>
+            <p>Saving this schedule updates the 2027 Term 1 fee structures for Grades 1–3, Grades 4–6, and Grades 7–9 (JSS). Unpaid bills are synchronized; bills with payment history are preserved.</p>
+          </div>
+          <div class="fee-table-wrap" style="overflow-x:auto;">
+            <table class="fee-table" style="min-width:930px;">
+              <thead>
+                <tr>
+                  <th scope="col">Class</th><th scope="col">Tuition</th><th scope="col">Meals</th>
+                  <th scope="col">Transport</th><th scope="col">REAM paper</th><th scope="col">Activity</th>
+                  <th scope="col">Assessment book</th><th scope="col">Term total</th>
+                </tr>
+              </thead>
+              <tbody id="publishedFeeTableBody">
+                <tr><td colspan="8" style="text-align:center;padding:18px;color:#666;">Loading official fee schedule…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="payment-note">
+            <strong>Rates and payment details</strong>
+            <div class="published-daily-rates">
+              <label for="publishedDailyMeals">Daily meals rate (KSh)
+                <input id="publishedDailyMeals" type="number" min="0" step="1" disabled />
+              </label>
+              <label for="publishedDailyTransport">Daily transport rate (KSh)
+                <input id="publishedDailyTransport" type="number" min="0" step="1" disabled />
+              </label>
+            </div>
+            <ul>
+              <li><strong>Fortune Paybill 852648</strong> — Account: 70643#child’s name and class.</li>
+              <li><strong>KCB Paybill 522522</strong> — Account: 6351744#child’s name and class (without spaces).</li>
+              <li><strong>Equity Paybill 676554</strong> — Account: child’s name and class.</li>
+            </ul>
+            <div class="published-schedule-actions">
+              <span class="published-schedule-status" id="publishedFeeScheduleStatus" role="status" aria-live="polite"></span>
+              <button class="btn-primary" id="savePublishedFeeSchedule" type="button" onclick="savePublishedFeeSchedule()" disabled>Save fee changes</button>
+            </div>
+          </div>
+        </div>
+        <div class="fee-card">
+          <div class="fee-card-header">
+            <h2>Fee structures from database</h2>
+            <p>Full amount charged per class level and term.</p>
+          </div>
+          <div class="fee-table-wrap">
+            <table class="fee-table">
+              <thead>
+                <tr><th>Class</th><th>Term</th><th>Amount (KSh)</th><th>Description</th></tr>
+              </thead>
+              <tbody id="feeTableBody">
+                <tr><td colspan="4" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fee-card-header" style="border-top:1px solid #e5e7eb;">
+            <h2 style="font-size:15px;color:#1a56a0;">Add fee structure</h2>
+          </div>
+          <div class="fee-add-form">
+            <select id="newClass">
+              <option value="">Class</option>
+              <option>Playgroup</option><option>PP1</option><option>PP2</option>
+              <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+              <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+              <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+            </select>
+            <select id="newTerm">
+              <option value="">Term</option>
+              <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+            </select>
+            <input type="number" id="newTuition" placeholder="Amount" />
+            <button class="btn-primary" type="button" onclick="addFeeStructure()">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECEIPTS -->
+      <div class="page-panel" id="page-receipts">
+        <div class="fee-page-title">Receipts</div>
+        <p class="fee-page-sub">Money received from parents / fee payments</p>
+        <div class="filters">
+          <input type="search" id="receiptSearch" placeholder="Search receipt / student…" />
+          <button type="button" class="btn-primary" id="reloadReceipts">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="receiptsBody">
+              <tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BILLS & EXPENSES -->
+      <div class="page-panel" id="page-bills">
+        <div class="fee-page-title">Bills &amp; Expenses</div>
+        <p class="fee-page-sub">School purchases, utilities and operational expenses</p>
+
+        <div class="fee-card" style="margin-bottom:14px;">
+          <div class="fee-card-header"><h2 style="font-size:15px;">Record expense</h2></div>
+          <div class="fee-add-form">
+            <input type="text" id="expVendor" placeholder="Payee / vendor" style="width:160px;" />
+            <input type="text" id="expCategory" placeholder="Category e.g. Utilities" style="width:150px;" />
+            <input type="number" id="expAmount" placeholder="Amount" />
+            <input type="date" id="expDate" />
+            <input type="text" id="expRef" placeholder="Reference" style="width:140px;" />
+            <button type="button" class="btn-primary" id="saveExpenseBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="expenseSearch" placeholder="Search expenses…" />
+          <button type="button" class="btn-outline" id="reloadExpenses">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Payee</th><th>Category</th><th>Amount</th><th>Reference</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="expensesBody">
+              <tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LPO / LSO -->
+      <div class="page-panel" id="page-lpo">
+        <div class="fee-page-title">LPO / LSO</div>
+        <p class="fee-page-sub">Local Purchase Orders &amp; Service Orders</p>
+
+        <div class="fee-card" style="margin-bottom:14px;">
+          <div class="fee-card-header"><h2 style="font-size:15px;">Create LPO / LSO</h2></div>
+          <div class="fee-add-form">
+            <select id="lpoType">
+              <option value="LPO">LPO</option>
+              <option value="LSO">LSO</option>
+            </select>
+            <input type="text" id="lpoSupplier" placeholder="Supplier" style="width:160px;" />
+            <input type="text" id="lpoItem" placeholder="Item / service" style="width:160px;" />
+            <input type="number" id="lpoQty" placeholder="Qty" value="1" style="width:80px;" />
+            <input type="number" id="lpoAmount" placeholder="Amount" />
+            <button type="button" class="btn-primary" id="saveLpoBtn">Create</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Type</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Amount</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="lpoBody">
+              <tr><td colspan="7" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="page-panel" id="page-suppliers">
+        <div class="fee-page-title">Suppliers</div>
+        <p class="fee-page-sub">Vendors and service providers</p>
+
+        <div class="fee-card" style="margin-bottom:14px;">
+          <div class="fee-card-header"><h2 style="font-size:15px;">Add supplier</h2></div>
+          <div class="fee-add-form">
+            <input type="text" id="supName" placeholder="Supplier name *" style="width:180px;" />
+            <input type="text" id="supPhone" placeholder="Phone" style="width:140px;" />
+            <input type="text" id="supCategory" placeholder="Category" style="width:140px;" />
+            <input type="text" id="supContact" placeholder="Contact person" style="width:140px;" />
+            <button type="button" class="btn-primary" id="saveSupplierBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="supplierSearch" placeholder="Search suppliers…" />
+          <button type="button" class="btn-outline" id="reloadSuppliers">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th><th>Phone</th><th>Category</th><th>Contact</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="suppliersBody">
+              <tr><td colspan="5" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PURCHASE ITEMS -->
+      <div class="page-panel" id="page-purchase-items">
+        <div class="fee-page-title">My Purchase Items</div>
+        <p class="fee-page-sub">Catalogue of items the school buys regularly</p>
+
+        <div class="fee-card" style="margin-bottom:14px;">
+          <div class="fee-card-header"><h2 style="font-size:15px;">Add item</h2></div>
+          <div class="fee-add-form">
+            <input type="text" id="itemName" placeholder="Item name *" style="width:180px;" />
+            <input type="text" id="itemUnit" placeholder="Unit e.g. pcs" style="width:100px;" />
+            <input type="number" id="itemPrice" placeholder="Unit price" />
+            <input type="text" id="itemCategory" placeholder="Category" style="width:140px;" />
+            <button type="button" class="btn-primary" id="saveItemBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th><th>Unit</th><th>Unit price</th><th>Category</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+              <tr><td colspan="4" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
+    let payments = [];
+    let feeStructures = [];
+    let balanceRows = [];
+
+    function apiJson(url, options) {
+      options = options || {};
+      const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
+      if (token) headers.Authorization = 'Bearer ' + token;
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      return fetch(url, Object.assign({}, options, { headers })).then(async function (res) {
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.message || ('Request failed: ' + res.status));
+        return data;
+      });
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-KE');
+    }
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function unwrap(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.data)) return data.data;
+      if (data && Array.isArray(data.students)) return data.students;
+      if (data && Array.isArray(data.bills)) return data.bills;
+      return [];
+    }
+
+    async function fetchAllPages(path) {
+      const pageSize = 100;
+      const items = [];
+      for (let offset = 0; ; offset += pageSize) {
+        const page = unwrap(await apiJson(path + '?limit=' + pageSize + '&offset=' + offset));
+        items.push.apply(items, page);
+        if (page.length < pageSize) return items;
+      }
+    }
+
+    function statusBadge(status) {
+      const s = String(status || 'pending').toLowerCase();
+      const label = s === 'paid' ? 'Cleared' : s === 'partial' ? 'Partial' : s === 'unpaid' ? 'Unpaid' : status || 'Pending';
+      return '<span class="badge ' + s + '">' + label + '</span>';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+
+    function toggleSection(header) {
+      const items = header.nextElementSibling;
+      const toggle = header.querySelector('.toggle');
+      if (items.style.display === 'none') {
+        items.style.display = 'block';
+        toggle.textContent = '− COLLAPSE';
+      } else {
+        items.style.display = 'none';
+        toggle.textContent = '+ EXPAND';
+      }
+    }
+
+    // Sidebar navigation
+    document.querySelectorAll('.side-item').forEach(function (item) {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.side-item').forEach(function (i) { i.classList.remove('active'); });
+        this.classList.add('active');
+        const page = this.dataset.page;
+        document.querySelectorAll('.page-panel').forEach(function (p) { p.classList.remove('active'); });
+        const target = document.getElementById('page-' + page);
+        if (target) target.classList.add('active');
+        else document.getElementById('page-fee-balances').classList.add('active');
+      });
+    });
+
+    // ========== FEE BALANCES (grouped by class) ==========
+    async function loadFeeBalances(opts) {
+      opts = opts || {};
+      const tbody = document.getElementById('balancesBody');
+      if (!opts.silent) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">Loading…</td></tr>';
+      }
+
+      try {
+        const results = await Promise.all([
+          fetchAllPages('/api/students'),
+          fetchAllPages('/api/bills'),
+        ]);
+        const students = results[0];
+        const bills = results[1];
+        const byStudent = new Map();
+        bills.forEach(function (bill) {
+          const student = bill.student || {};
+          const studentId = String(bill.studentId || bill.student_id || student.id || student._id || '');
+          if (!studentId) return;
+          if (!byStudent.has(studentId)) byStudent.set(studentId, []);
+          byStudent.get(studentId).push(bill);
+        });
+
+        const rows = students.map(function (student) {
+          const id = String(student.id || student._id || '');
+          const studentBills = byStudent.get(id) || [];
+          const totals = studentBills.reduce(function (sum, bill) {
+            sum.expected += Number(bill.amount || 0);
+            sum.paid += Number(bill.amountPaid || bill.amount_paid || 0);
+            sum.balance += Number(bill.balance || 0);
+            return sum;
+          }, { expected: 0, paid: 0, balance: 0 });
+          return {
+            id: id,
+            name: student.name || '—',
+            admission: student.admissionNumber || '—',
+            classLevel: student.classLevel || 'Unassigned',
+            expected: totals.expected,
+            paid: totals.paid,
+            balance: totals.balance,
+            status: totals.balance <= 0 ? 'paid' : totals.paid > 0 ? 'partial' : 'unpaid'
+          };
+        });
+
+        balanceRows = rows;
+        renderBalances();
+      } catch (e) {
+        if (!opts.silent) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#991b1b;">' +
+            escapeHtml(e.message || 'Failed to load balances') + '</td></tr>';
+          showToast(e.message);
+        } else {
+          console.error('Refresh fee balances failed:', e);
+        }
+      }
+    }
+
+    function renderBalances() {
+      const cls = (document.getElementById('balanceClass').value || '').trim();
+      const filter = document.getElementById('balanceFilter').value;
+      const q = (document.getElementById('balanceSearch').value || '').trim().toLowerCase();
+
+      let list = balanceRows.slice();
+      if (cls) {
+        const want = cls.toLowerCase().replace(/\s/g, '');
+        list = list.filter(function (r) {
+          return String(r.classLevel).toLowerCase().replace(/\s/g, '') === want;
+        });
+      }
+      if (filter === 'pending') list = list.filter(function (r) { return r.balance > 0; });
+      if (filter === 'cleared') list = list.filter(function (r) { return r.balance <= 0; });
+      if (q) {
+        list = list.filter(function (r) {
+          return String(r.name).toLowerCase().indexOf(q) >= 0 ||
+            String(r.admission).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+
+      // Stats
+      let exp = 0, paid = 0, bal = 0, withBal = 0;
+      list.forEach(function (r) {
+        exp += r.expected;
+        paid += r.paid;
+        bal += r.balance;
+        if (r.balance > 0) withBal++;
+      });
+      document.getElementById('statExpected').textContent = 'KSh ' + fmtMoney(exp);
+      document.getElementById('statPaid').textContent = 'KSh ' + fmtMoney(paid);
+      document.getElementById('statBalance').textContent = 'KSh ' + fmtMoney(bal);
+      document.getElementById('statLearners').textContent = String(withBal);
+
+      // Group by class
+      const groups = {};
+      const order = [];
+      list.forEach(function (r) {
+        const c = r.classLevel || 'Unassigned';
+        if (!groups[c]) {
+          groups[c] = [];
+          order.push(c);
+        }
+        groups[c].push(r);
+      });
+      order.sort();
+
+      const tbody = document.getElementById('balancesBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">No fee balances found.</td></tr>';
+        return;
+      }
+
+      let html = '';
+      order.forEach(function (c) {
+        const rows = groups[c];
+        let gExp = 0, gPaid = 0, gBal = 0;
+        rows.forEach(function (r) { gExp += r.expected; gPaid += r.paid; gBal += r.balance; });
+        html += '<tr class="class-header"><td colspan="8">' + c +
+          ' <span class="count">(' + rows.length + ' learners · Expected KSh ' + fmtMoney(gExp) +
+          ' · Paid KSh ' + fmtMoney(gPaid) + ' · Balance KSh ' + fmtMoney(gBal) + ')</span></td></tr>';
+        rows.sort(function (a, b) { return b.balance - a.balance; });
+        rows.forEach(function (r, i) {
+          var sid = escapeHtml(r.id || '');
+          html += '<tr data-student-id="' + sid + '">' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+            '<td>' + escapeHtml(r.admission) + '</td>' +
+            '<td>KSh ' + fmtMoney(r.expected) + '</td>' +
+            '<td>KSh ' + fmtMoney(r.paid) + '</td>' +
+            '<td class="total-cell">KSh ' + fmtMoney(r.balance) + '</td>' +
+            '<td>' + statusBadge(r.status) + '</td>' +
+            '<td><a class="btn-sm" href="/portal/admin/student-profile.html?id=' + encodeURIComponent(r.id) + '">Manage fees</a></td>' +
+            '</tr>';
+        });
+      });
+      tbody.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('balanceClass').addEventListener('change', renderBalances);
+    document.getElementById('balanceFilter').addEventListener('change', renderBalances);
+    document.getElementById('balanceSearch').addEventListener('input', renderBalances);
+    document.getElementById('reloadBalances').addEventListener('click', loadFeeBalances);
+
+    // ========== PAYMENTS ==========
+    function renderPayments(data) {
+      const tbody = document.getElementById('payments-body');
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#666;padding:18px;">No payment records.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(function (p) {
+        return '<tr><td>' + escapeHtml(p.payee) + '</td><td>' + escapeHtml(p.amount) +
+          '</td><td>' + statusBadge(p.type) + '</td><td>' + escapeHtml(p.ref) +
+          '</td><td>' + escapeHtml(p.term) + '</td><td>' + escapeHtml(p.paid) + '</td></tr>';
+      }).join('');
+    }
+
+    function filterPayments() {
+      const q = (document.getElementById('search-payments').value || '').toLowerCase();
+      const filtered = payments.filter(function (p) {
+        return (p.payee || '').toLowerCase().indexOf(q) >= 0 ||
+          (p.ref || '').toLowerCase().indexOf(q) >= 0;
+      });
+      renderPayments(filtered);
+    }
+
+    async function loadPayments() {
+      try {
+        const response = await apiJson('/api/payments?limit=100');
+        const list = Array.isArray(response.data) ? response.data : unwrap(response);
+        payments = list.map(function (item) {
+          const student = item.student || {};
+          const bill = item.bill || {};
+          return {
+            payee: student.name || item.studentName || 'Student',
+            amount: 'KSh ' + fmtMoney(item.amount || 0),
+            type: item.status || 'pending',
+            ref: item.transactionId || item.checkoutRequestId || '—',
+            term: bill.term || item.term || '—',
+            paid: item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-KE') : '—'
+          };
+        });
+        renderPayments(payments);
+        document.getElementById('payCount').textContent = String(payments.length);
+        try {
+          const summary = await apiJson('/api/payments/summary');
+          document.getElementById('payYtd').textContent = 'KSh ' + fmtMoney(summary.totalCollected || 0);
+        } catch (_) {
+          document.getElementById('payYtd').textContent = '—';
+        }
+      } catch (e) {
+        payments = [];
+        renderPayments([]);
+      }
+    }
+
+    // ========== FEE STRUCTURE ==========
+    function renderFeeTable() {
+      const body = document.getElementById('feeTableBody');
+      if (!feeStructures.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">No fee structures found.</td></tr>';
+        return;
+      }
+      body.innerHTML = feeStructures.map(function (f) {
+        return '<tr><td><strong>' + escapeHtml(f.cls) + '</strong></td><td>' +
+          escapeHtml(f.term) + '</td><td class="total-cell">' + fmt(f.amount) +
+          '</td><td>' + escapeHtml(f.description || '') + '</td></tr>';
+      }).join('');
+    }
+
+    async function loadFeeStructures() {
+      try {
+        const data = await apiJson('/api/fee-structures');
+        const list = Array.isArray(data) ? data : unwrap(data);
+        feeStructures = list.map(function (item) {
+          return {
+            id: item.id || item._id,
+            cls: item.classLevel || item.cls || 'Unknown',
+            term: item.term || 'Term 1',
+            amount: Number(item.amount || 0),
+            description: item.description || ''
+          };
+        });
+        renderFeeTable();
+      } catch (e) {
+        feeStructures = [];
+        renderFeeTable();
+      }
+    }
+
+    let publishedFeeSchedule = null;
+    const publishedFeeComponents = [
+      { key: 'tuition', label: 'Tuition' },
+      { key: 'meals', label: 'Meals' },
+      { key: 'transport', label: 'Transport' },
+      { key: 'reamPaper', label: 'REAM paper' },
+      { key: 'activityFee', label: 'Activity' },
+      { key: 'assessmentBook', label: 'Assessment book' },
+    ];
+
+    function updatePublishedFeeTotals() {
+      document.querySelectorAll('#publishedFeeTableBody tr[data-fee-group]').forEach(function (row) {
+        const total = Array.from(row.querySelectorAll('.published-fee-input'))
+          .reduce(function (sum, input) { return sum + (Number(input.value) || 0); }, 0);
+        row.querySelector('[data-fee-total]').textContent = 'KSh ' + fmt(total);
+      });
+    }
+
+    function renderPublishedFeeSchedule() {
+      const body = document.getElementById('publishedFeeTableBody');
+      body.innerHTML = Object.entries(publishedFeeSchedule.groups).map(function (entry) {
+        const groupKey = entry[0];
+        const group = entry[1];
+        const inputs = publishedFeeComponents.map(function (component) {
+          return '<td><input class="published-fee-input" type="number" min="0" step="1" ' +
+            'data-fee-group="' + escapeHtml(groupKey) + '" data-fee-component="' + escapeHtml(component.key) + '" ' +
+            'aria-label="' + escapeHtml(group.classLabel + ' ' + component.label) + '" value="' +
+            escapeHtml(group[component.key]) + '" /></td>';
+        }).join('');
+        return '<tr data-fee-group="' + escapeHtml(groupKey) + '"><th scope="row">' +
+          escapeHtml(group.classLabel) + '</th>' + inputs +
+          '<td class="total-cell" data-fee-total></td></tr>';
+      }).join('');
+
+      document.getElementById('publishedDailyMeals').value = publishedFeeSchedule.dailyRates.meals;
+      document.getElementById('publishedDailyTransport').value = publishedFeeSchedule.dailyRates.transport;
+      document.querySelectorAll('.published-fee-input, .published-daily-rates input').forEach(function (input) {
+        input.addEventListener('input', function () {
+          updatePublishedFeeTotals();
+          document.getElementById('publishedFeeScheduleStatus').textContent = 'Unsaved changes';
+        });
+      });
+      updatePublishedFeeTotals();
+    }
+
+    function setPublishedFeeInputsDisabled(disabled) {
+      document.querySelectorAll('.published-fee-input, .published-daily-rates input').forEach(function (input) {
+        input.disabled = disabled;
+      });
+    }
+
+    async function loadPublishedFeeSchedule() {
+      const status = document.getElementById('publishedFeeScheduleStatus');
+      const saveButton = document.getElementById('savePublishedFeeSchedule');
+      try {
+        publishedFeeSchedule = await apiJson('/api/fee-structures/official/term-1-2027');
+        renderPublishedFeeSchedule();
+        setPublishedFeeInputsDisabled(false);
+        saveButton.disabled = false;
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = 'Unable to load the official fee schedule: ' + error.message;
+        saveButton.disabled = true;
+      }
+    }
+
+    function readPublishedFeeSchedule() {
+      const groups = {};
+      Object.keys(publishedFeeSchedule.groups).forEach(function (groupKey) {
+        groups[groupKey] = {};
+        publishedFeeComponents.forEach(function (component) {
+          const input = document.querySelector(
+            '.published-fee-input[data-fee-group="' + groupKey + '"][data-fee-component="' + component.key + '"]'
+          );
+          const value = input.value.trim() === '' ? NaN : Number(input.value);
+          if (!Number.isSafeInteger(value) || value < 0) {
+            throw new Error('Enter a non-negative whole-number amount for every fee item.');
+          }
+          groups[groupKey][component.key] = value;
+        });
+      });
+
+      const dailyRates = {};
+      [
+        ['meals', 'publishedDailyMeals'],
+        ['transport', 'publishedDailyTransport'],
+      ].forEach(function (entry) {
+        const input = document.getElementById(entry[1]);
+        const value = input.value.trim() === '' ? NaN : Number(input.value);
+        if (!Number.isSafeInteger(value) || value < 0) {
+          throw new Error('Enter a non-negative whole-number amount for every daily rate.');
+        }
+        dailyRates[entry[0]] = value;
+      });
+
+      return { groups: groups, dailyRates: dailyRates };
+    }
+
+    async function savePublishedFeeSchedule() {
+      const status = document.getElementById('publishedFeeScheduleStatus');
+      const saveButton = document.getElementById('savePublishedFeeSchedule');
+      saveButton.disabled = true;
+      setPublishedFeeInputsDisabled(true);
+      status.textContent = 'Saving fee schedule…';
+      try {
+        const schedule = readPublishedFeeSchedule();
+        publishedFeeSchedule = await apiJson('/api/fee-structures/official/term-1-2027', {
+          method: 'PUT',
+          body: JSON.stringify({ schedule: schedule }),
+        });
+        renderPublishedFeeSchedule();
+        status.textContent = 'Fee schedule saved.';
+        showToast('Fee schedule saved');
+      } catch (error) {
+        status.textContent = error.message;
+        showToast(error.message);
+      } finally {
+        setPublishedFeeInputsDisabled(false);
+        saveButton.disabled = publishedFeeSchedule === null;
+      }
+    }
+
+    async function addFeeStructure() {
+      const cls = document.getElementById('newClass').value;
+      const term = document.getElementById('newTerm').value;
+      const amount = parseFloat(document.getElementById('newTuition').value) || 0;
+      if (!cls || !term || amount <= 0) {
+        showToast('Select class, term and amount');
+        return;
+      }
+      try {
+        await apiJson('/api/fee-structures', {
+          method: 'POST',
+          body: JSON.stringify({ classLevel: cls, term: term, amount: amount })
+        });
+        showToast('Saved fee structure');
+        document.getElementById('newClass').value = '';
+        document.getElementById('newTerm').value = '';
+        document.getElementById('newTuition').value = '';
+        await loadFeeStructures();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    // ========== RECEIPTS (income from fee payments) ==========
+    let receiptsCache = [];
+    async function loadReceipts(opts) {
+      opts = opts || {};
+      const tbody = document.getElementById('receiptsBody');
+      if (!tbody) return;
+      if (!opts.silent) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">Loading…</td></tr>';
+      }
+      try {
+        let list = [];
+        try {
+          const data = await apiJson('/api/payments?limit=200&status=success');
+          list = unwrap(data);
+        } catch (_) {
+          const data = await apiJson('/api/payments?limit=200');
+          list = unwrap(data);
+        }
+        receiptsCache = list.map(function (item) {
+          const student = item.student || {};
+          return {
+            date: item.createdAt || item.paidAt || item.date,
+            student: student.name || item.studentName || '—',
+            amount: Number(item.amount || 0),
+            method: item.method || item.channel || 'M-Pesa',
+            ref: item.transactionId || item.checkoutRequestId || item.receiptNo || '—',
+            status: item.status || 'success'
+          };
+        });
+        renderReceipts();
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#991b1b;">' + escapeHtml(e.message) + '</td></tr>';
+      }
+    }
+    function renderReceipts() {
+      const tbody = document.getElementById('receiptsBody');
+      if (!tbody) return;
+      const q = (document.getElementById('receiptSearch') && document.getElementById('receiptSearch').value || '').toLowerCase();
+      let list = receiptsCache;
+      if (q) {
+        list = list.filter(function (r) {
+          return String(r.student).toLowerCase().indexOf(q) >= 0 || String(r.ref).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">No receipts found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (r) {
+        const d = r.date ? new Date(r.date).toLocaleDateString('en-KE') : '—';
+        return '<tr><td>' + d + '</td><td>' + escapeHtml(r.student) +
+          '</td><td class="total-cell">KSh ' + fmtMoney(r.amount) +
+          '</td><td>' + escapeHtml(r.method) + '</td><td>' + escapeHtml(r.ref) +
+          '</td><td>' + statusBadge(r.status) + '</td></tr>';
+      }).join('');
+    }
+
+    // ========== EXPENSES (localStorage + API if available) ==========
+    const LS_EXPENSES = 'kls_expenses';
+    const LS_SUPPLIERS = 'kls_suppliers';
+    const LS_LPO = 'kls_lpo';
+    const LS_ITEMS = 'kls_purchase_items';
+
+    function lsGet(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { return []; }
+    }
+    function lsSet(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    async function loadExpenses() {
+      const tbody = document.getElementById('expensesBody');
+      if (!tbody) return;
+      let list = [];
+      try {
+        const data = await apiJson('/api/expenses');
+        list = unwrap(data);
+      } catch (_) {
+        list = lsGet(LS_EXPENSES);
+      }
+      window._expenses = list;
+      renderExpenses();
+    }
+    function renderExpenses() {
+      const tbody = document.getElementById('expensesBody');
+      if (!tbody) return;
+      const q = (document.getElementById('expenseSearch') && document.getElementById('expenseSearch').value || '').toLowerCase();
+      let list = window._expenses || [];
+      if (q) {
+        list = list.filter(function (e) {
+          return String(e.vendor || e.payee || '').toLowerCase().indexOf(q) >= 0 ||
+            String(e.category || '').toLowerCase().indexOf(q) >= 0 ||
+            String(e.reference || e.ref || '').toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:#666;">No expenses recorded.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (e) {
+        const d = e.date || e.createdAt;
+        const date = d ? new Date(d).toLocaleDateString('en-KE') : '—';
+        return '<tr><td>' + date + '</td><td>' + escapeHtml(e.vendor || e.payee || '—') +
+          '</td><td>' + escapeHtml(e.category || '—') +
+          '</td><td class="total-cell">KSh ' + fmtMoney(e.amount) +
+          '</td><td>' + escapeHtml(e.reference || e.ref || '—') +
+          '</td><td>' + statusBadge(e.status || 'paid') + '</td></tr>';
+      }).join('');
+    }
+    async function saveExpense() {
+      const payload = {
+        vendor: (document.getElementById('expVendor').value || '').trim(),
+        category: (document.getElementById('expCategory').value || '').trim() || 'General',
+        amount: parseFloat(document.getElementById('expAmount').value) || 0,
+        date: document.getElementById('expDate').value || new Date().toISOString().slice(0, 10),
+        reference: (document.getElementById('expRef').value || '').trim(),
+        status: 'paid',
+        createdAt: new Date().toISOString()
+      };
+      if (!payload.vendor || payload.amount <= 0) {
+        showToast('Enter payee and amount');
+        return;
+      }
+      try {
+        await apiJson('/api/expenses', { method: 'POST', body: JSON.stringify(payload) });
+      } catch (_) {
+        const list = lsGet(LS_EXPENSES);
+        list.unshift(payload);
+        lsSet(LS_EXPENSES, list);
+      }
+      showToast('Expense saved');
+      document.getElementById('expVendor').value = '';
+      document.getElementById('expCategory').value = '';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expRef').value = '';
+      loadExpenses();
+    }
+
+    // ========== LPO ==========
+    async function loadLpo() {
+      const tbody = document.getElementById('lpoBody');
+      if (!tbody) return;
+      let list = [];
+      try {
+        const data = await apiJson('/api/lpo');
+        list = unwrap(data);
+      } catch (_) {
+        list = lsGet(LS_LPO);
+      }
+      window._lpo = list;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:#666;">No LPO / LSO records.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (o) {
+        const d = o.date || o.createdAt;
+        const date = d ? new Date(d).toLocaleDateString('en-KE') : '—';
+        return '<tr><td>' + date + '</td><td>' + escapeHtml(o.type || 'LPO') +
+          '</td><td>' + escapeHtml(o.supplier || '—') +
+          '</td><td>' + escapeHtml(o.item || '—') +
+          '</td><td>' + escapeHtml(String(o.qty || 1)) +
+          '</td><td class="total-cell">KSh ' + fmtMoney(o.amount) +
+          '</td><td>' + statusBadge(o.status || 'open') + '</td></tr>';
+      }).join('');
+    }
+    async function saveLpo() {
+      const payload = {
+        type: document.getElementById('lpoType').value,
+        supplier: (document.getElementById('lpoSupplier').value || '').trim(),
+        item: (document.getElementById('lpoItem').value || '').trim(),
+        qty: parseFloat(document.getElementById('lpoQty').value) || 1,
+        amount: parseFloat(document.getElementById('lpoAmount').value) || 0,
+        status: 'open',
+        date: new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toISOString()
+      };
+      if (!payload.supplier || !payload.item || payload.amount <= 0) {
+        showToast('Fill supplier, item and amount');
+        return;
+      }
+      try {
+        await apiJson('/api/lpo', { method: 'POST', body: JSON.stringify(payload) });
+      } catch (_) {
+        const list = lsGet(LS_LPO);
+        list.unshift(payload);
+        lsSet(LS_LPO, list);
+      }
+      showToast('LPO / LSO created');
+      document.getElementById('lpoSupplier').value = '';
+      document.getElementById('lpoItem').value = '';
+      document.getElementById('lpoQty').value = '1';
+      document.getElementById('lpoAmount').value = '';
+      loadLpo();
+    }
+
+    // ========== SUPPLIERS ==========
+    async function loadSuppliers() {
+      const tbody = document.getElementById('suppliersBody');
+      if (!tbody) return;
+      let list = [];
+      try {
+        const data = await apiJson('/api/suppliers');
+        list = unwrap(data);
+      } catch (_) {
+        list = lsGet(LS_SUPPLIERS);
+      }
+      window._suppliers = list;
+      renderSuppliers();
+    }
+    function renderSuppliers() {
+      const tbody = document.getElementById('suppliersBody');
+      if (!tbody) return;
+      const q = (document.getElementById('supplierSearch') && document.getElementById('supplierSearch').value || '').toLowerCase();
+      let list = window._suppliers || [];
+      if (q) {
+        list = list.filter(function (s) {
+          return String(s.name || '').toLowerCase().indexOf(q) >= 0 ||
+            String(s.category || '').toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;color:#666;">No suppliers yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (s, i) {
+        return '<tr><td><strong>' + escapeHtml(s.name || '—') + '</strong></td><td>' +
+          escapeHtml(s.phone || '—') + '</td><td>' + escapeHtml(s.category || '—') +
+          '</td><td>' + escapeHtml(s.contact || s.contactPerson || '—') +
+          '</td><td><button type="button" class="btn-sm" data-del-sup="' + i + '">Remove</button></td></tr>';
+      }).join('');
+    }
+    async function saveSupplier() {
+      const payload = {
+        name: (document.getElementById('supName').value || '').trim(),
+        phone: (document.getElementById('supPhone').value || '').trim(),
+        category: (document.getElementById('supCategory').value || '').trim(),
+        contact: (document.getElementById('supContact').value || '').trim()
+      };
+      if (!payload.name) { showToast('Enter supplier name'); return; }
+      try {
+        await apiJson('/api/suppliers', { method: 'POST', body: JSON.stringify(payload) });
+      } catch (_) {
+        const list = lsGet(LS_SUPPLIERS);
+        list.unshift(payload);
+        lsSet(LS_SUPPLIERS, list);
+      }
+      showToast('Supplier saved');
+      document.getElementById('supName').value = '';
+      document.getElementById('supPhone').value = '';
+      document.getElementById('supCategory').value = '';
+      document.getElementById('supContact').value = '';
+      loadSuppliers();
+    }
+
+    // ========== PURCHASE ITEMS ==========
+    async function loadItems() {
+      const tbody = document.getElementById('itemsBody');
+      if (!tbody) return;
+      let list = [];
+      try {
+        const data = await apiJson('/api/purchase-items');
+        list = unwrap(data);
+      } catch (_) {
+        list = lsGet(LS_ITEMS);
+      }
+      window._items = list;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#666;">No purchase items yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (it) {
+        return '<tr><td><strong>' + escapeHtml(it.name || '—') + '</strong></td><td>' +
+          escapeHtml(it.unit || 'pcs') + '</td><td class="total-cell">KSh ' +
+          fmtMoney(it.price || it.unitPrice || 0) + '</td><td>' +
+          escapeHtml(it.category || '—') + '</td></tr>';
+      }).join('');
+    }
+    async function saveItem() {
+      const payload = {
+        name: (document.getElementById('itemName').value || '').trim(),
+        unit: (document.getElementById('itemUnit').value || '').trim() || 'pcs',
+        price: parseFloat(document.getElementById('itemPrice').value) || 0,
+        category: (document.getElementById('itemCategory').value || '').trim()
+      };
+      if (!payload.name) { showToast('Enter item name'); return; }
+      try {
+        await apiJson('/api/purchase-items', { method: 'POST', body: JSON.stringify(payload) });
+      } catch (_) {
+        const list = lsGet(LS_ITEMS);
+        list.unshift(payload);
+        lsSet(LS_ITEMS, list);
+      }
+      showToast('Item saved');
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemUnit').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemCategory').value = '';
+      loadItems();
+    }
+
+    // Wire purchase UI events
+    document.getElementById('reloadReceipts')?.addEventListener('click', function () { loadReceipts(); });
+    document.getElementById('receiptSearch')?.addEventListener('input', renderReceipts);
+    document.getElementById('saveExpenseBtn')?.addEventListener('click', saveExpense);
+    document.getElementById('reloadExpenses')?.addEventListener('click', loadExpenses);
+    document.getElementById('expenseSearch')?.addEventListener('input', renderExpenses);
+    document.getElementById('saveLpoBtn')?.addEventListener('click', saveLpo);
+    document.getElementById('saveSupplierBtn')?.addEventListener('click', saveSupplier);
+    document.getElementById('reloadSuppliers')?.addEventListener('click', loadSuppliers);
+    document.getElementById('supplierSearch')?.addEventListener('input', renderSuppliers);
+    document.getElementById('saveItemBtn')?.addEventListener('click', saveItem);
+    document.getElementById('suppliersBody')?.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-del-sup]');
+      if (!btn) return;
+      const i = parseInt(btn.getAttribute('data-del-sup'), 10);
+      const list = lsGet(LS_SUPPLIERS);
+      list.splice(i, 1);
+      lsSet(LS_SUPPLIERS, list);
+      loadSuppliers();
+      showToast('Removed');
+    });
+
+    // Load purchase data when switching to those pages
+    document.querySelectorAll('.side-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        const page = this.dataset.page;
+        if (page === 'receipts') loadReceipts();
+        if (page === 'bills') loadExpenses();
+        if (page === 'lpo') loadLpo();
+        if (page === 'suppliers') loadSuppliers();
+        if (page === 'purchase-items') loadItems();
+      });
+    });
+
+    // Auto-refresh balances when fees are paid
+    var BALANCE_REFRESH_MS = 15000;
+    setInterval(function () {
+      var panel = document.getElementById('page-fee-balances');
+      if (panel && panel.classList.contains('active')) {
+        loadFeeBalances({ silent: true });
+      }
+    }, BALANCE_REFRESH_MS);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        loadFeeBalances({ silent: true });
+        loadPayments();
+      }
+    });
+    window.addEventListener('focus', function () {
+      loadFeeBalances({ silent: true });
+    });
+
+    // Init
+    loadFeeBalances();
+    loadPayments();
+    loadFeeStructures();
+    loadPublishedFeeSchedule();
+  </script>
+</body>
+</html>

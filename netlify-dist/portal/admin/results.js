@@ -2,7 +2,7 @@
 
 const token = localStorage.getItem('token') || localStorage.getItem('adminToken');
 if (!token) {
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 }
 
 // DOM Elements
@@ -48,7 +48,7 @@ elements.logoutBtn?.addEventListener('click', () => {
   if (confirm('Log out of Admin Panel?')) {
     localStorage.removeItem('token');
     localStorage.removeItem('adminToken');
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
   }
 });
 
@@ -78,7 +78,7 @@ async function fetchResults() {
     if (res.status === 401 || res.status === 403) {
       localStorage.removeItem('token');
       showMessage('Session expired. Redirecting to login...', 'error');
-      setTimeout(() => window.location.href = '/login.html', 1500);
+      setTimeout(() => window.location.href = '/portal/admin/login.html', 1500);
       return;
     }
 
@@ -201,7 +201,7 @@ function renderResultsTable(results) {
       const resultId = this.dataset.id;
       const studentName = this.closest('tr')?.querySelector('td strong')?.textContent?.trim() || 'this student';
       if (confirm(`Open edit page for ${studentName}?`)) {
-        window.open(`/admin/edit-result.html?id=${resultId}`, '_blank');
+        window.open(`/portal/admin/edit-result.html?id=${resultId}`, '_blank');
       }
     });
   });

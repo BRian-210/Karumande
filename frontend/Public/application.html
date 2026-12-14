@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Apply for admission to Karumande Link School. Secure online form with document upload." />
+  <title>Student Admission Application | Karumande Link School</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/css/application-premium.css" />
+</head>
+<body class="application-page">
+
+  <header class="application-header">
+    <div class="application-header-inner">
+      <nav class="application-topbar" aria-label="Admissions navigation">
+        <a class="application-brand" href="/" aria-label="Karumande Link School home">
+          <img
+            src="/images/optimized/brand.webp"
+            alt=""
+            class="school-logo"
+            width="400"
+            height="400"
+            decoding="async"
+          />
+          <span class="application-brand-copy">
+            <strong>Karumande Link School</strong>
+            <span>Admissions portal</span>
+          </span>
+        </a>
+        <a class="back-link" href="/">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          Back to school website
+        </a>
+      </nav>
+
+      <div class="application-hero">
+        <div class="application-hero-copy">
+          <p class="application-eyebrow"><span></span> Admissions · 2027</p>
+          <h1>A bright future<br /><span>starts here.</span></h1>
+          <p>Apply to join a caring CBE learning community, from Playgroup through Grade 9.</p>
+        </div>
+        <aside class="application-trust">
+          <span class="trust-icon"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i></span>
+          <div>
+            <strong>Thoughtful, personal admissions</strong>
+            <p>Share the details our team needs to guide your family through the next steps.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main class="container application-container">
+    <section class="form-card" aria-labelledby="applicationTitle">
+      <div class="form-intro">
+        <div>
+          <p class="form-eyebrow">APPLICATION FORM</p>
+          <h2 class="form-title" id="applicationTitle">Tell us about your learner</h2>
+          <p class="form-subtitle">Complete the details below. Fields marked <span class="required">*</span> are required.</p>
+        </div>
+        <span class="secure-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Application details</span>
+      </div>
+
+      <div id="formError" class="form-error" role="alert" hidden></div>
+      <div id="successMessage" class="success-message" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <div>
+          <strong>Application received</strong>
+          <p id="successMessageText">Thank you. Your application has been submitted successfully. This page will refresh shortly.</p>
+        </div>
+      </div>
+
+      <form id="admissionForm" novalidate>
+        <!-- Parent / Guardian Information -->
+        <section class="section form-section">
+          <h3><i class="fa-solid fa-user-tie"></i> Parent / Guardian Information</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="parentName">Full Name <span class="required">*</span></label>
+              <input id="parentName" type="text" name="parentName" autocomplete="name" required aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label for="parentPhone">Phone Number <span class="required">*</span></label>
+              <input id="parentPhone" type="tel" name="phone" placeholder="+254..." autocomplete="tel" required aria-required="true" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="parentEmail">Email Address <span class="required">*</span></label>
+              <input id="parentEmail" type="email" name="email" autocomplete="email" required aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label for="relationship">Relationship to Student <span class="required">*</span></label>
+              <select id="relationship" name="relationship" required aria-required="true">
+                <option value="">Select relationship</option>
+                <option>Father</option>
+                <option>Mother</option>
+                <option>Guardian</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student Information -->
+        <section class="section form-section">
+          <h3><i class="fa-solid fa-child"></i> Student Information</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="studentName">Full Name <span class="required">*</span></label>
+              <input id="studentName" type="text" name="studentName" autocomplete="off" required />
+            </div>
+            <div class="form-group">
+              <label for="gender">Gender <span class="required">*</span></label>
+              <select id="gender" name="gender" required>
+               <option value="">Select gender</option>
+               <option value="male">Male</option>
+               <option value="female">Female</option>
+             </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
+              <input id="dateOfBirth" type="date" name="dob" required max="2026-01-01" />
+            </div>
+            <div class="form-group">
+              <label for="classApplied">Class Applying For <span class="required">*</span></label>
+              <select id="classApplied" name="classApplied" required>
+                <option value="">Select class</option>
+                <option>Playgroup</option>
+                <option>PP1</option>
+                <option>PP2</option>
+                <option>Grade 1</option>
+                <option>Grade 2</option>
+                <option>Grade 3</option>
+                <option>Grade 4</option>
+                <option>Grade 5</option>
+                <option>Grade 6</option>
+                <option>Grade 7</option>
+                <option>Grade 8</option>
+                <option>Grade 9</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="previousSchool">Previous School (if applicable)</label>
+            <input id="previousSchool" type="text" name="previousSchool" placeholder="Name of previous school" />
+          </div>
+          <div class="form-group">
+            <label for="medicalInfo">Medical Conditions or Special Needs</label>
+            <textarea id="medicalInfo" name="medicalInfo" placeholder="Please describe any medical conditions, allergies, or special needs..."></textarea>
+          </div>
+        </section>
+
+        <!-- Document Uploads -->
+        <section class="section form-section">
+          <h3><i class="fa-solid fa-file-upload"></i> Required Documents</h3>
+
+          <div class="form-group">
+            <label for="studentPhoto">Student Passport-Size Photo <span class="required">*</span></label>
+            <div class="file-upload" id="photoUpload">
+              <input id="studentPhoto" type="file" name="photo" accept="image/jpeg,image/png" required />
+              <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+              <p><strong>Click to upload</strong> or drag and drop</p>
+              <p class="file-info">JPG or PNG • Max 5MB</p>
+            </div>
+            <div class="file-preview" id="photoPreview"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="birthCertificate">Birth Certificate <span class="required">*</span></label>
+            <div class="file-upload" id="birthCertUpload">
+              <input id="birthCertificate" type="file" name="birthCertificate" accept=".pdf,image/jpeg,image/png" required />
+              <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+              <p><strong>Click to upload</strong> or drag and drop</p>
+              <p class="file-info">PDF or Image • Max 10MB</p>
+            </div>
+            <div class="file-preview" id="birthCertPreview"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="transferLetter">Transfer Letter / Last Report Card (Optional)</label>
+            <div class="file-upload" id="transferUpload">
+              <input id="transferLetter" type="file" name="transferLetter" accept=".pdf,image/jpeg,image/png" />
+              <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+              <p>Click to upload (optional)</p>
+              <p class="file-info">PDF or Image • Max 10MB</p>
+            </div>
+            <div class="file-preview" id="transferPreview"></div>
+          </div>
+        </section>
+
+        <!-- Agreement -->
+        <div class="checkbox-group">
+          <input type="checkbox" id="agreement" name="agreement" required />
+          <label for="agreement">
+            I confirm that all information provided is accurate and complete, and I have uploaded clear, legible copies of the required documents.
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="btnText">Submit Application</span>
+          <span id="loadingText" style="display:none;">
+            <i class="fa-solid fa-spinner fa-spin"></i> Processing Application...
+          </span>
+        </button>
+      </form>
+    </section>
+  </main>
+  <script src="/application.js" defer></script>
+  <script src="/gallery.js" defer></script>
+</body>
+</html>

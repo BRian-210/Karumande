@@ -128,16 +128,17 @@
     @media(max-width:1000px){.charts-row{grid-template-columns:1fr}}
     @media(max-width:700px){.sidebar{display:none}#page-assessments,#page-exams{flex-direction:column}.assess-left,.exams-left{width:100%;border-right:none}}
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-admin-page">
   <nav class="top-nav">
     <div class="nav-apps"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg><span>MY SCHOOL</span></div>
-    <a href="/Portal/admin/Dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg><span>Home</span></a>
-    <a href="/Portal/admin/students-list.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg><span>Students</span></a>
-    <a href="/Portal/admin/staff.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span>Teachers</span></a>
-    <a href="/Portal/admin/academics.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Academics</span></a>
-    <a href="/Portal/admin/messages.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span>Messages</span></a>
-    <a href="/Portal/admin/reports.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Reports</span></a>
+    <a href="/portal/admin/Dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg><span>Home</span></a>
+    <a href="/portal/admin/students-list.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg><span>Students</span></a>
+    <a href="/portal/admin/staff.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span>Teachers</span></a>
+    <a href="/portal/admin/academics.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Academics</span></a>
+    <a href="/portal/admin/messages.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span>Messages</span></a>
+    <a href="/portal/admin/reports.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Reports</span></a>
     <div class="nav-spacer"></div>
     <div class="nav-avatar"></div>
   </nav>
@@ -145,7 +146,7 @@
   <div class="layout">
     <aside class="sidebar">
       <div class="school-block">
-        <div class="school-logo">KS</div>
+        <img class="school-logo" src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="object-fit:contain;background:#fff;padding:3px;" />
         <div class="school-name">KARUMANDE LINK<br>SCHOOL</div>
         <span class="school-badge">Primary School</span>
       </div>
@@ -287,6 +288,30 @@
           </div>
         </div>
       </div>
+
+      <div class="content-panel" id="page-attendance">
+        <div class="results-header"><h2>Daily Attendance</h2></div>
+        <p class="status-line">Choose a class and date, mark each learner, then save. Parents can view their child’s attendance in the parent portal.</p>
+        <div class="filters">
+          <select id="attendance-class"><option value="">Select Class</option>
+            <option>PlayGroup</option><option>PP1</option><option>PP2</option>
+            <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+            <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+            <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+          </select>
+          <input type="date" id="attendance-date" />
+          <button class="btn-load" id="loadAttendanceBtn">Load Learners</button>
+          <button class="btn-primary" id="saveAttendanceBtn" disabled>Save Attendance</button>
+        </div>
+        <div id="attendanceMessage" class="message"></div>
+        <div class="results-card visible" id="attendanceSection">
+          <div class="results-table-wrap">
+            <table class="results-table"><thead><tr><th>Learner</th><th>Admission No.</th><th>Status</th><th>Notes</th></tr></thead>
+              <tbody id="attendanceBody"><tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">Select class and date to load attendance.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -297,6 +322,7 @@
     var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
     function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('show')},2000)}
     function unwrap(d){if(Array.isArray(d))return d;if(d&&Array.isArray(d.data))return d.data;if(d&&Array.isArray(d.students))return d.students;if(d&&Array.isArray(d.results))return d.results;if(d&&Array.isArray(d.teachers))return d.teachers;return[]}
+    function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
     function apiGet(path){return fetch(path,{headers:{Authorization:token?'Bearer '+token:'',Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error(r.status+' '+path);return r.json()})}
     function tryGet(paths){var i=0;function n(){if(i>=paths.length)return Promise.resolve(null);return apiGet(paths[i++]).catch(n)}return n()}
 
@@ -304,7 +330,7 @@
       item.addEventListener('click',function(e){
         e.preventDefault();
         var page=this.dataset.page;
-        if(!page||page==='attendance'||page==='discipline'){showToast(this.textContent.trim()+' – coming soon');return}
+        if(!page||page==='discipline'){showToast(this.textContent.trim()+' – coming soon');return}
         document.querySelectorAll('.side-item').forEach(function(i){i.classList.remove('active')});
         this.classList.add('active');
         document.querySelectorAll('.content-panel').forEach(function(p){p.classList.remove('active')});
@@ -312,6 +338,7 @@
         if(t)t.classList.add('active');
         if(page==='progression')loadProgression();
         if(page==='results')showToast('Select class & term, then Load Results');
+        if(page==='attendance')loadAttendance();
       });
     });
 
@@ -337,13 +364,21 @@
       var map={};
       teachers.forEach(function(t){
         var name=t.name||'—';
-        var classes=t.classes||t.assignedClasses||t.classLevels||[];
+        var classes=t.classes||t.assignedClasses||t.classLevels||t.classesAssigned||[];
         if(typeof classes==='string')classes=classes.split(/[,;]/).map(function(c){return c.trim()}).filter(Boolean);
         if(!Array.isArray(classes))classes=[];
         if(!classes.length&&(t.classLevel||t.class))classes=[t.classLevel||t.class];
         var subject=t.subject||t.department||'';
         var role=String(t.role||t.position||'').toLowerCase();
         var isCT=t.isClassTeacher||role.indexOf('class teacher')>=0;
+        if(Array.isArray(t.subjects)&&Array.isArray(t.classesAssigned)){
+          t.subjects.forEach(function(assignedSubject,index){
+            var assignedClass=t.classesAssigned[index];
+            if(!assignedClass)return;
+            if(!map[assignedClass])map[assignedClass]={classTeacher:null,bySubject:{}};
+            map[assignedClass].bySubject[assignedSubject]=name;
+          });
+        }
         classes.forEach(function(cls){
           if(!map[cls])map[cls]={classTeacher:null,bySubject:{}};
           if(isCT)map[cls].classTeacher=name;
@@ -381,13 +416,18 @@
         var resultsByStudent={},subjectSet={};
         results.forEach(function(r){
           if(term&&r.term&&String(r.term).indexOf(term)===-1&&String(r.term)!==term)return;
-          var sid=String(r.studentId||(r.student&&(r.student._id||r.student.id))||r.admissionNumber||'');
-          var subj=r.subject||r.subjectName||'';
-          var score=r.score!=null?r.score:r.marks;
-          if(!sid||!subj)return;
-          if(!resultsByStudent[sid])resultsByStudent[sid]={};
-          resultsByStudent[sid][subj]=score;
-          subjectSet[subj]=true;
+          var student=r.student||{};
+          var sid=String(r.studentId||student._id||student.id||r.admissionNumber||'');
+          var rows=Array.isArray(r.subjects)?r.subjects:(r.subject?[r]:[]);
+          if(!sid)return;
+          rows.forEach(function(subject){
+            var subj=subject.name||subject.subject||subject.subjectName||'';
+            var score=subject.score!=null?subject.score:(subject.marks!=null?subject.marks:subject.value);
+            if(!subj)return;
+            if(!resultsByStudent[sid])resultsByStudent[sid]={};
+            resultsByStudent[sid][subj]=score;
+            subjectSet[subj]=true;
+          });
         });
         var subjects=Object.keys(subjectSet).sort();
         if(!subjects.length)subjects=DEFAULT_SUBJECTS.slice();
@@ -442,6 +482,57 @@
     document.getElementById('progLoad').onclick=loadProgression;
     document.getElementById('progRefresh').onclick=loadProgression;
 
+    function localDateValue(){
+      var d=new Date();
+      return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }
+    var attendanceDate=document.getElementById('attendance-date');
+    attendanceDate.value=localDateValue();
+    document.getElementById('loadAttendanceBtn').onclick=loadAttendance;
+    document.getElementById('saveAttendanceBtn').onclick=saveAttendance;
+    function attendanceNotice(text,type){
+      var el=document.getElementById('attendanceMessage');
+      el.className='message '+(type||'info');el.textContent=text;
+    }
+    async function loadAttendance(){
+      var cls=document.getElementById('attendance-class').value;
+      var date=attendanceDate.value;
+      var body=document.getElementById('attendanceBody');
+      var save=document.getElementById('saveAttendanceBtn');
+      if(!cls||!date){attendanceNotice('Select a class and date.','error');return}
+      body.innerHTML='<tr><td colspan="4" style="text-align:center;padding:18px;">Loading learners…</td></tr>';
+      save.disabled=true;
+      try{
+        var loaded=await Promise.all([
+          apiGet('/api/students?classLevel='+encodeURIComponent(cls)+'&limit=100'),
+          apiGet('/api/attendance?classLevel='+encodeURIComponent(cls)+'&date='+encodeURIComponent(date)+'&limit=500')
+        ]);
+        var learners=unwrap(loaded[0]);
+        var records=unwrap(loaded[1]);
+        var byStudent={};
+        records.forEach(function(r){byStudent[String(r.studentId)]=r});
+        if(!learners.length){body.innerHTML='<tr><td colspan="4" style="text-align:center;padding:18px;">No active learners in this class.</td></tr>';attendanceNotice('No learners found.','info');return}
+        body.innerHTML=learners.map(function(s){
+          var id=String(s.id||s._id||'');var record=byStudent[id]||{};
+          var status=['present','absent','late','excused'].indexOf(record.status)>=0?record.status:'';
+          return '<tr data-student-id="'+escapeHtml(id)+'"><td>'+escapeHtml(s.name||'—')+'</td><td>'+escapeHtml(s.admissionNumber||'—')+'</td><td><select data-attendance-status><option value=""'+(!status?' selected':'')+'>Select status</option><option value="present"'+(status==='present'?' selected':'')+'>Present</option><option value="absent"'+(status==='absent'?' selected':'')+'>Absent</option><option value="late"'+(status==='late'?' selected':'')+'>Late</option><option value="excused"'+(status==='excused'?' selected':'')+'>Excused</option></select></td><td><input data-attendance-notes maxlength="500" value="'+escapeHtml(record.notes||'')+'" placeholder="Optional note" /></td></tr>';
+        }).join('');
+        save.disabled=false;attendanceNotice('Loaded '+learners.length+' learner(s).','info');
+      }catch(e){body.innerHTML='<tr><td colspan="4" style="text-align:center;color:#991b1b;padding:18px;">'+escapeHtml(e.message)+'</td></tr>';attendanceNotice('Could not load attendance.','error')}
+    }
+    async function saveAttendance(){
+      var cls=document.getElementById('attendance-class').value;
+      var date=attendanceDate.value;
+      var rows=Array.from(document.querySelectorAll('#attendanceBody tr[data-student-id]'));
+      if(!rows.length){attendanceNotice('Load learners before saving.','error');return}
+      var records=rows.map(function(row){return{studentId:row.dataset.studentId,status:row.querySelector('[data-attendance-status]').value,notes:row.querySelector('[data-attendance-notes]').value}});
+      if(records.some(function(record){return !record.status})){attendanceNotice('Select an attendance status for every learner.','error');return}
+      try{
+        await fetch('/api/attendance/batch',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({classLevel:cls,date:date,records:records})}).then(async function(r){var d=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(d.message||'Attendance could not be saved');return d});
+        attendanceNotice('Attendance saved for '+records.length+' learner(s).','success');
+      }catch(e){attendanceNotice(e.message,'error')}
+    }
+
     function teacherFor(cls,subject){
       var info=teacherMapCache[cls]||{classTeacher:null,bySubject:{}};
       return info.bySubject[subject]||info.classTeacher||'—';
@@ -459,9 +550,13 @@
       }
       var data=[];
       try{
-        data=unwrap(await tryGet(['/api/results?classLevel='+encodeURIComponent(cls)+'&term='+encodeURIComponent(term),'/api/results'])||[]);
-        data=data.filter(function(r){return(!r.classLevel||r.classLevel===cls)&&(!r.term||String(r.term).indexOf(term)>=0)});
-        if(data.length)data=data.map(function(r){return{name:r.studentName||r.name||'—',adm:r.admissionNumber||'',subject:r.subject||'',max:r.maxScore||100,score:r.score!=null?r.score:r.marks}});
+        var resultRows=unwrap(await tryGet(['/api/results?classLevel='+encodeURIComponent(cls)+'&term='+encodeURIComponent(term),'/api/results'])||[]);
+        resultRows=resultRows.filter(function(r){return(!r.student||!r.student.classLevel||r.student.classLevel===cls)&&(!r.term||String(r.term).indexOf(term)>=0)});
+        resultRows.forEach(function(r){
+          var student=r.student||{};
+          var subjects=Array.isArray(r.subjects)?r.subjects:(r.subject?[r]:[]);
+          subjects.forEach(function(subject){data.push({name:student.name||r.studentName||r.name||'—',adm:student.admissionNumber||r.admissionNumber||'',subject:subject.name||subject.subject||subject.subjectName||'',max:subject.maxScore||subject.max||100,score:subject.score!=null?subject.score:(subject.marks!=null?subject.marks:subject.value)})});
+        });
       }catch(_){}
       if(!data.length){
         msg.className='message info';msg.textContent='No results available for this class and term.';

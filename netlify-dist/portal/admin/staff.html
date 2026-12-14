@@ -63,8 +63,9 @@
 
     @media(max-width:768px){.burger{display:flex}.sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:90;transition:left .25s}.sidebar.open{left:0}.form-grid{grid-template-columns:1fr}.content{padding:16px}}
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-admin-page">
   <header class="topbar">
     <button class="burger" id="burger"><span></span><span></span><span></span></button>
     <div class="topbar-title">Staff</div>
@@ -76,25 +77,24 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo">KL</div>
+        <div class="sidebar-logo"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px;" /></div>
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/Portal/admin/Dashboard.html">Dashboard</a>
-        <a href="/Portal/admin/admissions.html">Admissions</a>
-        <a href="/Portal/admin/students-list.html">Students</a>
-        <a href="/Portal/admin/finance.html">Fees</a>
-        <a href="/Portal/admin/results.html">CBC Results</a>
-        <a href="/Portal/admin/add-student.html">Add Student</a>
-        <a href="/Portal/admin/staff.html" class="active">Staff</a>
-        <a href="/Portal/admin/non-staff.html">Non-Staff</a>
-        <a href="/Portal/admin/messages.html">Messages</a>
-        <a href="/Portal/admin/payroll.html">Payroll</a>
-        <a href="/Portal/admin/announcements.html">Announcements</a>
-        <a href="/Portal/admin/reports.html">Reports</a>
-        <a href="/Portal/admin/settings.html">Settings</a>
-        <div class="logout"><a href="/Portal/admin/login.html" onclick="return logout()">Logout</a></div>
+        <a href="/portal/admin/Dashboard.html">Dashboard</a>
+        <a href="/portal/admin/admissions.html">Admissions</a>
+        <a href="/portal/admin/students-list.html">Students</a>
+        <a href="/portal/admin/finance.html">Fees</a>
+        <a href="/portal/admin/results.html">CBC Results</a>
+        <a href="/portal/admin/add-student.html">Add Student</a>
+        <a href="/portal/admin/staff.html" class="active">Staff</a>
+        <a href="/portal/admin/non-staff.html">Non-Staff</a>
+        <a href="/portal/admin/messages.html">Messages</a>
+        <a href="/portal/admin/announcements.html">Announcements</a>
+        <a href="/portal/admin/reports.html">Reports</a>
+        <a href="/portal/admin/settings.html">Settings</a>
+        <div class="logout"><a href="/portal/admin/login.html" onclick="return logout()">Logout</a></div>
       </nav>
     </aside>
 
@@ -174,7 +174,7 @@
         <input type="text" id="search" placeholder="Search name, role, phone..." style="min-width:220px" />
         <button class="btn btn-primary" id="searchBtn">Search</button>
         <button class="btn btn-secondary" onclick="loadStaff()">Refresh</button>
-        <a href="/Portal/admin/payroll.html" class="btn btn-secondary">Payroll</a>
+        <a href="/portal/admin/staff.html" class="btn btn-secondary">Staff</a>
       </div>
 
       <div class="section" style="padding:0">
@@ -205,7 +205,7 @@
 
   <script>
     var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
-    // if (!token) window.location.href = '/Portal/admin/login.html';
+    // if (!token) window.location.href = '/portal/admin/login.html';
 
     var adminName = localStorage.getItem('adminName');
     if (adminName) document.getElementById('adminName').textContent = adminName;
@@ -219,7 +219,7 @@
       localStorage.removeItem('token');
       localStorage.removeItem('adminToken');
       localStorage.removeItem('adminName');
-      window.location.href = '/Portal/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
       return true;
     }
 
@@ -270,9 +270,8 @@
 
     async function loadStaff(query) {
       var body = document.getElementById('staffBody');
-      var path = query
-        ? '/api/staff?search=' + encodeURIComponent(query)
-        : '/api/staff';
+      var path = '/api/staff?type=staff';
+      if (query) path += '&search=' + encodeURIComponent(query);
 
       try {
         var data = await apiGet(path);
@@ -300,19 +299,34 @@
       }
     }
 
-    function formatClasses(s) {
-      var classes = s.classes || s.assignedClasses || s.classLevels || s.classAssigned || [];
+    function assignedClasses(s) {
+      var classes = s.classes || s.assignedClasses || s.classLevels || s.classAssigned || s.classes_assigned || [];
       if (typeof classes === 'string') {
-        classes = classes.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean);
+        try {
+          var parsed = JSON.parse(classes);
+          classes = Array.isArray(parsed) ? parsed : classes.split(/[,;]/);
+        } catch (_) {
+          classes = classes.split(/[,;]/);
+        }
       }
       if (!Array.isArray(classes)) classes = [];
-      // single class field fallbacks
       if (!classes.length && (s.classLevel || s.className || s.class)) {
         classes = [s.classLevel || s.className || s.class];
       }
+      return classes.map(function (className) { return String(className).trim(); }).filter(Boolean);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
+
+    function formatClasses(s) {
+      var classes = assignedClasses(s);
       if (!classes.length) return '<span style="color:#999">Not assigned</span>';
-      return classes.map(function (c) {
-        return '<span class="class-chip">' + c + '</span>';
+      return classes.map(function (className) {
+        return '<span class="class-chip">' + escapeHtml(className) + '</span>';
       }).join(' ');
     }
 
@@ -339,12 +353,17 @@
           '<td>KSh ' + fmtMoney(pay) + '</td>' +
           '<td><span class="badge ' + status + '">' + (statusValue || 'Active') + '</span></td>' +
           '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
-            '<button class="btn-sm" onclick="assignClasses(\'' + id + '\',\'' + (s.name || '').replace(/'/g, "\\'") + '\')">Assign Class</button>' +
-            '<a class="btn-sm" href="/Portal/admin/payroll.html">Payroll</a>' +
+            '<button class="btn-sm" data-action="assign-classes" data-staff-id="' + escapeHtml(id) + '" data-staff-name="' + escapeHtml(s.name || '') + '" data-current-classes="' + escapeHtml(JSON.stringify(assignedClasses(s))) + '">Assign Class</button>' +
             (id ? '<button class="btn-sm btn-danger" onclick="deleteStaff(\'' + id + '\')">Delete</button>' : '') +
           '</td></tr>';
       }).join('');
     }
+
+    document.getElementById('staffBody').addEventListener('click', function (e) {
+      var button = e.target.closest('[data-action="assign-classes"]');
+      if (!button) return;
+      assignClasses(button.dataset.staffId, button.dataset.staffName, JSON.parse(button.dataset.currentClasses || '[]'));
+    });
 
     document.getElementById('addStaffForm').addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -363,6 +382,7 @@
         subject: (fd.get('subject') || '').trim() || null,
         phone: (fd.get('phone') || '').trim(),
         email: (fd.get('email') || '').trim() || '',
+        type: 'staff',
         employeeNo: (fd.get('employeeNo') || '').trim() || null,
         basicPay: Number(fd.get('basicPay') || 0),
         allowances: Number(fd.get('allowances') || 0),
@@ -434,11 +454,11 @@
     }
 
 
-    async function assignClasses(id, name) {
+    async function assignClasses(id, name, existingClasses) {
       if (!id) { showToast('Save staff to database first before assigning classes'); return; }
       var current = prompt(
         'Assign classes for ' + name + '\\nEnter class names separated by commas\\ne.g. Grade 1, Grade 2, PP1',
-        ''
+        (existingClasses || []).join(', ')
       );
       if (current === null) return;
       var classes = current.split(/[,;]/).map(function (c) { return c.trim(); }).filter(Boolean);

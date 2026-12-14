@@ -1,105 +1,30 @@
-# Scalability and Performance Guide
+# Scalability guide
 
-This application has been optimized to handle over 10,000 concurrent users without crashing or significant lag. Below are the key optimizations implemented:
+The production target architecture and rollout plan are documented in [ARCHITECTURE.md](ARCHITECTURE.md). This guide summarizes how to scale the existing Node/Express API without treating concurrent users as a direct measure of requests per second.
 
-## Key Optimizations
+## Before adding replicas
 
-### 1. Process Management
-- **Multi-instance ready**: Can run multiple instances behind a load balancer
-- **Auto-restart ready**: Can be supervised by your host or platform process manager
-- **Memory management**: Monitor process memory and restart unhealthy instances
-- **Load balancing**: Distribute requests across multiple app instances
+Make all request-critical state shared or stateless:
 
-### 2. Database Optimizations
-- **Connection Pooling**: Increased pool size to 50 connections (from 10)
-- **Proper Indexing**: Added indexes on frequently queried fields (email, role, classLevel, etc.)
-- **Connection Monitoring**: Enhanced heartbeat and timeout configurations
+- Keep authentication stateless with one `JWT_SECRET` across every API replica.
+- Move OTP challenges out of the local `Map` in `backend/src/routes/auth.js` and into shared Redis with expiry and single-use consumption.
+- Configure API and authentication rate limits with a Redis-backed store; the current default counters are per process.
+- Store uploaded files in S3-compatible object storage instead of per-replica local disk.
+- Set a deliberate `DB_POOL_MAX` for each replica and connect through the Supabase pooler. The total possible app-side connections are the replica count multiplied by the per-process pool size.
+- Add graceful shutdown and test the configured health/readiness path.
 
-### 3. Data Access
-- **Connection Pooling**: Database connections are configured for production use
-- **Indexed Queries**: Frequently accessed collections are structured for efficient lookup
-- **Pagination**: Large result sets are paginated to reduce load
+## Capacity method
 
-### 4. Performance Middleware
-- **Compression**: Gzip compression enabled for all responses
-- **Rate Limiting**: Prevents abuse with configurable limits
-  - General API: 1000 requests per 15 minutes per IP
-  - Auth routes: 10 attempts per 15 minutes per IP
+Define the workload as requests per second and endpoint mix, then run it against staging. Model public reads, dashboard reads, login and OTP, attendance writes, admissions uploads, payments, and report generation separately. Track p50/p95/p99 latency, error rate, CPU and memory per replica, database query latency, database pool wait time, pooler connections, and Redis health.
 
-### 5. Security and Monitoring
-- **Helmet**: Security headers configured
-- **CORS**: Properly configured cross-origin policies
-- **Health Check**: `/api/health` endpoint for monitoring
-- **Logging**: Application logs available through your host or platform
+Run the one-replica failure scenario at the target peak rate. The remaining replicas must meet the chosen latency and error objectives. Increase replica count or instance resources only after identifying API saturation; increasing API replicas can increase simultaneous database demand.
 
-## Deployment Instructions
+## Database protection
 
-### Prerequisites
-- Node.js >= 18.0.0
-- MongoDB (with connection pooling enabled)
+Use pagination and appropriate indexes, bound report date ranges and export sizes, and cache only measured high-volume reads whose privacy and invalidation behavior are clear. Set the application pool size and Supabase pooler backend size from their shared connection budget, reserving connections for Supabase services. If reports, email, or SMS block API responses, move them to a retry-safe background worker and queue.
 
-### Environment Variables
-Set the following in your `.env` file:
-```
-NODE_ENV=production
-PORT=3000
-MONGO_URI=mongodb://localhost:27017/karumande
-JWT_SECRET=your-secret-key
-# ... other existing variables
-```
+## Railway and availability
 
-### Production Deployment
+Railway routes public traffic across replicas in a region and does not provide sticky sessions. Use two replicas as the minimum for surviving one replica failure; use three or more when peak-load measurements require the additional capacity. Configure a deployment health check, but also use an external uptime monitor because Railway's deployment health check is not a continuous monitor.
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-2. **Start the server**:
-   ```bash
-   npm start
-   ```
-
-3. **Monitor processes**:
-   ```bash
-   # Use your hosting platform or process manager logs
-   ```
-
-4. **Scale instances** (if needed):
-   ```bash
-   Run multiple app instances behind a load balancer
-   ```
-
-### Load Balancing (Recommended for High Traffic)
-
-Use any external load balancer or hosting platform that can forward traffic to your Node.js instances and health check `/api/health`.
-
-### Database Scaling
-
-For very high loads (>10,000 concurrent users):
-
-1. **Use MongoDB Atlas** or a managed MongoDB service
-2. **Enable read replicas** for read-heavy operations
-3. **Shard the database** if data grows significantly
-
-### Monitoring
-
-- Use your host or platform monitoring tools
-- Monitor MongoDB: Use MongoDB Atlas dashboard or `mongosh --eval "db.serverStatus()"`
-- Set up application monitoring (e.g., New Relic, DataDog)
-
-### Troubleshooting
-
-- **High CPU**: Check for infinite loops or heavy computations
-- **High Memory**: Monitor for memory leaks and restart unhealthy processes with your host tooling
-- **Slow Responses**: Check database indexes and query performance
-- **Connection Issues**: Verify MongoDB connection limits
-
-## Performance Benchmarks
-
-With these optimizations, the application can handle:
-- 10,000+ concurrent users
-- 100,000+ API requests per minute
-- Sub-500ms response times for database queries
-
-Actual performance depends on server hardware, network, and database configuration.
+This project has no measured benchmark establishing a supported 3,000 or 10,000 concurrent-user limit yet. Document results with the tested workload, region, replica count, pool settings, and observed bottleneck before publishing a capacity claim.

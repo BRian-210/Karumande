@@ -1,6 +1,6 @@
 const token = localStorage.getItem('token');
 if (!token) {
-  window.location.href = '/Portal/login.html';
+  window.location.href = '/portal/login.html';
 }
 
 let currentStudent = null;
@@ -9,7 +9,7 @@ function logout() {
   if (confirm('Are you sure you want to log out?')) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    window.location.href = '/Portal/login.html';
+    window.location.href = '/portal/login.html';
   }
 }
 
@@ -26,7 +26,7 @@ async function loadStudentData() {
 
     if (studentsRes.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/Portal/login.html';
+      window.location.href = '/portal/login.html';
       return;
     }
 

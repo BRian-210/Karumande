@@ -1,12 +1,12 @@
 const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
-if (!token) window.location.href = '/admin/login.html';
+if (!token) window.location.href = '/portal/admin/login.html';
 
 function logout() {
   if (confirm('Log out of Admin Panel?')) {
     localStorage.removeItem('token');
     localStorage.removeItem('adminToken');
     localStorage.removeItem('adminName');
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
   }
 }
 

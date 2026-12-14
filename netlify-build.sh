@@ -1,29 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e
-
-rm -rf netlify-dist
-
-mkdir -p netlify-dist
-
-echo "📦 Copying school website..."
-cp -r Public/. netlify-dist/
-
-echo "📦 Copying portal..."
-mkdir -p netlify-dist/portal
-cp -r Portal/. netlify-dist/portal/
-
-echo "✅ Netlify frontend prepared"#!/bin/bash
+set -euo pipefail
 
 rm -rf netlify-dist
-
 mkdir -p netlify-dist
 
-# Copy school website
-cp -r Public/. netlify-dist/
+echo "Copying school website..."
+cp -r frontend/Public/. netlify-dist/
 
-# Copy portal
+echo "Copying portal..."
 mkdir -p netlify-dist/portal
-cp -r Portal/. netlify-dist/portal/
+cp -r frontend/Portal/. netlify-dist/portal/
 
-echo "✅ Netlify frontend prepared"
+echo "Netlify frontend prepared."

@@ -7,9 +7,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" a href="/style.css" />
 </head>
-<body>
-  <div class="card">
-    <h1>Admin Login</h1>
+<body class="portal-auth portal-auth-admin">
+  <main class="admin-login-shell">
+    <a class="admin-login-brand" href="/">
+      <span class="admin-login-brand-mark"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px;" /></span>
+      <span>Karumande Link School</span>
+    </a>
+    <section class="card admin-login-card">
+      <h1>Welcome back</h1>
+      <p>Sign in to the school administration workspace.</p>
     <form id="loginForm">
       <label for="email">Email</label>
       <input id="email" type="email" required autocomplete="username" />
@@ -19,13 +25,13 @@
 
       <button type="submit">Sign In</button>
       <div id="err" class="error" style="display:none"></div>
-        <div class="links">
-          <a href="/forgot-password.html">Forgot your password?</a>
-      </div>
+      <div class="links">
+        <a href="/forgot-password.html">Forgot your password?</a>
       </div>
     </form>
-  </div>
+    </section>
+  </main>
 
-  <script src="/Portal/admin/login.js"></script>
+  <script src="/portal/admin/login.js"></script>
 </body>
 </html>

@@ -4,10 +4,13 @@
   // =========================================================
   // Configuration
   // =========================================================
-  const API_BASE = "/api";
+  const API_BASE = (() => {
+    const configured = (window.__API_BASE__ || '').replace(/\/$/, '');
+    if (configured) return configured;
 
-  // Change this if your teacher login page is elsewhere
-  const TEACHER_LOGIN_URL = "/teachers/login.html";
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    return isLocalHost ? 'http://localhost:3000' : 'https://karumande.onrender.com';
+  })();
 
   // =========================================================
   // Check existing login
@@ -100,9 +103,11 @@
     role = (role || "").toLowerCase();
 
     const routes = {
-      student: "/student-dashboard.html",
-      parent: "/parent-dashboard.html",
-      teacher: "/teachers/dashboard.html",
+      student: "/portal/student/student-dashboard.html",
+      parent: "/portal/parents/students-dashboard.html",
+      teacher: "/portal/teachers/dashboard.html",
+      staff: "/portal/teachers/dashboard.html",
+      admin: "/portal/admin/Dashboard.html",
     };
 
     const target = routes[role];
@@ -115,12 +120,23 @@
     window.location.href = target;
   }
 
+  function dashboardPathForRole(role) {
+    const routes = {
+      admin: "/portal/admin/Dashboard.html",
+      teacher: "/portal/teachers/dashboard.html",
+      staff: "/portal/teachers/dashboard.html",
+      parent: "/portal/parents/students-dashboard.html",
+      student: "/portal/student/student-dashboard.html",
+    };
+    return routes[String(role || "").toLowerCase()] || "/portal/login.html";
+  }
+
   // =========================================================
   // Validate existing token
   // =========================================================
   async function validateTokenAndRedirect(token) {
     try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(`${API_BASE}/api/auth/me`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -153,25 +169,55 @@
     hideError();
 
     //----------------------------------------------------------
-    // Selected role
-    //----------------------------------------------------------
-    const selectedRole =
-      document.querySelector('input[name="role"]:checked')?.value ||
-      "student";
-
-    //----------------------------------------------------------
-    // Teacher selected -> redirect
-    //----------------------------------------------------------
-    if (selectedRole === "teacher") {
-      window.location.href = TEACHER_LOGIN_URL;
-      return;
-    }
-
-    //----------------------------------------------------------
     // Student login
     //----------------------------------------------------------
     const identifier = els.identifier.value.trim();
     const password = els.password.value;
+    const phoneInput = document.getElementById("phoneInput");
+    const otpInput = document.getElementById("otpInput");
+    const otpMode = document.getElementById("otpModeBtn")?.classList.contains("active");
+
+    if (otpMode) {
+      const phone = (phoneInput?.value || "").trim();
+      const otp = (otpInput?.value || "").trim();
+      if (!phone || !otp) {
+        showError("Please enter your phone number and OTP.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, otp })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "OTP login failed.");
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        if (data.user.mustChangePassword) {
+          localStorage.setItem('redirectAfterPasswordChange', dashboardPathForRole(data.user.role));
+          window.location.href = '/change-password.html';
+          return;
+        }
+
+        redirectByRole(data.user.role);
+        return;
+      } catch (err) {
+        showError(err.message);
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
 
     if (!identifier || !password) {
       showError("Please enter your admission number/email and password.");
@@ -194,7 +240,7 @@
             password
           };
 
-      const response = await fetch(`${API_BASE}/auth/login`, {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
 
         method: "POST",
 
@@ -222,11 +268,7 @@
       // Force password change
       //------------------------------------------------------
       if (data.user.mustChangePassword) {
-        const role = String(data.user.role || '').toLowerCase();
-        let next = '/student-dashboard.html';
-        if (role === 'admin') next = '/Portal/admin/Dashboard.html';
-        else if (role === 'teacher' || role === 'staff') next = '/teachers/dashboard.html';
-        localStorage.setItem('redirectAfterPasswordChange', next);
+        localStorage.setItem('redirectAfterPasswordChange', dashboardPathForRole(data.user.role));
         window.location.href = '/change-password.html';
         return;
       }
@@ -247,6 +289,22 @@
     }
 
   });
+
+  const otpModeBtn = document.getElementById("otpModeBtn");
+  const passwordModeBtn = document.getElementById("passwordModeBtn");
+
+  function setLoginMode(mode) {
+    const isOtp = mode === "otp";
+    const passwordFields = document.getElementById("passwordLoginFields");
+    const otpFields = document.getElementById("otpLoginFields");
+    if (passwordFields) passwordFields.style.display = isOtp ? "none" : "block";
+    if (otpFields) otpFields.style.display = isOtp ? "block" : "none";
+    if (passwordModeBtn) passwordModeBtn.classList.toggle("active", !isOtp);
+    if (otpModeBtn) otpModeBtn.classList.toggle("active", isOtp);
+  }
+
+  if (passwordModeBtn) passwordModeBtn.addEventListener("click", () => setLoginMode("password"));
+  if (otpModeBtn) otpModeBtn.addEventListener("click", () => setLoginMode("otp"));
 
   // =========================================================
   // Auto Focus

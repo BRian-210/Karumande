@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parent / Student Portal | Karumande Link School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #0b5cab;
+      --brand-2: #4f46e5;
+      --bg: #f4f7fb;
+      --surface: #fff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.08);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.9);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-container {
+      max-width: 1100px; margin: 0 auto; padding: 0 20px;
+      height: 64px; display: flex; align-items: center; gap: 14px;
+    }
+    .header-title {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 15px; letter-spacing: -0.02em; flex: 1;
+    }
+    .header-title .mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #fff; display: grid; place-items: center; overflow: hidden;
+    }
+    .logout-btn {
+      height: 36px; padding: 0 14px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 56px; }
+    .child-selector {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+      box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .child-selector label { font-size: 13px; font-weight: 600; }
+    .child-selector select {
+      height: 38px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; font-size: 14px; min-width: 200px; background: #fafbfc;
+    }
+    .child-selector small { font-size: 12px; color: var(--muted); width: 100%; }
+
+    .cards {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px;
+    }
+    .card p { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+
+    section {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    section h2 {
+      font-size: 15px; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    section h2 svg { width: 18px; height: 18px; color: var(--brand); }
+
+    .table-container { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead { background: linear-gradient(135deg, #0f2d52, #1a56a0); color: #fff; }
+    th {
+      padding: 11px 12px; text-align: left; font-weight: 600;
+      font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #f0f5ff; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge.paid, .badge.success { background: #d1fae5; color: #065f46; }
+    .badge.partial, .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.unpaid { background: #fee2e2; color: #991b1b; }
+    .badge.unknown { background: #e2e8f0; color: #475569; }
+
+    .payment-form {
+      display: grid; gap: 12px; margin-bottom: 16px;
+    }
+    .form-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; font-size: 14px; background: #fafbfc; outline: none; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: rgba(11,92,171,0.4); box-shadow: 0 0 0 3px rgba(11,92,171,0.08); background: #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 42px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff; box-shadow: 0 10px 24px rgba(11,92,171,0.25);
+    }
+    .btn.primary:disabled { opacity: .6; cursor: not-allowed; }
+    .payment-info {
+      background: #f8fafc; border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px; font-size: 13px; color: #475569;
+    }
+    .payment-info h4, .payment-info h5 { color: var(--text); margin-bottom: 8px; }
+    .payment-info ul { margin: 8px 0 0 18px; }
+    .payment-info li { margin-bottom: 8px; }
+    .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    .announcements { display: grid; gap: 10px; }
+    .announcement-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+      border-left: 4px solid var(--brand); background: #fafbfc;
+    }
+    .announcement-item h4 { font-size: 14px; margin-bottom: 4px; }
+    .announcement-item .date { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .announcement-item p { font-size: 13px; color: #475569; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; opacity: 0;
+      transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 200;
+      max-width: 320px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/portal-dashboards.css" />
+  <link rel="stylesheet" href="/css/learner-workspace.css" />
+  <link rel="stylesheet" href="/css/portal-premium.css" />
+</head>
+<body class="portal-dashboard student-dashboard">
+  <header>
+    <div class="header-container">
+      <div class="header-title">
+        <div class="mark"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;padding:2px;" /></div>
+        Parent / Student Portal
+      </div>
+      <button class="logout-btn" type="button" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="child-selector" id="childSelector">
+      <label for="childSelect">Viewing profile for:</label>
+    </div>
+
+    <div class="cards" id="summaryCards">
+      <div class="card"><h3>Student Name</h3><p id="studentName">—</p></div>
+      <div class="card"><h3>Class / Grade</h3><p id="studentClass">—</p></div>
+      <div class="card"><h3>Admission Number</h3><p id="studentAdmission">—</p></div>
+      <div class="card"><h3>Fee Balance</h3><p id="feeBalance">KES —</p></div>
+      <div class="card"><h3>Payment Status</h3><p><span class="badge unknown" id="feeStatus">—</span></p></div>
+    </div>
+
+    <section>
+      <h2>Fees Summary</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Term</th><th>Total Fee</th><th>Amount Paid</th><th>Balance</th><th>Status</th></tr>
+          </thead>
+          <tbody id="feesTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Payment History</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+          </thead>
+          <tbody id="paymentsTableBody">
+            <tr><td colspan="4" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="paymentSection">
+      <h2>Pay School Fees via M-Pesa</h2>
+      <div class="payment-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="paymentPhone">M-Pesa Phone Number</label>
+            <input type="tel" id="paymentPhone" placeholder="e.g. 254712345678" />
+          </div>
+          <div class="form-group">
+            <label for="paymentAmount">Amount (KES)</label>
+            <input type="number" id="paymentAmount" placeholder="e.g. 5000" min="100" />
+          </div>
+          <div class="form-group">
+            <label for="paybillSelect">Paybill (manual)</label>
+            <select id="paybillSelect" onchange="updatePaybillInfo()">
+              <option value="equity">EQUITY Paybill: 676554</option>
+              <option value="kcb">KCB Paybill: 522522</option>
+              <option value="fortune">FORTUNE Paybill: 852648</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <button id="payBtn" class="btn primary" type="button" onclick="sendSTK()">Send STK Push</button>
+        </div>
+      </div>
+      <div class="payment-info">
+        <h4>Manual payment options</h4>
+        <p><strong>Selected:</strong> <span id="selectedPaybillName">EQUITY Paybill: 676554</span></p>
+        <p><strong>Account / reference:</strong> <span id="selectedAccountRef">—</span></p>
+        <div style="margin-top:12px;">
+          <h5>All paybills</h5>
+          <ul>
+            <li><strong>EQUITY 676554</strong> — Account: <em id="equityAccount">—</em></li>
+            <li><strong>KCB 522522</strong> — Account: <em id="kcbAccount">—</em></li>
+            <li><strong>FORTUNE 852648</strong> — Account: <em id="fortuneAccount">—</em></li>
+          </ul>
+        </div>
+        <p class="note"><strong>Important:</strong> Use your child’s name and class as the account reference when paying manually.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Latest Exam Results</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Term</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr>
+          </thead>
+          <tbody id="resultsTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#666;padding:18px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>School Announcements</h2>
+      <div id="dashboardAnnouncementsContainer" class="announcements"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/portal/student/student-dashboard.js"></script>
+  <script>
+    // Fallback relative path
+    document.querySelector('script[src="/portal/student/student-dashboard.js"]')?.addEventListener('error', function () {
+      var s = document.createElement('script');
+      s.src = 'student-dashboard.js';
+      document.body.appendChild(s);
+    });
+  </script>
+  <script src="/portal/learner-dashboard-ui.js"></script>
+</body>
+</html>

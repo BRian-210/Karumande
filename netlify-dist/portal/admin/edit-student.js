@@ -1,13 +1,14 @@
 (function () {
   const token = localStorage.getItem('token');
   if (!token) {
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
     return;
   }
 
   const msgEl = document.getElementById('msg');
   const loadingEl = document.getElementById('loading');
   const saveBtn = document.getElementById('saveBtn');
+  const promoteBtn = document.getElementById('promoteBtn');
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -45,6 +46,14 @@
       const s = body.data;
       document.getElementById('name').value = s.name || '';
       document.getElementById('classLevel').value = s.classLevel || 'Grade 1';
+      document.getElementById('stream').value = s.stream || '';
+      document.getElementById('promotionClassLevel').value = s.classLevel || 'Grade 1';
+      document.getElementById('promotionStream').value = s.stream || '';
+      const activeYear = String(s.academicYear || new Date().getFullYear());
+      const currentYearEnd = Number(activeYear.split('-').at(-1));
+      document.getElementById('promotionAcademicYear').value = activeYear.includes('-')
+        ? `${currentYearEnd}-${currentYearEnd + 1}`
+        : String(currentYearEnd + 1);
       document.getElementById('admissionNumber').value = s.admissionNumber || '';
       document.getElementById('dob').value = toDateInputValue(s.dob);
       document.getElementById('gender').value = s.gender || 'Male';
@@ -63,7 +72,6 @@
 
     const payload = {
       name: document.getElementById('name').value.trim(),
-      classLevel: document.getElementById('classLevel').value,
       admissionNumber: document.getElementById('admissionNumber').value.trim() || undefined,
       dob: document.getElementById('dob').value || undefined,
       gender: document.getElementById('gender').value,
@@ -97,6 +105,36 @@
       setMsg('Student updated successfully.', 'green');
     } catch (err) {
       setMsg(err.message, 'crimson');
+    }
+  });
+
+  promoteBtn?.addEventListener('click', async () => {
+    const academicYear = document.getElementById('promotionAcademicYear').value.trim();
+    if (!/^\d{4}(?:-\d{4})?$/.test(academicYear)) {
+      setMsg('Enter a valid academic year (YYYY or YYYY-YYYY).', 'crimson');
+      return;
+    }
+    if (!confirm(`Promote this learner to ${document.getElementById('promotionClassLevel').value} for ${academicYear}? Historical academic records will remain in their previous enrolment.`)) return;
+    promoteBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/students/${encodeURIComponent(id)}/promote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          classLevel: document.getElementById('promotionClassLevel').value,
+          stream: document.getElementById('promotionStream').value.trim(),
+          academicYear,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || 'Promotion failed');
+      document.getElementById('classLevel').value = body.data.enrollment.classLevel;
+      document.getElementById('stream').value = body.data.enrollment.stream || '';
+      setMsg(`Learner promoted to ${body.data.enrollment.classLevel} · ${body.data.enrollment.academicYear}. ${body.data.generatedBills} invoice(s) generated.`, 'green');
+    } catch (err) {
+      setMsg(err.message, 'crimson');
+    } finally {
+      promoteBtn.disabled = false;
     }
   });
 

@@ -212,8 +212,9 @@
       .remove-btn { align-self: flex-end; }
     }
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-admin-page">
 
   <header class="admin-header">
     <div class="header-content">
@@ -281,7 +282,7 @@
   <script>
     const token = localStorage.getItem('token');
     if (!token) {
-      window.location.href = '/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
     }
 
     const teacherSelect = document.getElementById('teacherSelect');

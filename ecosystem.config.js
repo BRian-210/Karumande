@@ -1,7 +1,8 @@
 module.exports = {
   apps: [{
     name: 'karumande-school',
-    script: 'server.js',
+    cwd: __dirname,
+    script: 'backend/server.js',
     instances: 2,
     exec_mode: 'cluster', // Enable clustering
     env: {

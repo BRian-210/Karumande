@@ -3,7 +3,7 @@
 
 const token = localStorage.getItem('token');
 if (!token) {
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 }
 
 // backend mounts admissions routes at /api/admissions
@@ -32,7 +32,7 @@ async function loadRecent(){
     if (res.status === 401 || res.status === 403) {
       // not authorized — go to login
       localStorage.removeItem('token');
-      window.location.href = '/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
       return;
     }
     if (!res.ok) throw new Error('Failed to load recent admissions');
@@ -62,7 +62,7 @@ async function loadRecent(){
         <td>${fmtDate(created)}</td>
         <td><span class="status ${status}">${status}</span></td>
         <td class="actions">
-          ${a.student && a.student._id ? `<a href="/admin/student-profile.html?id=${a.student._id}">View Student</a>` : '<span class="small">-</span>'}
+          ${a.student && a.student._id ? `<a href="/portal/admin/student-profile.html?id=${a.student._id}">View Student</a>` : '<span class="small">-</span>'}
         </td>
       `;
       body.appendChild(tr);

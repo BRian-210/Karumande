@@ -3,41 +3,130 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Site Settings — Admin</title>
+    <title>Admin Settings — Karumande Link School</title>
     <link rel="stylesheet" href="/style.css" />
+    <style>
+      .settings-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;max-width:1440px;margin:0 auto;padding:28px 20px}
+      .settings-sidebar{align-self:start;position:sticky;top:20px;padding:20px;background:#fff;border:1px solid #e5e7eb;border-radius:14px}
+      .settings-sidebar h2{font-size:12px;letter-spacing:.12em;color:#64748b;margin:0 0 14px}
+      .settings-sidebar nav{display:grid;gap:6px}
+      .settings-sidebar a{padding:10px 12px;border-radius:8px;color:#334155;text-decoration:none;font-weight:600}
+      .settings-sidebar a:hover,.settings-sidebar a:focus{background:#eff6ff;color:#1d4ed8}
+      .settings-content{min-width:0;display:grid;align-content:start;gap:18px}
+      .settings-heading{padding:8px 2px}
+      .settings-heading h1{margin:0 0 6px;font-size:28px;color:#172554}
+      .settings-heading p,.settings-card>p{color:#64748b;line-height:1.55}
+      .settings-card{scroll-margin-top:20px;padding:22px;background:#fff;border:1px solid #e5e7eb;border-radius:14px}
+      .settings-card h2{margin:0 0 6px;color:#172554;font-size:19px}
+      .settings-card .section-description{margin:0 0 20px}
+      .settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+      .settings-field{display:grid;gap:6px}
+      .settings-field label{font-size:13px;font-weight:600;color:#334155}
+      .settings-field input,.settings-field select{width:100%;min-height:42px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+      .settings-field input:focus,.settings-field select:focus{outline:2px solid #bfdbfe;border-color:#3b82f6}
+      .settings-field-wide{grid-column:1/-1}
+      .settings-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+      .settings-actions button{min-height:42px}
+      .settings-status{color:#166534;font-size:14px}
+      .settings-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+      .settings-link{display:block;padding:16px;border:1px solid #e2e8f0;border-radius:10px;color:#1e293b;text-decoration:none}
+      .settings-link:hover,.settings-link:focus{border-color:#93c5fd;background:#f8fbff}
+      .settings-link strong{display:block;margin-bottom:5px;color:#1d4ed8}
+      .settings-link span{font-size:13px;color:#64748b;line-height:1.45}
+      .gallery-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+      @media(max-width:760px){.settings-layout{grid-template-columns:1fr;padding:16px 12px}.settings-sidebar{position:static}.settings-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-form,.gallery-form{grid-template-columns:1fr}.settings-field-wide,.settings-actions{grid-column:auto}.settings-heading h1{font-size:24px}}
+    </style>
   </head>
-  <body class="admin-page">
-    <main class="container">
-      <h1>Site Settings</h1>
+  <body class="admin-page portal-admin-page">
+    <main class="settings-layout">
+      <aside class="settings-sidebar" aria-label="Settings sections">
+        <h2>ADMIN SETTINGS</h2>
+        <nav>
+          <a href="#general">General</a>
+          <a href="#accounts">Users &amp; Accounts</a>
+          <a href="#academics">Academics</a>
+          <a href="#finance">Finance &amp; Fees</a>
+          <a href="#branding">Website &amp; Branding</a>
+        </nav>
+      </aside>
+      <div class="settings-content">
+        <header class="settings-heading">
+          <h1>Settings</h1>
+          <p>Manage your school profile and jump into the operational tools available to administrators.</p>
+        </header>
 
-      <section class="card">
-        <h2>School Details</h2>
-        <div class="form-row">
-          <label for="schoolName">School Name</label>
-          <input id="schoolName" placeholder="Karumande Link School" />
+        <section class="settings-card" id="general">
+          <h2>General School Settings</h2>
+          <p class="section-description">School identity, contact details, academic calendar and local settings.</p>
+          <form id="schoolProfileForm" class="settings-form">
+            <div class="settings-field"><label for="schoolName">School name</label><input id="schoolName" name="schoolName" maxlength="160" placeholder="Karumande Link School" /></div>
+            <div class="settings-field"><label for="schoolRegistrationNumber">Registration number</label><input id="schoolRegistrationNumber" name="schoolRegistrationNumber" maxlength="80" /></div>
+            <div class="settings-field settings-field-wide"><label for="schoolAddress">Physical address</label><input id="schoolAddress" name="schoolAddress" maxlength="300" /></div>
+            <div class="settings-field"><label for="schoolPhone">Contact phone</label><input id="schoolPhone" name="schoolPhone" type="tel" maxlength="40" /></div>
+            <div class="settings-field"><label for="schoolEmail">Contact email</label><input id="schoolEmail" name="schoolEmail" type="email" maxlength="254" /></div>
+            <div class="settings-field"><label for="schoolWebsite">Website</label><input id="schoolWebsite" name="schoolWebsite" type="url" maxlength="255" placeholder="https://example.com" /></div>
+            <div class="settings-field"><label for="schoolMotto">School motto</label><input id="schoolMotto" name="schoolMotto" maxlength="180" /></div>
+            <div class="settings-field"><label for="academicYear">Academic year</label><input id="academicYear" name="academicYear" pattern="[0-9]{4}(-[0-9]{4})?" placeholder="2026 or 2026-2027" /></div>
+            <div class="settings-field"><label for="academicTerm">Current term</label><select id="academicTerm" name="academicTerm"><option value="">Select term</option><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+            <div class="settings-field"><label for="workingHours">School working hours</label><input id="workingHours" name="workingHours" maxlength="100" placeholder="Monday-Friday, 8:00 AM-4:00 PM" /></div>
+            <div class="settings-field"><label for="timeZone">Time zone</label><input id="timeZone" name="timeZone" value="Africa/Nairobi" maxlength="80" /></div>
+            <div class="settings-field"><label for="currency">Currency</label><select id="currency" name="currency"><option value="KES">KES — Kenyan Shilling</option></select></div>
+            <div class="settings-actions"><button id="saveDetails" type="submit" class="btn primary">Save school profile</button><span id="profileMsg" class="settings-status" role="status" aria-live="polite"></span></div>
+          </form>
+        </section>
 
-          <label for="schoolAddress">Address</label>
-          <input id="schoolAddress" placeholder="Street, Town, Country" />
-
-          <button id="saveDetails" class="btn primary">Save</button>
-        </div>
-      </section>
-
-      <section class="card" style="margin-top:12px;">
-        <h2>Site Logo</h2>
-        <div class="form-row">
-          <div>
-            <img id="logoPreview" src="/IMG-20250625-WA0010.jpg" alt="logo" style="height:80px;border:1px solid #ddd;padding:6px;border-radius:6px;" />
+        <section class="settings-card" id="accounts">
+          <h2>User &amp; Account Management</h2>
+          <p class="section-description">Open the existing student, staff and teacher management workflows.</p>
+          <div class="settings-links">
+            <a class="settings-link" href="/portal/admin/students.html"><strong>Students &amp; families</strong><span>Manage student records and linked family information.</span></a>
+            <a class="settings-link" href="/portal/admin/staff.html"><strong>Staff directory</strong><span>Manage staff records and employment details.</span></a>
+            <a class="settings-link" href="/portal/teachers/dashboard.html"><strong>Teacher portal</strong><span>Open teacher workflows and class assignments.</span></a>
           </div>
-          <div>
-            <input id="logoFile" type="file" accept="image/*" />
-            <button id="uploadLogo" class="btn">Upload Logo</button>
+        </section>
+
+        <section class="settings-card" id="academics">
+          <h2>Academic Settings (CBC)</h2>
+          <p class="section-description">Configure classes, learning areas, teacher assignments and assessment workflows.</p>
+          <div class="settings-links">
+            <a class="settings-link" href="/portal/admin/academics.html"><strong>Classes &amp; learning areas</strong><span>Manage the current academic structure.</span></a>
+            <a class="settings-link" href="/portal/admin/academic.html"><strong>CBC assessments</strong><span>Open assessment and learner results tools.</span></a>
+            <a class="settings-link" href="/portal/admin/assign-teachers.html"><strong>Teacher assignments</strong><span>Assign teachers to classes and learning areas.</span></a>
           </div>
-        </div>
-        <div id="logoMsg" style="margin-top:8px;"></div>
-      </section>
+        </section>
+
+        <section class="settings-card" id="finance">
+          <h2>Finance &amp; Fee Settings</h2>
+          <p class="section-description">Manage fee structures and financial records using the existing finance tools.</p>
+          <div class="settings-links">
+            <a class="settings-link" href="/portal/admin/fees.html"><strong>Fee structures</strong><span>Configure fees by class, term and academic year.</span></a>
+            <a class="settings-link" href="/portal/admin/finance.html"><strong>Finance operations</strong><span>Review payments and financial records.</span></a>
+          </div>
+        </section>
+
+        <section class="settings-card" id="branding">
+          <h2>Website &amp; Portal Branding</h2>
+          <p class="section-description">Update the public school logo and manage the photo gallery.</p>
+          <div class="settings-form">
+            <div class="settings-field"><label for="logoFile">School logo</label><input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+            <div class="settings-field"><span>Current logo</span><img id="logoPreview" src="/images/optimized/brand.webp" alt="School logo preview" style="height:72px;width:120px;object-fit:contain;border:1px solid #ddd;padding:6px;border-radius:6px;" /></div>
+            <div class="settings-actions"><button id="uploadLogo" type="button" class="btn">Upload logo</button><span id="logoMsg" class="settings-status" role="status" aria-live="polite"></span></div>
+          </div>
+          <hr style="border:0;border-top:1px solid #e5e7eb;margin:22px 0;" />
+          <h3 style="margin:0 0 8px;color:#172554">School gallery</h3>
+          <p class="section-description">Gallery photos are stored in Supabase Storage; titles and descriptions are saved in the school database.</p>
+          <div class="gallery-form">
+            <div class="settings-field"><label for="galleryImage">Photo</label><input id="galleryImage" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+            <div class="settings-field"><label for="galleryTitle">Title</label><input id="galleryTitle" maxlength="120" /></div>
+            <div class="settings-field"><label for="galleryDescription">Description</label><input id="galleryDescription" maxlength="500" /></div>
+            <div class="settings-field"><button id="uploadGalleryImage" type="button" class="btn">Upload gallery photo</button></div>
+          </div>
+          <div id="galleryMsg" role="status" aria-live="polite" style="margin-top:8px;"></div>
+          <div id="galleryList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px;"></div>
+        </section>
+      </div>
     </main>
 
-    <script src="/admin/settings.js" defer></script>
+    <script src="/portal/admin/settings.js" defer></script>
   </body>
 </html>

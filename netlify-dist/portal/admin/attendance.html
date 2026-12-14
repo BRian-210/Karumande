@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance | Karumande Link School</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f0f2f5;color:#333}
+    .topbar{height:52px;background:#1a56a0;color:#fff;display:flex;align-items:center;padding:0 16px;position:sticky;top:0;z-index:20}
+    .topbar a{color:#fff;text-decoration:none}.topbar .title{font-weight:700;margin-left:12px}.topbar .right{margin-left:auto}
+    .layout{display:flex;min-height:calc(100vh - 52px)}.sidebar{width:240px;background:#fff;border-right:1px solid #e5e7eb;padding:18px 0}
+    .brand{text-align:center;border-bottom:1px solid #eee;padding:0 16px 18px}.brand b{display:block;margin-top:8px}.brand span{font-size:12px;color:#777}
+    .sidebar nav a{display:block;padding:11px 18px;color:#444;text-decoration:none;border-left:3px solid transparent;font-size:13.5px}.sidebar nav a:hover{background:#f5f7fa}.sidebar nav a.active{background:#edf3ff;color:#1a56a0;border-left-color:#1a56a0;font-weight:700}
+    main{flex:1;padding:24px 28px}.title h1{margin:0 0 4px;font-size:22px}.title p{margin:0 0 18px;color:#777;font-size:13px}
+    .toolbar,.card{background:#fff;border:1px solid #e5e7eb;border-radius:9px}.toolbar{display:flex;gap:10px;padding:14px;margin-bottom:16px;align-items:end;flex-wrap:wrap}
+    .field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:700;color:#555}.field input,.field select{height:38px;border:1px solid #d1d5db;border-radius:5px;padding:0 10px;background:#fff}
+    .btn{height:38px;border-radius:5px;border:0;padding:0 15px;font-weight:700;cursor:pointer}.primary{background:#1a56a0;color:#fff}.secondary{background:#fff;color:#1a56a0;border:1px solid #cbd7ea}
+    .card{overflow:hidden}.card-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eee}.card-header h2{font-size:15px;margin:0}.summary{font-size:12px;color:#777}
+    table{width:100%;border-collapse:collapse;font-size:13px}th{background:#4a6274;color:#fff;text-align:left;padding:10px 12px}td{padding:10px 12px;border-bottom:1px solid #eee}tbody tr:nth-child(even){background:#f8f9fc}
+    .status{height:34px;border:1px solid #d1d5db;border-radius:5px;padding:0 8px}.notes{height:34px;width:100%;border:1px solid #d1d5db;border-radius:5px;padding:0 8px}
+    .empty{text-align:center;padding:35px;color:#777}.toast{position:fixed;right:20px;bottom:20px;background:#1a1a1a;color:#fff;padding:12px 18px;border-radius:7px;opacity:0;transition:.2s}.toast.show{opacity:1}
+    @media(max-width:800px){.sidebar{display:none}main{padding:16px}.toolbar{align-items:stretch}.field{flex:1 1 140px}.card{overflow-x:auto}}
+  </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
+</head>
+<body class="portal-admin-page">
+  <header class="topbar"><a href="/portal/admin/Dashboard.html">&larr; Dashboard</a><span class="title">Attendance Management</span><span class="right" id="adminName">Admin</span></header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><b>Karumande Link School</b><span>Administration Panel</span></div>
+      <nav>
+        <a href="/portal/admin/Dashboard.html">Dashboard</a><a href="/portal/admin/admissions.html">Admissions Management</a><a href="/portal/admin/students.html">Student Management</a>
+        <a href="/portal/admin/staff.html">Staff Management</a><a href="/portal/admin/academics.html">Academic Management</a><a href="/portal/admin/finance.html">Finance Management</a>
+        <a class="active" href="/portal/admin/attendance.html">Attendance Management</a><a href="/portal/admin/results.html">Examination & Results</a><a href="/portal/admin/messages.html">Communication</a><a href="/portal/admin/reports.html">Reports & Analytics</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="title"><h1>Daily Attendance</h1><p>Record student presence, absence, lateness and absence reasons.</p></div>
+      <div class="toolbar">
+        <div class="field"><label for="classLevel">Class</label><select id="classLevel"></select></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="date"></div>
+        <button class="btn primary" id="loadBtn">Load Register</button>
+        <button class="btn secondary" id="saveBtn" disabled>Save Attendance</button>
+      </div>
+      <section class="card">
+        <div class="card-header"><h2 id="registerTitle">Class Register</h2><span class="summary" id="summary"></span></div>
+        <div id="register"><div class="empty">Select a class and date, then load the register.</div></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
+    if (!token) window.location.href='/portal/admin/login.html';
+    const name = localStorage.getItem('adminName');
+    if (name) document.getElementById('adminName').textContent=name;
+    const classes=['Playgroup A','Playgroup B','PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
+    const classSelect=document.getElementById('classLevel');
+    classes.forEach(c=>classSelect.add(new Option(c,c)));
+    document.getElementById('date').value=new Date().toISOString().slice(0,10);
+    let students=[];
+    function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+    async function api(url,options={}){
+      options.headers={...(options.headers||{}),Authorization:'Bearer '+token,'Content-Type':'application/json'};
+      const response=await fetch(url,options);
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(body.message||'Request failed');
+      return body;
+    }
+    async function loadRegister(){
+      const cls=classSelect.value,date=document.getElementById('date').value;
+      if(!cls||!date)return toast('Select a class and date');
+      document.getElementById('registerTitle').textContent=cls+' - '+date;
+      const result=await api('/api/students?classLevel='+encodeURIComponent(cls)+'&active=true&limit=100');
+      students=result.data||[];
+      if(!students.length){document.getElementById('register').innerHTML='<div class="empty">No active students found in this class.</div>';document.getElementById('saveBtn').disabled=true;return}
+      const attendance=await api('/api/attendance?classLevel='+encodeURIComponent(cls)+'&date='+encodeURIComponent(date)+'&limit=500');
+      const existing=new Map((attendance.data||[]).map(r=>[r.studentId,{status:r.status,notes:r.notes||''}]));
+      let html='<table><thead><tr><th>Admission No.</th><th>Student</th><th>Status</th><th>Absence / late reason</th></tr></thead><tbody>';
+      students.forEach(s=>{
+        const record=existing.get(s.id)||{status:'present',notes:''};
+        html+=`<tr data-id="${s.id}"><td>${s.admissionNumber||'-'}</td><td>${escapeHtml(s.name)}</td><td><select class="status"><option value="present" ${record.status==='present'?'selected':''}>Present</option><option value="absent" ${record.status==='absent'?'selected':''}>Absent</option><option value="late" ${record.status==='late'?'selected':''}>Late</option><option value="excused" ${record.status==='excused'?'selected':''}>Excused</option></select></td><td><input class="notes" value="${escapeHtml(record.notes)}" placeholder="Optional reason"></td></tr>`;
+      });
+      html+='</tbody></table>';
+      document.getElementById('register').innerHTML=html;
+      document.getElementById('saveBtn').disabled=false;
+      updateSummary();
+    }
+    function escapeHtml(value){return String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function updateSummary(){
+      const statuses=[...document.querySelectorAll('.status')];
+      const counts={present:0,absent:0,late:0,excused:0};
+      statuses.forEach(s=>counts[s.value]=(counts[s.value]||0)+1);
+      document.getElementById('summary').textContent=`${counts.present} present • ${counts.absent} absent • ${counts.late} late • ${counts.excused} excused`;
+    }
+    async function saveAttendance(){
+      const cls=classSelect.value,date=document.getElementById('date').value;
+      const records=[...document.querySelectorAll('#register tbody tr')].map(row=>({studentId:row.dataset.id,status:row.querySelector('.status').value,notes:row.querySelector('.notes').value.trim()}));
+      if(!records.length)return;
+      try{const result=await api('/api/attendance/batch',{method:'PUT',body:JSON.stringify({classLevel:cls,date,records})});toast(result.message||'Attendance saved');updateSummary()}catch(error){toast(error.message)}
+    }
+    document.getElementById('loadBtn').addEventListener('click',()=>loadRegister().catch(e=>toast(e.message)));
+    document.getElementById('saveBtn').addEventListener('click',saveAttendance);
+    document.getElementById('register').addEventListener('change',updateSummary);
+  </script>
+</body>
+</html>

@@ -61,8 +61,9 @@
     .dept-chip{display:inline-block;background:#f0f4ff;color:#1a56a0;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
     @media(max-width:768px){.burger{display:flex}.sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:90;transition:left .25s}.sidebar.open{left:0}.form-grid{grid-template-columns:1fr}.content{padding:16px}}
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-admin-page">
   <header class="topbar">
     <button class="burger" id="burger"><span></span><span></span><span></span></button>
     <div class="topbar-title">Non-Staff</div>
@@ -74,25 +75,24 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo">KL</div>
+        <div class="sidebar-logo"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px;" /></div>
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/Portal/admin/Dashboard.html">Dashboard</a>
-        <a href="/Portal/admin/admissions.html">Admissions</a>
-        <a href="/Portal/admin/students-list.html">Students</a>
-        <a href="/Portal/admin/finance.html">Fees</a>
-        <a href="/Portal/admin/results.html">CBC Results</a>
-        <a href="/Portal/admin/add-student.html">Add Student</a>
-        <a href="/Portal/admin/staff.html">Staff</a>
-        <a href="/Portal/admin/non-staff.html" class="active">Non-Staff</a>
-        <a href="/Portal/admin/messages.html">Messages</a>
-        <a href="/Portal/admin/payroll.html">Payroll</a>
-        <a href="/Portal/admin/announcements.html">Announcements</a>
-        <a href="/Portal/admin/reports.html">Reports</a>
-        <a href="/Portal/admin/settings.html">Settings</a>
-        <div class="logout"><a href="/Portal/admin/login.html" onclick="return logout()">Logout</a></div>
+        <a href="/portal/admin/Dashboard.html">Dashboard</a>
+        <a href="/portal/admin/admissions.html">Admissions</a>
+        <a href="/portal/admin/students-list.html">Students</a>
+        <a href="/portal/admin/finance.html">Fees</a>
+        <a href="/portal/admin/results.html">CBC Results</a>
+        <a href="/portal/admin/add-student.html">Add Student</a>
+        <a href="/portal/admin/staff.html">Staff</a>
+        <a href="/portal/admin/non-staff.html" class="active">Non-Staff</a>
+        <a href="/portal/admin/messages.html">Messages</a>
+        <a href="/portal/admin/announcements.html">Announcements</a>
+        <a href="/portal/admin/reports.html">Reports</a>
+        <a href="/portal/admin/settings.html">Settings</a>
+        <div class="logout"><a href="/portal/admin/login.html" onclick="return logout()">Logout</a></div>
       </nav>
     </aside>
 
@@ -186,7 +186,7 @@
         <input type="text" id="search" placeholder="Search name, role, phone..." />
         <button class="btn btn-primary" id="searchBtn">Search</button>
         <button class="btn btn-secondary" onclick="loadList()">Refresh</button>
-        <a href="/Portal/admin/payroll.html" class="btn btn-secondary">Payroll</a>
+        <a href="/portal/admin/staff.html" class="btn btn-secondary">Staff</a>
       </div>
 
       <div class="section" style="padding:0">
@@ -228,7 +228,7 @@
       localStorage.removeItem('token');
       localStorage.removeItem('adminToken');
       localStorage.removeItem('adminName');
-      window.location.href = '/Portal/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
       return true;
     }
 
@@ -271,17 +271,11 @@
 
     async function loadList(query) {
       var body = document.getElementById('listBody');
+      var path = '/api/staff?type=non-staff';
+      if (query) path += '&search=' + encodeURIComponent(query);
       try {
-        var paths = [
-          query ? '/api/non-staff?search=' + encodeURIComponent(query) : '/api/non-staff',
-          query ? '/api/employees?type=non-staff&search=' + encodeURIComponent(query) : '/api/employees?type=non-staff',
-          query ? '/api/staff?type=non-teaching&search=' + encodeURIComponent(query) : '/api/staff?type=non-teaching'
-        ];
-        var data = null;
-        for (var i = 0; i < paths.length; i++) {
-          try { data = await apiGet(paths[i]); break; } catch (_) {}
-        }
-        var list = data ? unwrap(data) : [];
+        var data = await apiGet(path);
+        var list = unwrap(data);
         if (!list.length && localList.length) list = localList;
         render(list);
       } catch (e) {
@@ -322,7 +316,6 @@
           '<td>KSh ' + fmtMoney(s.basicPay || s.salary || 0) + '</td>' +
           '<td><span class="badge ' + status + '">' + (s.status || 'Active') + '</span></td>' +
           '<td style="display:flex;gap:6px">' +
-            '<a class="btn-sm" href="/Portal/admin/payroll.html">Payroll</a>' +
             (id ? '<button class="btn-sm btn-danger" onclick="deleteItem(\'' + id + '\')">Delete</button>' : '') +
           '</td></tr>';
       }).join('');
@@ -361,16 +354,7 @@
       btn.textContent = 'Saving...';
 
       try {
-        var endpoints = ['/api/non-staff', '/api/employees', '/api/staff'];
-        var saved = null;
-        var lastErr = null;
-        for (var i = 0; i < endpoints.length; i++) {
-          try {
-            saved = await apiSend(endpoints[i], 'POST', payload);
-            break;
-          } catch (err) { lastErr = err; }
-        }
-        if (!saved && lastErr) throw lastErr;
+        await apiSend('/api/staff', 'POST', payload);
         showToast('Non-staff added: ' + payload.name);
         e.target.reset();
         await loadList();
@@ -391,22 +375,13 @@
     async function deleteItem(id) {
       if (!confirm('Remove this non-staff member?')) return;
       try {
-        var endpoints = [
-          '/api/non-staff/' + encodeURIComponent(id),
-          '/api/employees/' + encodeURIComponent(id),
-          '/api/staff/' + encodeURIComponent(id)
-        ];
-        var ok = false;
-        for (var i = 0; i < endpoints.length; i++) {
-          try { await apiSend(endpoints[i], 'DELETE'); ok = true; break; } catch (_) {}
-        }
-        if (!ok && String(id).indexOf('local-') === 0) {
+        if (String(id).indexOf('local-') === 0) {
           localList = localList.filter(function (s) { return s._id !== id; });
           render(localList);
           showToast('Removed local entry');
           return;
         }
-        if (!ok) throw new Error('Delete failed');
+        await apiSend('/api/staff/' + encodeURIComponent(id), 'DELETE');
         showToast('Deleted');
         loadList(document.getElementById('search').value.trim());
       } catch (e) {

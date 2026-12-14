@@ -3,6 +3,7 @@
 @import url('css/parent.css');
 @import url('css/admin.css');
 @import url('css/teacher.css');
+@import url('css/portal-premium.css');
 
 /* ====================== ROOT & GLOBAL ====================== */
 :root {
@@ -88,8 +89,8 @@ body::before {
 .school-logo {
   width: 120px;
   height: 120px;
-  object-fit: cover;
-  border-radius: 50%;
+  object-fit: contain;
+  border-radius: 14px;
   border: 6px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 15px 35px rgba(0,0,0,0.35);
   margin-bottom: 24px;

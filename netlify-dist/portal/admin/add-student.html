@@ -52,8 +52,9 @@
     .toast.show{opacity:1;transform:translateY(0)}
     @media(max-width:768px){.burger{display:flex}.sidebar{position:fixed;left:-260px;top:52px;bottom:0;z-index:90;transition:left .25s}.sidebar.open{left:0}.form-grid{grid-template-columns:1fr}.content{padding:16px}}
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-admin-page">
   <header class="topbar">
     <button class="burger" id="burger"><span></span><span></span><span></span></button>
     <div class="topbar-title">Add Student</div>
@@ -66,26 +67,26 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo">KL</div>
+        <div class="sidebar-logo"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px;" /></div>
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/Portal/admin/Dashboard.html">Dashboard</a>
-        <a href="/Portal/admin/admissions.html">Admissions</a>
-        <a href="/Portal/admin/students-list.html">Students</a>
-        <a href="/Portal/admin/finance.html">Fees</a>
-        <a href="/Portal/admin/results.html">CBC Results</a>
-        <a href="/Portal/admin/add-student.html" class="active">Add Student</a>
-        <a href="/Portal/admin/staff.html">Staff</a>
-        <a href="/Portal/admin/non-staff.html">Non-Staff</a>
-        <a href="/Portal/admin/messages.html">Messages</a>
-        <a href="/Portal/admin/payroll.html">Payroll</a>
-        <a href="/Portal/admin/academics.html">Academics</a>
-        <a href="/Portal/admin/announcements.html">Announcements</a>
-        <a href="/Portal/admin/reports.html">Reports</a>
-        <a href="/Portal/admin/settings.html">Settings</a>
-        <div class="logout"><a href="/Portal/admin/login.html" onclick="return logout()">Logout</a></div>
+        <a href="/portal/admin/Dashboard.html">Dashboard</a>
+        <a href="/portal/admin/admissions.html">Admissions</a>
+        <a href="/portal/admin/students-list.html">Students</a>
+        <a href="/portal/admin/finance.html">Fees</a>
+        <a href="/portal/admin/results.html">CBC Results</a>
+        <a href="/portal/admin/add-student.html" class="active">Add Student</a>
+        <a href="/portal/admin/staff.html">Staff</a>
+        <a href="/portal/admin/non-staff.html">Non-Staff</a>
+        <a href="/portal/admin/messages.html">Messages</a>
+        <a href="/portal/admin/staff.html">Staff</a>
+        <a href="/portal/admin/academics.html">Academics</a>
+        <a href="/portal/admin/announcements.html">Announcements</a>
+        <a href="/portal/admin/reports.html">Reports</a>
+        <a href="/portal/admin/settings.html">Settings</a>
+        <div class="logout"><a href="/portal/admin/login.html" onclick="return logout()">Logout</a></div>
       </nav>
     </aside>
 
@@ -96,7 +97,7 @@
       <div class="card">
         <div class="card-header">
           <h2>Student Details</h2>
-          <a class="btn btn-success" href="/Portal/admin/students-list.html">View List</a>
+          <a class="btn btn-success" href="/portal/admin/students-list.html">View List</a>
         </div>
 
         <form id="studentForm" class="form-grid">
@@ -165,7 +166,7 @@
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" id="saveBtn">Save Student</button>
             <button type="reset" class="btn btn-secondary">Clear</button>
-            <a class="btn btn-secondary" href="/Portal/admin/students-list.html">Cancel</a>
+            <a class="btn btn-secondary" href="/portal/admin/students-list.html">Cancel</a>
           </div>
         </form>
 
@@ -178,7 +179,7 @@
 
   <script>
     var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
-    // if (!token) window.location.href = '/Portal/admin/login.html';
+    // if (!token) window.location.href = '/portal/admin/login.html';
 
     var adminName = localStorage.getItem('adminName');
     if (adminName) document.getElementById('adminName').textContent = adminName;
@@ -192,7 +193,7 @@
       localStorage.removeItem('token');
       localStorage.removeItem('adminToken');
       localStorage.removeItem('adminName');
-      window.location.href = '/Portal/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
       return true;
     }
 

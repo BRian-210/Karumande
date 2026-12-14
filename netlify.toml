@@ -8,6 +8,11 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/submit-form"
+  to = "https://karumande.onrender.com/submit-form"
+  status = 200
+  force = true
   
 [[redirects]]
   from = "/portal"

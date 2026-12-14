@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body class="portal-admin-page">
 
   <!-- SIMPLE ADMIN HEADER -->
   <header class="admin-header" style="background:#111827;color:#fff;padding:15px">
@@ -83,6 +83,17 @@
         <button onclick="generateReport('results')">Generate</button>
       </div>
 
+      <div class="card">
+        <h3>Attendance Report</h3>
+        <p>Daily presence, absence, lateness and reasons.</p>
+        <div class="form-row">
+          <select id="attendanceClass">
+            <option value="">All Classes</option>
+          </select>
+        </div>
+        <button onclick="generateReport('attendance')">Export CSV</button>
+      </div>
+
     </div>
   </div>
 
@@ -90,14 +101,14 @@
     // Protect page
     const token = localStorage.getItem('token');
     if (!token) {
-      window.location.href = '/login.html';
+      window.location.href = '/portal/admin/login.html';
     }
 
     const CLASSES = ['Playgroup A', 'Playgroup B', 'PP1', 'PP2', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9'];
 
     // Populate class dropdowns
     function populateClassSelects() {
-      const selects = ['admissionsClass', 'studentsClass', 'feesClass', 'paymentsClass', 'resultsClass'];
+      const selects = ['admissionsClass', 'studentsClass', 'feesClass', 'paymentsClass', 'resultsClass', 'attendanceClass'];
       selects.forEach(id => {
         const select = document.getElementById(id);
         if (select) {
@@ -134,7 +145,7 @@
 
     function logout() {
       localStorage.clear();
-      window.location.href = '/login.html';
+      window.location.href = '/portal/admin/login.html';
     }
   </script>
 

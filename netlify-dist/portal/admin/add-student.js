@@ -20,7 +20,7 @@ const elements = {
 // ── Auth check & redirect ────────────────────────────────────────
 const token = localStorage.getItem('token') || localStorage.getItem('adminToken');
 if (!token) {
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 }
 
 // ── Get current user info ─────────────────────────────────────────
@@ -40,7 +40,7 @@ async function loadCurrentUser() {
         alert(`Access denied. Your role (${currentUser.role}) does not have permission to access the admin interface.`);
         localStorage.removeItem('token');
         localStorage.removeItem('adminToken');
-        window.location.href = '/login.html';
+        window.location.href = '/portal/admin/login.html';
         return;
       }
       
@@ -49,13 +49,13 @@ async function loadCurrentUser() {
       // If we can't get user info, redirect to login
       localStorage.removeItem('token');
       localStorage.removeItem('adminToken');
-      window.location.href = '/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
     }
   } catch (err) {
     console.error('Failed to load user info:', err);
     localStorage.removeItem('token');
     localStorage.removeItem('adminToken');
-    window.location.href = '/admin/login.html';
+    window.location.href = '/portal/admin/login.html';
   }
 }
 
@@ -89,7 +89,7 @@ elements.logoutBtn?.addEventListener('click', () => {
 
   localStorage.removeItem('token');
   localStorage.removeItem('adminToken'); // legacy support
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 });
 
 // ── Form submission ───────────────────────────────────────────────
@@ -196,9 +196,9 @@ elements.saveBtn?.addEventListener('click', async (e) => {
     setTimeout(() => {
       // Redirect based on user role
       if (currentUser && currentUser.role === 'parent') {
-        window.location.href = '/student-dashboard.html';
+        window.location.href = '/portal/parents/students-dashboard.html';
       } else {
-        window.location.href = '/admin/students-list.html';
+        window.location.href = '/portal/admin/students-list.html';
       }
     }, 1400);
 

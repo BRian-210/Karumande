@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/style.css"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 </head>
-<body class="admin-page">
+<body class="admin-page portal-admin-page">
   <header class="topbar">
     <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
     <h1><i class="fa-solid fa-users"></i> Students</h1>
@@ -21,17 +21,17 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <img src="https://via.placeholder.com/60/0d47a1/ffffff?text=KL" alt="School Logo" />
+        <img src="/images/optimized/brand.webp" alt="Karumande Link School logo" />
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/admin/dashboard.html"><i class="fa-solid fa-home"></i> Dashboard</a>
-        <a href="/admin/admissions.html"><i class="fa-solid fa-user-plus"></i> Admissions</a>
-        <a href="/admin/students.html" class="active"><i class="fa-solid fa-users"></i> Students</a>
-        <a href="/admin/fees.html"><i class="fa-solid fa-money-bill-wave"></i> Fees</a>
-        <a href="/admin/results.html"><i class="fa-solid fa-graduation-cap"></i> CBC Results</a>
-        <a href="/teachers/dashboard.html"><i class="fa-solid fa-chalkboard-teacher"></i> Teachers</a>
+        <a href="/portal/admin/Dashboard.html"><i class="fa-solid fa-home"></i> Dashboard</a>
+        <a href="/portal/admin/admissions.html"><i class="fa-solid fa-user-plus"></i> Admissions</a>
+        <a href="/portal/admin/students.html" class="active"><i class="fa-solid fa-users"></i> Students</a>
+        <a href="/portal/admin/fees.html"><i class="fa-solid fa-money-bill-wave"></i> Fees</a>
+        <a href="/portal/admin/results.html"><i class="fa-solid fa-graduation-cap"></i> CBC Results</a>
+        <a href="/portal/teachers/dashboard.html"><i class="fa-solid fa-chalkboard-teacher"></i> Teachers</a>
         <div class="logout">
           <a id="sidebarLogout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
@@ -45,7 +45,7 @@
         <div class="filters" style="margin-bottom:12px;">
           <input type="text" id="search" placeholder="Search by name or admission number"/>
           <button id="searchBtn" class="btn btn-primary" style="padding:10px 16px;">Search</button>
-          <a class="btn btn-primary" style="padding:10px 16px; background: var(--success);" href="/admin/add-student.html">
+          <a class="btn btn-primary" style="padding:10px 16px; background: var(--success);" href="/portal/admin/add-student.html">
             <i class="fa-solid fa-user-plus"></i> Add Student
           </a>
         </div>
@@ -57,7 +57,7 @@
                 <th>Adm No</th>
                 <th>Name</th>
                 <th>Class</th>
-                <th>Parent</th>
+                <th>Parent Contact</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -84,6 +84,6 @@
       document.getElementById('logoutBtn')?.click();
     });
   </script>
-  <script src="/admin/students-list.js"></script>
+  <script src="/portal/admin/students-list.js"></script>
 </body>
 </html>

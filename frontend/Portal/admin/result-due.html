@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results Due Dates | Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="portal-admin-page">
+  <header class="topbar">
+    <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
+    <h1><i class="fa-solid fa-calendar-days"></i> Results Submission Due Dates</h1>
+    <div class="topbar-actions">
+      <a href="/portal/admin/results.html" class="btn" style="background:rgba(255,255,255,0.2);padding:8px 16px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Results
+      </a>
+      <button class="btn" style="background:rgba(255,255,255,0.2);padding:8px 16px;" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/optimized/brand.webp" alt="School Logo" width="400" height="400" decoding="async" />
+        <h3>Karumande Link School</h3>
+        <p>Administration Panel</p>
+      </div>
+      <nav>
+        <a href="/portal/admin/Dashboard.html"><i class="fa-solid fa-home"></i> Dashboard</a>
+        <a href="/portal/admin/admissions.html"><i class="fa-solid fa-user-plus"></i> Admissions</a>
+        <a href="/portal/admin/students.html"><i class="fa-solid fa-users"></i> Students</a>
+        <a href="/portal/admin/fees.html"><i class="fa-solid fa-money-bill-wave"></i> Fees</a>
+        <a href="/portal/admin/results.html" class="active"><i class="fa-solid fa-graduation-cap"></i> CBC Results</a>
+        <a href="/portal/teachers/dashboard.html"><i class="fa-solid fa-chalkboard-teacher"></i> Teachers</a>
+        <div class="logout">
+          <a onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="card" style="margin-bottom:32px;">
+        <div class="card-header">
+          <h2>Set New Due Date</h2>
+        </div>
+        <form id="dueDateForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:end;">
+          <div class="form-group">
+            <label>Class (optional - leave blank for all classes)</label>
+            <select id="classLevel">
+              <option value="">All Classes</option>
+              <option>PlayGroup</option>
+              <option>PP1</option>
+              <option>PP2</option>
+              <option>Grade 1</option>
+              <option>Grade 2</option>
+              <option>Grade 3</option>
+              <option>Grade 4</option>
+              <option>Grade 5</option>
+              <option>Grade 6</option>
+              <option>Grade 7</option>
+              <option>Grade 8</option>
+              <option>Grade 9</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Term</label>
+            <select id="term" required>
+              <option value="">Select Term</option>
+              <option>Term 1</option>
+              <option>Term 2</option>
+              <option>Term 3</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Subject (Optional)</label>
+            <input id="subject" type="text" placeholder="Leave empty for all subjects" />
+          </div>
+
+          <div class="form-group">
+            <label>Due Date & Time</label>
+            <input id="dueDate" type="datetime-local" required />
+          </div>
+
+          <div class="form-group">
+            <button type="submit" class="btn" style="background:var(--brand);color:white;width:100%;">
+              <i class="fa-solid fa-save"></i> Save Due Date
+            </button>
+          </div>
+        </form>
+        <div id="formMessage" style="margin-top:16px;display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Existing Due Dates</h2>
+          <button id="refreshBtn" class="btn" style="background:var(--success);color:white;">
+            <i class="fa-solid fa-refresh"></i> Refresh
+          </button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Term</th>
+                <th>Subject</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dueDatesBody">
+              <tr>
+                <td colspan="6" style="text-align:center;padding:40px;color:var(--muted);">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Loading due dates...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/portal/admin/result-due.js"></script>
+</body>
+</html>

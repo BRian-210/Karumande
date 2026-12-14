@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body class="portal-admin-page">
   <header class="topbar">
     <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
     <h1><i class="fa-solid fa-graduation-cap"></i> Results Management</h1>
@@ -21,13 +21,13 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <img src="https://via.placeholder.com/60/0d47a1/ffffff?text=KL" alt="School Logo" />
+        <img src="/images/optimized/brand.webp" alt="Karumande Link School logo" />
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/admin/results.html" class="active"><i class="fa-solid fa-graduation-cap"></i> CBC Results</a>
-        <a href="/teachers/dashboard.html"><i class="fa-solid fa-chalkboard-teacher"></i> Teachers</a>
+        <a href="/portal/admin/results.html" class="active"><i class="fa-solid fa-graduation-cap"></i> CBC Results</a>
+        <a href="/portal/teachers/dashboard.html"><i class="fa-solid fa-chalkboard-teacher"></i> Teachers</a>
         <div class="logout">
           <a onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
@@ -39,7 +39,7 @@
 
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
     <h2 style="margin:0;">Student Results</h2>
-    <a href="/Portal/admin/result-due.html" class="btn" style="background:var(--accent);color:white;">
+    <a href="/portal/admin/result-due.html" class="btn" style="background:var(--accent);color:white;">
       <i class="fa-solid fa-calendar-days"></i> Manage Due Dates
     </a>
   </div>
@@ -103,14 +103,14 @@
   <script>
     // Auth protection
     if (!localStorage.getItem('token') && !localStorage.getItem('adminToken')) {
-      window.location.href = '/admin/login.html';
+      window.location.href = '/portal/admin/login.html';
     }
 
     function logout() {
       if (confirm('Log out of Admin Panel?')) {
         localStorage.removeItem('token');
         localStorage.removeItem('adminToken');
-        window.location.href = '/admin/login.html';
+        window.location.href = '/portal/admin/login.html';
       }
     }
 
@@ -119,7 +119,7 @@
       document.getElementById('sidebar').classList.toggle('open');
     });
   </script>
-  <script src="/admin/results.js"></script>
+  <script src="/portal/admin/results.js"></script>
 
 </body>
 </html>

@@ -1,5 +1,5 @@
 const token = localStorage.getItem('token');
-if (!token) window.location.href = '/admin/login.html';
+if (!token) window.location.href = '/portal/admin/login.html';
 
 const elements = {
   logoutBtn: document.getElementById('logoutBtn'),
@@ -12,7 +12,7 @@ const elements = {
 elements.logoutBtn?.addEventListener('click', () => {
   localStorage.removeItem('token');
   localStorage.removeItem('adminToken'); // backwards-compat
-  window.location.href = '/admin/login.html';
+  window.location.href = '/portal/admin/login.html';
 });
 
 // Load students
@@ -27,6 +27,23 @@ async function loadStudents(query = '') {
     console.error(err);
     elements.body.innerHTML = `<tr><td colspan="5" style="color:red;text-align:center;">${err.message}</td></tr>`;
   }
+}
+
+function renderParentContact(parent) {
+  const contact = parent && typeof parent === 'object' ? parent : {};
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+
+  return `<div style="line-height:1.5;">
+    <strong>${escapeHtml(contact.name || 'N/A')}</strong><br>
+    Phone: ${escapeHtml(contact.phone || 'Not provided')}<br>
+    Email: ${escapeHtml(contact.email || 'Not provided')}
+  </div>`;
 }
 
 // Render students grouped by class
@@ -47,8 +64,8 @@ function renderStudents(students) {
   });
 
   // Sort classes (you can customize this order)
-  const classOrder = ['PlayGroup', 'PP1', 'PP2', 'Grade 1', 'Grade 2', 'Grade 3', 
-                      'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Unassigned'];
+  const classOrder = ['PlayGroup', 'PP1X', 'PP1Y', 'PP2X', 'PP2Y', 'Grade 1X', 'Grade 1Y', 'Grade 2X', 'Grade 2Y', 'Grade 2Z', 'Grade 3X', 'Grade 3Y', 
+                      'Grade 4X', 'Grade 4Y', 'Grade 4Z', 'Grade 5X', 'Grade 5Y', 'Grade 5Z', 'Grade 6X', 'Grade 6Y', 'Grade7X', 'Grade 7Y', 'Grade 8X', 'Grade 8Y', 'Grade 9', 'Unassigned'];
   const sortedClasses = Object.keys(groupedByClass).sort((a, b) => {
     const indexA = classOrder.indexOf(a);
     const indexB = classOrder.indexOf(b);
@@ -77,10 +94,10 @@ function renderStudents(students) {
           <td>${s.admissionNumber || 'N/A'}</td>
           <td>${s.name}</td>
           <td>${s.classLevel}</td>
-          <td>${s.parent?.name || 'N/A'}</td>
+          <td>${renderParentContact(s.parent)}</td>
           <td style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn view-btn" data-id="${s._id}">View</button>
-            <a class="btn edit-btn" data-id="${s._id}" href="/admin/edit-student.html?id=${encodeURIComponent(s._id)}">Edit</a>
+            <a class="btn edit-btn" data-id="${s._id}" href="/portal/admin/edit-student.html?id=${encodeURIComponent(s._id)}">Edit</a>
             <button class="btn fees-btn" data-id="${s._id}" data-name="${s.name}">Fees</button>
             <button class="btn delete-btn" data-id="${s._id}">Delete</button>
           </td>
@@ -95,7 +112,7 @@ function renderStudents(students) {
   document.querySelectorAll('.view-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
-      window.open(`/admin/student-profile.html?id=${id}`, '_blank');
+      window.open(`/portal/admin/student-profile.html?id=${id}`, '_blank');
     });
   });
 
@@ -108,11 +125,11 @@ function renderStudents(students) {
     });
   });
 
-  // Delete (soft-delete) student
+  // Permanently delete student and associated non-financial records
   document.querySelectorAll('.delete-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.id;
-      if (!confirm('Delete this student? (This will remove them from active lists)')) return;
+      if (!confirm('Permanently delete this student and their academic, guardian, and admission records? Their linked student login will also be deleted unless it is used by another school relationship. Deletion is blocked if bills or payments exist. This cannot be undone.')) return;
       try {
         const res = await fetch(`/api/students/${encodeURIComponent(id)}`, {
           method: 'DELETE',
@@ -130,7 +147,14 @@ function renderStudents(students) {
 
 async function openFeesEditor(studentId, studentName) {
   try {
-    const res = await fetch(`/api/bills?studentId=${encodeURIComponent(studentId)}&limit=1`, {
+    const studentRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!studentRes.ok) throw new Error('Failed to load student details');
+    const studentPayload = await studentRes.json();
+    const student = studentPayload.data || studentPayload;
+    const academicYear = student.academicYear || String(new Date().getFullYear());
+    const res = await fetch(`/api/bills?studentId=${encodeURIComponent(studentId)}&academicYear=${encodeURIComponent(academicYear)}&limit=1`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (!res.ok) throw new Error('Failed to load student bills');
@@ -139,57 +163,44 @@ async function openFeesEditor(studentId, studentName) {
     const bill = bills[0];
 
     if (!bill) {
-      // Try to auto-generate a bill from the fee structure for the student's class
-      // First fetch the student to get classLevel
-      const studentRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!studentRes.ok) throw new Error('Failed to load student details');
-      const studentPayload = await studentRes.json();
-      const student = studentPayload.data || studentPayload;
       const classLevel = student.classLevel;
-
-      // Fetch fee structures and find matching classLevel (pick latest by createdAt)
-      const fsRes = await fetch('/api/fee-structures', { headers: { Authorization: `Bearer ${token}` } });
+      const fsRes = await fetch(`/api/fee-structures?academicYear=${encodeURIComponent(academicYear)}&classLevel=${encodeURIComponent(classLevel)}`, { headers: { Authorization: `Bearer ${token}` } });
       if (!fsRes.ok) throw new Error('Failed to load fee structures');
       const feeStructures = await fsRes.json();
-      const matches = (feeStructures || []).filter(f => f.classLevel === classLevel);
+      const matches = (feeStructures || []).filter(f => f.classLevel === classLevel && f.academicYear === academicYear);
       if (!matches.length) {
         alert('No fee structure found for this student\'s class. Create one first.');
         return;
       }
-      // Pick the most recent structure
-      matches.sort((a, b) => new Date(b.createdAt || b.updatedAt || Date.now()) - new Date(a.createdAt || a.updatedAt || Date.now()));
       const structure = matches[0];
-
-      if (!confirm(`No bill found. Create a new bill for ${studentName} using fee structure ${structure.term} (${structure.amount})?`)) return;
+      if (!confirm(`No invoice found for ${academicYear}. Create one for ${studentName} using fee structure ${structure.term} (${structure.amount})?`)) return;
 
       // Create bill
       const createRes = await fetch('/api/bills', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ studentId, term: structure.term, amount: structure.amount, description: structure.description || 'Tuition' })
+        body: JSON.stringify({ studentId, feeStructureId: structure.id, description: structure.description || 'Tuition' })
       });
       const created = await createRes.json().catch(() => ({}));
       if (!createRes.ok) throw new Error(created.message || 'Failed to create bill');
 
-      alert('Bill created successfully. You can now edit or apply payments.');
+      alert(created.alreadyExists ? 'The invoice already exists for this learner and fee structure.' : 'Invoice created successfully. You can now view it or apply payments.');
       // Reload students list to reflect changes
       await loadStudents(elements.search?.value?.trim() || '');
       return;
     }
 
-    const currentBalance = Number(bill.balance ?? (Number(bill.amount || 0) - Number(bill.amountPaid || 0)));
+    const currentAmount = Number(bill.amount || 0);
     const termLabel = bill.term ? ` (${bill.term})` : '';
     const input = prompt(
-      `Update fee balance for ${studentName}${termLabel}\nCurrent balance: ${currentBalance}`,
-      String(currentBalance)
+      `Update invoice amount for ${studentName}${termLabel}\nCurrent amount: ${currentAmount}`,
+      String(currentAmount)
     );
     if (input === null) return;
 
-    const nextBalance = Number(input);
-    if (Number.isNaN(nextBalance) || nextBalance < 0) {
-      alert('Enter a valid non-negative number.');
+    const nextAmount = Number(input);
+    if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
+      alert('Enter a valid invoice amount greater than zero.');
       return;
     }
 
@@ -199,12 +210,12 @@ async function openFeesEditor(studentId, studentName) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
       },
-      body: JSON.stringify({ balance: nextBalance })
+      body: JSON.stringify({ amount: nextAmount })
     });
     const patchData = await patchRes.json().catch(() => ({}));
     if (!patchRes.ok) throw new Error(patchData.message || 'Failed to update balance');
 
-    alert('Fee balance updated.');
+    alert('Invoice amount updated. Recorded payments remain unchanged.');
   } catch (err) {
     console.error(err);
     alert(err.message);

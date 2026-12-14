@@ -24,11 +24,11 @@ form.addEventListener('submit', async (e) => {
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     if (data.user?.mustChangePassword) {
-      localStorage.setItem('redirectAfterPasswordChange', '/Portal/admin/Dashboard.html');
+      localStorage.setItem('redirectAfterPasswordChange', '/portal/admin/Dashboard.html');
       window.location.href = '/change-password.html';
       return;
     }
-    window.location.href = '/Portal/admin/Dashboard.html';
+    window.location.href = '/portal/admin/Dashboard.html';
   } catch (err) {
     errEl.textContent = err.message;
     errEl.style.display = 'block';

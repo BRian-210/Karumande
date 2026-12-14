@@ -12,8 +12,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/css/portal-dashboards.css" />
+  <link rel="stylesheet" href="/css/learner-workspace.css" />
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body class="parent-portal">
+<body class="portal-dashboard parent-dashboard parent-portal">
 
   <header>
     <div class="header-container">
@@ -25,7 +28,7 @@
       </div>
       <nav class="portal-menu" id="portalMenu">
         <a href="/index.html">Home</a>
-        <a href="/parents/students-dashboard.html" class="active">Dashboard</a>
+        <a href="/portal/parents/students-dashboard.html" class="active">Dashboard</a>
         <button class="menu-logout" id="menuLogout" type="button">Logout</button>
       </nav>
       <button class="logout-btn" id="logoutBtn" type="button" aria-label="Log out">
@@ -149,6 +152,18 @@
       </div>
     </section>
 
+    <section>
+      <h2><i class="fa-solid fa-calendar-check"></i> Recent Attendance</h2>
+      <div class="table-container">
+        <table id="attendanceTable">
+          <thead><tr><th>Date</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody id="attendanceTableBody">
+            <tr class="loading-row"><td colspan="3" class="text-center">Loading attendance...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- School Announcements -->
     <section>
       <h2><i class="fa-solid fa-bullhorn"></i> School Announcements</h2>
@@ -164,6 +179,7 @@
   <!-- Global notification area (optional) -->
   <div id="globalMessage" class="global-message" style="display:none;"></div>
 
-  <script src="/parents/students-dashboard.js"></script>
+  <script src="/portal/parents/students-dashboard.js"></script>
+  <script src="/portal/learner-dashboard-ui.js"></script>
 </body>
 </html>

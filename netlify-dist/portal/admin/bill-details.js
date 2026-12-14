@@ -1,5 +1,5 @@
 const token = localStorage.getItem('token');
-if (!token) window.location.href = '/admin/login.html';
+if (!token) window.location.href = '/portal/admin/login.html';
 
 const params = new URLSearchParams(window.location.search);
 const studentId = params.get('studentId');
@@ -37,12 +37,12 @@ async function loadData() {
       pollInterval = setInterval(loadPayments, 5000); // Poll every 5 seconds
     } else {
       // Create mode
-      const fsRes = await fetch('/api/fee-structures', { headers: { Authorization: `Bearer ${token}` } });
+      const academicYear = student.academicYear || String(new Date().getFullYear());
+      const fsRes = await fetch(`/api/fee-structures?academicYear=${encodeURIComponent(academicYear)}&classLevel=${encodeURIComponent(student.classLevel)}`, { headers: { Authorization: `Bearer ${token}` } });
       if (!fsRes.ok) throw new Error('Failed to load fee structures');
       const feeStructures = await fsRes.json();
-      const matches = (feeStructures || []).filter(f => f.classLevel === student.classLevel);
+      const matches = (feeStructures || []).filter(f => f.classLevel === student.classLevel && f.academicYear === academicYear);
       if (!matches.length) throw new Error('No fee structure for this class');
-      matches.sort((a, b) => new Date(b.createdAt || b.updatedAt || Date.now()) - new Date(a.createdAt || a.updatedAt || Date.now()));
       structure = matches[0];
       document.getElementById('term').textContent = structure.term;
       document.getElementById('amount').value = structure.amount;
@@ -95,17 +95,16 @@ billForm.addEventListener('submit', async (e) => {
       document.getElementById('billStatus').textContent = 'Bill updated!';
     } else {
       // Create
-      const term = structure.term;
       res = await fetch('/api/bills', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ studentId, term, amount, description })
+        body: JSON.stringify({ studentId, feeStructureId: structure.id, description })
       });
       data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to create bill');
-      document.getElementById('billStatus').textContent = 'Bill created! Redirecting...';
+      document.getElementById('billStatus').textContent = data.alreadyExists ? 'Invoice already exists. Redirecting...' : 'Invoice created! Redirecting...';
       setTimeout(() => {
-        window.location.href = `/admin/student-profile.html?id=${studentId}`;
+        window.location.href = `/portal/admin/student-profile.html?id=${studentId}`;
       }, 1200);
     }
   } catch (err) {

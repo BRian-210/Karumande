@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard | Karumande Link School</title>
+  <link rel="stylesheet" href="/css/portal-dashboards.css" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: #f0f2f5;
@@ -16,7 +17,7 @@
       flex-direction: column;
     }
 
-    .topbar {
+    .admin-dashboard .topbar {
       background: #1a56a0;
       height: 52px;
       display: flex;
@@ -148,7 +149,7 @@
     .sidebar .logout a { color: #dc2626; }
     .sidebar .logout a:hover { background: #fef2f2; }
 
-    .content {
+    .admin-dashboard .content {
       flex: 1;
       min-width: 0;
       overflow-y: auto;
@@ -172,6 +173,28 @@
       margin-bottom: 24px;
       flex-wrap: wrap;
     }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .module-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      color: #333;
+      text-decoration: none;
+      transition: border-color .12s, box-shadow .12s, transform .12s;
+    }
+    .module-card:hover {
+      border-color: #b8c7df;
+      box-shadow: 0 5px 14px rgba(26,86,160,.08);
+      transform: translateY(-1px);
+    }
+    .module-card strong { display: block; color: #1a56a0; font-size: 14px; margin-bottom: 5px; }
+    .module-card span { display: block; color: #777; font-size: 12px; line-height: 1.45; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -423,6 +446,7 @@
     @media (max-width: 1000px) {
       .stats-grid { grid-template-columns: 1fr 1fr; }
       .charts-grid { grid-template-columns: 1fr; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
       .burger { display: flex; }
@@ -437,11 +461,339 @@
       }
       .sidebar.open { left: 0; }
       .stats-grid { grid-template-columns: 1fr; }
+      .module-grid { grid-template-columns: 1fr; }
       .content { padding: 16px; }
     }
+
+    /* Premium SaaS workspace refinement */
+    :root {
+      --brand: #3f6df6;
+      --brand-dark: #3158cf;
+      --ink: #172033;
+      --muted: #718096;
+      --line: #e9edf5;
+      --canvas: #f5f7fb;
+    }
+    body { background: var(--canvas); color: var(--ink); }
+    .topbar {
+      height: 64px;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      box-shadow: none;
+      padding: 0 24px;
+      backdrop-filter: blur(12px);
+    }
+    .admin-dashboard .topbar-title { color: var(--ink); font-size: 14px; margin-left: 4px; }
+    .admin-dashboard .topbar-right { color: #536176; gap: 14px; }
+    .admin-dashboard .topbar-right .logout-btn {
+      background: #fff;
+      color: #536176;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 12px;
+    }
+    .admin-dashboard .topbar-right .logout-btn:hover { background: #f8fafc; }
+    .burger span { background: var(--ink); }
+    .layout { min-height: calc(100vh - 64px); }
+    .admin-dashboard .sidebar {
+      width: 248px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      box-shadow: 8px 0 24px rgba(37,51,75,.025);
+    }
+    .admin-dashboard .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-dashboard .sidebar-logo {
+      width: 42px;
+      height: 42px;
+      margin: 0;
+      border-radius: 12px;
+      background: linear-gradient(145deg,#527cf7,#345bd1);
+      box-shadow: 0 8px 18px rgba(63,109,246,.22);
+      font-size: 14px;
+    }
+    .admin-dashboard .sidebar-header h3 { font-size: 13px; line-height: 1.25; color: #172033; }
+    .admin-dashboard .sidebar-header p { font-size: 11px; color: #8791a3; }
+    .admin-dashboard .sidebar nav { padding: 12px 10px 16px; }
+    .admin-dashboard .sidebar nav a {
+      min-height: 42px;
+      margin: 2px 0;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      color: #667085;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .admin-dashboard .sidebar nav a:hover { background: #f6f8fc; color: var(--ink); }
+    .admin-dashboard .sidebar nav a.active {
+      background: #eef3ff;
+      color: var(--brand-dark);
+      border: 0;
+      box-shadow: inset 3px 0 0 var(--brand);
+      font-weight: 700;
+    }
+    .admin-dashboard .sidebar nav a svg { width: 18px; height: 18px; opacity: .78; }
+    .admin-dashboard .sidebar nav a.active svg { opacity: 1; }
+    .nav-label {
+      padding: 15px 12px 6px;
+      color: #a1aaba;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .admin-dashboard .sidebar .logout {
+      margin-top: 8px;
+      border-top: 1px solid var(--line);
+      padding: 8px 0 0;
+    }
+    .admin-dashboard .sidebar .logout a { color: #d14343; }
+
+    .content {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 32px 56px;
+    }
+    .admin-dashboard .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .admin-dashboard .page-title {
+      font-size: 26px;
+      letter-spacing: -.03em;
+      color: #151d2d;
+      margin-bottom: 5px;
+    }
+    .admin-dashboard .page-subtitle { margin: 0; color: #8791a3; }
+    .top-search {
+      width: 220px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 0 11px;
+      color: #98a2b3;
+    }
+    .top-search svg { width: 16px; height: 16px; }
+    .top-search input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
+    .admin-dashboard .quick-actions { margin: 0; gap: 8px; }
+    .btn {
+      height: 40px;
+      border-radius: 8px;
+      padding: 0 13px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+    .btn-primary {
+      background: var(--brand);
+      box-shadow: 0 7px 16px rgba(63,109,246,.16);
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-secondary { border-color: var(--line); color: #536176; }
+
+    .admin-dashboard .stats-grid { gap: 14px; margin: 20px 0 16px; }
+    .admin-dashboard .stat-card {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 5px 18px rgba(31,44,71,.035);
+    }
+    .admin-dashboard .stat-icon { width: 44px; height: 44px; border-radius: 10px; }
+    .admin-dashboard .stat-icon.blue { background: #edf3ff; color: #4f75dc; }
+    .admin-dashboard .stat-icon.green { background: #edf9f2; color: #43a46b; }
+    .admin-dashboard .stat-icon.orange { background: #fff5e8; color: #d99038; }
+    .admin-dashboard .stat-icon.purple { background: #f4efff; color: #8164d8; }
+    .admin-dashboard .stat-info h3 { color: #8b96a8; font-size: 11px; margin-bottom: 7px; }
+    .admin-dashboard .stat-info p { font-size: 24px; letter-spacing: -.025em; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, .8fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .workspace-grid .charts-grid {
+      grid-template-columns: 1fr;
+      margin-bottom: 0;
+    }
+    .chart-card, .module-panel, .section {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(31,44,71,.035);
+    }
+    .chart-card { padding: 20px; }
+    .chart-card h3 { color: #2c3545; font-size: 13px; }
+    .bar-fill, .fee-fill { background: linear-gradient(90deg,#4f79ed,#7393f4); }
+    .module-panel {
+      background: #fff;
+      padding: 20px;
+    }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .panel-heading h2 { font-size: 13px; color: #2c3545; }
+    .panel-heading a { color: var(--brand); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .module-grid {
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+      margin: 0;
+    }
+    .module-card {
+      min-height: 82px;
+      border: 1px solid #edf0f5;
+      border-radius: 9px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+    .module-card:hover { border-color: #cfdaff; background: #fff; box-shadow: 0 6px 16px rgba(63,109,246,.07); }
+    .module-card strong { color: #40516b; font-size: 12px; }
+    .module-card span { color: #9aa3b2; font-size: 10.5px; line-height: 1.35; }
+
+    .section { padding: 20px; }
+    .section-header h2 { font-size: 14px; }
+    thead { background: #f7f9fc; color: #758196; }
+    th { border-bottom: 1px solid var(--line); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
+    td { border-bottom: 1px solid #f0f2f6; font-size: 12.5px; }
+    tbody tr:nth-child(even) { background: #fff; }
+    tbody tr:hover { background: #f8faff; }
+    .badge { border-radius: 999px; padding: 4px 9px; }
+    .btn-sm { border-radius: 6px; border-color: var(--line); }
+
+    @media (max-width: 1100px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .module-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 768px) {
+      .topbar { height: 58px; padding: 0 12px; }
+      .topbar-title { display: none; }
+      .top-search { display: none; }
+      .topbar-right > span { display: none; }
+      .layout { min-height: calc(100vh - 58px); }
+      .sidebar { top: 58px; width: 248px; }
+      .content { padding: 18px 16px 40px; }
+      .page-heading { align-items: flex-start; }
+      .page-title { font-size: 21px; }
+      .quick-actions { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-card { min-height: 104px; padding: 14px; }
+      .stat-icon { width: 38px; height: 38px; }
+      .stat-info p { font-size: 19px; }
+      .module-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .stats-grid, .module-grid { grid-template-columns: 1fr; }
+      .workspace-grid { gap: 12px; }
+    }
+    .admin-dashboard .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stat-info .stat-note { margin-top: 5px; color: #8b96a8; font-size: 10px; font-weight: 500; }
+    .dashboard-status {
+      display: none;
+      margin: 0 0 16px;
+      padding: 11px 14px;
+      border: 1px solid #f3d09b;
+      border-radius: 9px;
+      background: #fff8eb;
+      color: #825314;
+      font-size: 12px;
+    }
+    .dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .dashboard-actions .btn { white-space: nowrap; }
+    .dashboard-analytics {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+      align-items: start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .analytics-card, .dashboard-panel {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(31,44,71,.035);
+    }
+    .analytics-card h2, .dashboard-panel h2 { margin: 0 0 4px; color: #2c3545; font-size: 13px; }
+    .analytics-card > p, .dashboard-panel > p { margin: 0 0 14px; color: #8791a3; font-size: 10.5px; }
+    .analytics-chart { min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .analytics-empty { color: #9aa3b2; font-size: 12px; text-align: center; }
+    .overview-bar-row { display: grid; grid-template-columns: minmax(65px, 85px) minmax(50px, 1fr) auto; align-items: center; gap: 8px; }
+    .overview-bar-label { overflow: hidden; color: #667085; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .overview-bar-track { height: 9px; overflow: hidden; border-radius: 9px; background: #eef1f7; }
+    .overview-bar-fill { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #4f79ed, #86a1f4); }
+    .overview-bar-value { color: #536176; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .dashboard-analytics .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .dashboard-alert-list, .activity-list { display: grid; gap: 8px; }
+    .dashboard-alert, .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 1px solid #edf0f5;
+      border-radius: 9px;
+      color: #536176;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .dashboard-alert strong, .activity-item strong { display: block; color: #344054; font-size: 11px; }
+    .dashboard-alert a { color: var(--brand); font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .alert-dot { width: 8px; height: 8px; margin-top: 4px; flex: 0 0 8px; border-radius: 50%; background: #f0a53a; }
+    .activity-item time { display: block; margin-top: 3px; color: #98a2b3; font-size: 10px; }
+    .dashboard-panel .section-header { margin-bottom: 12px; }
+    .dashboard-panel .table-container { margin-top: 8px; }
+    .dashboard-panel .section-header h2 { margin: 0; }
+    .dashboard-refresh {
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #536176;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .dashboard-refresh:hover { background: #f8faff; }
+    .dashboard-updated { margin-left: 8px; color: #98a2b3; font-size: 10px; }
+    @media (max-width: 1100px) {
+      .dashboard-analytics { grid-template-columns: 1fr; }
+      .dashboard-analytics .module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .admin-dashboard .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-panels { grid-template-columns: 1fr; }
+      .dashboard-actions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+      .dashboard-actions .btn { flex: 0 0 auto; }
+    }
+    @media (max-width: 520px) {
+      .admin-dashboard .stats-grid, .analytics-grid, .dashboard-analytics .module-grid { grid-template-columns: 1fr; }
+    }
   </style>
+  <link rel="stylesheet" href="/css/portal-premium.css" />
 </head>
-<body>
+<body class="portal-dashboard admin-dashboard portal-admin-page">
 
   <header class="topbar">
     <button class="burger" id="burger" aria-label="Toggle menu">
@@ -449,6 +801,10 @@
     </button>
     <div class="topbar-title">Karumande Link School</div>
     <div class="topbar-right">
+      <div class="top-search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="dashboardSearch" type="search" placeholder="Search modules" aria-label="Search modules" />
+      </div>
       <span>Welcome, <strong id="adminName">Admin</strong></span>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
@@ -457,61 +813,63 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo">KL</div>
+        <div class="sidebar-logo"><img src="/images/optimized/brand.webp" alt="Karumande Link School logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:3px;" /></div>
         <h3>Karumande Link School</h3>
         <p>Administration Panel</p>
       </div>
       <nav>
-        <a href="/Portal/admin/Dashboard.html" class="active">
+        <div class="nav-label">Overview</div>
+        <a href="/portal/admin/Dashboard.html" class="active">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
           Dashboard
         </a>
-        <a href="/Portal/admin/admissions.html">
+        <a href="/portal/admin/admissions.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
-          Admissions
+          Admissions Management
         </a>
-        <a href="/Portal/admin/students.html">
+        <a href="/portal/admin/students.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
-          Students
+          Student Management
         </a>
-        <a href="/Portal/admin/finance.html">
+        <a href="/portal/admin/finance.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-          Fees
+          Finance Management
         </a>
-        <a href="/Portal/admin/academic.html">
+        <a href="/portal/admin/academics.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          CBC Results
+          Academic Management
         </a>
-        <a href="/Portal/admin/add-student.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
-          Add Student
+        <div class="nav-label">Operations</div>
+        <a href="/portal/admin/attendance.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14l2 2 4-4"/></svg>
+          Attendance
         </a>
-        <a href="/Portal/admin/staff.html">
+        <a href="/portal/admin/staff.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-          Staff
+          Teachers &amp; Staff
         </a>
-        <a href="/Portal/admin/non-staff.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-          Non-Staff
+        <a href="/portal/admin/assign-teachers.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg>
+          Teacher Assignments
         </a>
-        <a href="/Portal/admin/messages.html">
+        <a href="/portal/admin/results.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+          Examination & Results
+        </a>
+        <a href="/portal/admin/messages.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-          Messages
+          Communication
         </a>
-        <a href="/Portal/admin/announcements.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>
-          Announcements
-        </a>
-        <a href="/Portal/admin/reports.html">
+        <a href="/portal/admin/reports.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
-          Reports
+          Reports & Analytics
         </a>
-        <a href="/Portal/admin/settings.html">
+        <a href="/portal/admin/settings.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           Settings
         </a>
         <div class="logout">
-          <a href="/Portal/admin/login.html" onclick="return logout();">
+          <a href="/portal/admin/login.html" onclick="return logout();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
             Logout
           </a>
@@ -520,30 +878,38 @@
     </aside>
 
     <main class="content">
-      <h1 class="page-title">Welcome back, <span id="welcomeName">Admin</span></h1>
-      <p class="page-subtitle" id="pageDate">School overview</p>
-
-      <div class="quick-actions">
-        <a href="/Portal/admin/add-student.html" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
-          Add Student
-        </a>
-        <a href="/Portal/admin/students.html" class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
-          View Students
-        </a>
-        <a href="/Portal/admin/finance.html" class="btn btn-secondary">Fees Module</a>
-        <a href="/Portal/admin/academics.html" class="btn btn-secondary">Academics</a>
+      <div class="page-heading">
+        <div>
+          <h1 class="page-title">Welcome back, <span id="welcomeName">Admin</span></h1>
+          <p class="page-subtitle" id="pageDate">School overview</p>
+        </div>
+        <div class="quick-actions dashboard-actions">
+          <a href="/portal/admin/add-student.html" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+            Admit Student
+          </a>
+          <a href="/portal/admin/staff.html" class="btn btn-secondary">Add Teacher</a>
+          <a href="/portal/admin/finance.html" class="btn btn-secondary">Record Payment</a>
+          <a href="/portal/admin/announcements.html" class="btn btn-secondary">New Announcement</a>
+          <a href="/portal/admin/attendance.html" class="btn btn-secondary">View Attendance</a>
+          <a href="/portal/admin/reports.html" class="btn btn-secondary">Generate Reports</a>
+        </div>
+        <div>
+          <button type="button" class="dashboard-refresh" id="dashboardRefresh">Refresh overview</button>
+          <span class="dashboard-updated" id="dashboardUpdated">Loading live data…</span>
+        </div>
       </div>
 
+      <div class="dashboard-status" id="dashboardStatus" role="status"></div>
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-icon blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           </div>
           <div class="stat-info">
-            <h3><a href="/Portal/admin/admissions.html">Admissions</a></h3>
+            <h3><a href="/portal/admin/admissions.html">Pending admissions</a></h3>
             <p id="statAdmissions">—</p>
+            <div class="stat-note">Awaiting review</div>
           </div>
         </div>
         <div class="stat-card">
@@ -551,8 +917,19 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M14 20c0-2 1.5-3.5 3.5-3.5S21 18 21 20"/></svg>
           </div>
           <div class="stat-info">
-            <h3>Total Students</h3>
+            <h3>Total learners</h3>
             <p id="statStudents">—</p>
+            <div class="stat-note">Active enrollment</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14l2 2 4-4"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Attendance today</h3>
+            <p id="statAttendance">—</p>
+            <div class="stat-note" id="attendanceNote">Present and late learners</div>
           </div>
         </div>
         <div class="stat-card">
@@ -560,8 +937,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
           </div>
           <div class="stat-info">
-            <h3>Fees Collected</h3>
+            <h3>Fees collected</h3>
             <p id="statFees">—</p>
+            <div class="stat-note" id="feesNote">Current academic period</div>
           </div>
         </div>
         <div class="stat-card">
@@ -569,42 +947,84 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
           </div>
           <div class="stat-info">
-            <h3>Staff + Non-Staff</h3>
-            <p id="statStaff">—</p>
+            <h3>Active teachers</h3>
+            <p id="statTeachers">—</p>
+            <div class="stat-note">Teaching staff</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Parents &amp; guardians</h3>
+            <p id="statParents">—</p>
+            <div class="stat-note">Active accounts</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Active classes</h3>
+            <p id="statClasses">—</p>
+            <div class="stat-note">With active learners</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="stat-info">
+            <h3>Outstanding fees</h3>
+            <p id="statOutstanding">—</p>
+            <div class="stat-note">Unpaid balance</div>
           </div>
         </div>
       </div>
 
-      <div class="charts-grid">
-        <div class="chart-card">
-          <h3>CBC Performance • Term 1 2026</h3>
-          <div class="chart-area">
-            <div class="bar-chart" id="performanceChart">
-              <div class="bar-col"><div class="bar-value">72%</div><div class="bar-fill blue" style="height:72%"></div><div class="bar-label">English</div></div>
-              <div class="bar-col"><div class="bar-value">68%</div><div class="bar-fill blue" style="height:68%"></div><div class="bar-label">Maths</div></div>
-              <div class="bar-col"><div class="bar-value">75%</div><div class="bar-fill blue" style="height:75%"></div><div class="bar-label">Science</div></div>
-              <div class="bar-col"><div class="bar-value">80%</div><div class="bar-fill blue" style="height:80%"></div><div class="bar-label">CRE</div></div>
-              <div class="bar-col"><div class="bar-value">65%</div><div class="bar-fill blue" style="height:65%"></div><div class="bar-label">Kiswahili</div></div>
-              <div class="bar-col"><div class="bar-value">70%</div><div class="bar-fill blue" style="height:70%"></div><div class="bar-label">Social</div></div>
-            </div>
+      <div class="dashboard-analytics">
+        <section class="analytics-grid" aria-label="School performance analytics">
+          <article class="analytics-card"><h2>Student enrollment</h2><p>Learners by active class</p><div class="analytics-chart" id="enrollmentChart"><div class="analytics-empty">Loading enrollment…</div></div></article>
+          <article class="analytics-card"><h2>Attendance trends</h2><p>Present and late learners · last 7 days</p><div class="analytics-chart" id="attendanceChart"><div class="analytics-empty">Loading attendance…</div></div></article>
+          <article class="analytics-card"><h2>Financial performance</h2><p id="financialChartPeriod">Collected and outstanding by class</p><div class="analytics-chart" id="financialChart"><div class="analytics-empty">Loading fees…</div></div></article>
+          <article class="analytics-card"><h2>Academic performance</h2><p id="academicChartPeriod">CBC assessment averages by class</p><div class="analytics-chart" id="academicChart"><div class="analytics-empty">Loading results…</div></div></article>
+        </section>
+        <aside class="module-panel" aria-label="Administration modules">
+          <div class="panel-heading"><h2>School modules</h2><a href="/portal/admin/settings.html">Manage</a></div>
+          <div class="module-grid">
+            <a class="module-card" href="/portal/admin/admissions.html"><strong>Admissions</strong><span>Applications and approvals</span></a>
+            <a class="module-card" href="/portal/admin/students.html"><strong>Students</strong><span>Profiles and enrollment</span></a>
+            <a class="module-card" href="/portal/admin/staff.html"><strong>Teachers &amp; Staff</strong><span>People, classes and assignments</span></a>
+            <a class="module-card" href="/portal/admin/assign-teachers.html"><strong>Teacher Assignments</strong><span>Assign classes and learning areas</span></a>
+            <a class="module-card" href="/portal/admin/academics.html"><strong>Academics</strong><span>Classes and subjects</span></a>
+            <a class="module-card" href="/portal/admin/finance.html"><strong>Finance</strong><span>Fees and payments</span></a>
+            <a class="module-card" href="/portal/admin/attendance.html"><strong>Attendance</strong><span>Registers and reports</span></a>
+            <a class="module-card" href="/portal/admin/results.html"><strong>Results</strong><span>Exams and report cards</span></a>
+            <a class="module-card" href="/portal/admin/messages.html"><strong>Communication</strong><span>SMS and messages</span></a>
+            <a class="module-card" href="/portal/admin/reports.html"><strong>Reports</strong><span>Analytics and exports</span></a>
+            <a class="module-card" href="/portal/admin/settings.html"><strong>Website &amp; Branding</strong><span>Profile, logo and gallery</span></a>
+            <a class="module-card" href="/portal/admin/settings.html"><strong>System Settings</strong><span>School configuration and integrations</span></a>
           </div>
-        </div>
-        <div class="chart-card">
-          <h3>Fee Collection • This Term</h3>
-          <div class="fees-bars" id="feesChart">
-            <div class="fee-row"><div class="fee-label">PlayGroup</div><div class="fee-track"><div class="fee-fill" style="width:92%"></div></div><div class="fee-pct">92%</div></div>
-            <div class="fee-row"><div class="fee-label">PP1 – PP2</div><div class="fee-track"><div class="fee-fill" style="width:88%"></div></div><div class="fee-pct">88%</div></div>
-            <div class="fee-row"><div class="fee-label">Grade 1–3</div><div class="fee-track"><div class="fee-fill" style="width:85%"></div></div><div class="fee-pct">85%</div></div>
-            <div class="fee-row"><div class="fee-label">Grade 4–6</div><div class="fee-track"><div class="fee-fill" style="width:78%"></div></div><div class="fee-pct">78%</div></div>
-            <div class="fee-row"><div class="fee-label">J.S.S</div><div class="fee-track"><div class="fee-fill" style="width:70%"></div></div><div class="fee-pct">70%</div></div>
-          </div>
-        </div>
+        </aside>
       </div>
 
-      <div class="section">
+      <div class="dashboard-panels">
+        <section class="dashboard-panel" aria-labelledby="dashboardAlertsHeading">
+          <div class="section-header"><h2 id="dashboardAlertsHeading">Today’s action list</h2></div>
+          <div class="dashboard-alert-list" id="dashboardAlerts"><div class="analytics-empty">Loading school alerts…</div></div>
+        </section>
+        <section class="dashboard-panel" aria-labelledby="recentActivityHeading">
+          <div class="section-header"><h2 id="recentActivityHeading">Recent activity</h2><a href="/portal/admin/settings.html" class="btn-sm">System settings</a></div>
+          <div class="activity-list" id="recentActivityList"><div class="analytics-empty">Loading recent activity…</div></div>
+        </section>
+      </div>
+
+      <div class="dashboard-panel">
         <div class="section-header">
           <h2>Recent Admissions <small>(Last 7 days)</small></h2>
-          <a href="/Portal/admin/admissions.html" class="btn btn-primary">View All</a>
+          <a href="/portal/admin/admissions.html" class="btn btn-primary">View All</a>
         </div>
         <div class="table-container">
           <table>
@@ -629,172 +1049,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    // Auth (optional in demo)
-    var token = localStorage.getItem('token') || localStorage.getItem('adminToken') || '';
-    // if (!token) window.location.href = '/Portal/admin/login.html';
-
-    var adminName = localStorage.getItem('adminName');
-    if (adminName) {
-      document.getElementById('adminName').textContent = adminName;
-      document.getElementById('welcomeName').textContent = adminName;
-    }
-
-    document.getElementById('pageDate').textContent =
-      'School overview • ' + new Date().toLocaleDateString('en-GB', {
-        day: '2-digit', month: 'long', year: 'numeric'
-      });
-
-    function statusBadge(status) {
-      var s = String(status || 'pending').toLowerCase();
-      return '<span class="badge ' + s + '">' + (status || 'Pending') + '</span>';
-    }
-
-    function unwrap(data) {
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.data)) return data.data;
-      return [];
-    }
-
-    function apiGet(path) {
-      return fetch(path, {
-        headers: {
-          Authorization: token ? 'Bearer ' + token : '',
-          Accept: 'application/json'
-        }
-      }).then(function (res) {
-        if (!res.ok) throw new Error(res.status + ' ' + path);
-        return res.json();
-      });
-    }
-
-    function tryGet(paths) {
-      var i = 0;
-      function next() {
-        if (i >= paths.length) return Promise.resolve(null);
-        return apiGet(paths[i++]).catch(next);
-      }
-      return next();
-    }
-
-    function renderAdmissions(list) {
-    const tbody = document.getElementById("recentAdmissionsBody");
-
-    if (!list || list.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align:center;padding:20px">
-                    No accepted admissions
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    tbody.innerHTML = list.map(a => `
-        <tr>
-            <td>${a.student_name || a.studentName || a.student_name || "-"}</td>
-            <td>${a.parent_name || a.parentName || "-"}</td>
-            <td>${a.class_applied || a.classLevel || "-"}</td>
-            <td>${statusBadge(a.status)}</td>
-            <td>${new Date(a.submitted_at).toLocaleDateString("en-GB")}</td>
-            <td>
-                <a class="btn-sm" href="/Portal/admin/admissions.html">
-                    View
-                </a>
-            </td>
-        </tr>
-    `).join("");
-}
-    async function loadDashboard() {
-      // Students
-      try {
-        var studentsData = await tryGet(['/api/students', '/api/admin/students']);
-        var students = unwrap(studentsData);
-        document.getElementById('statStudents').textContent = students.length || '—';
-      } catch (e) {
-        document.getElementById('statStudents').textContent = '—';
-      }
-
-    
-     // Admissions
-     try {
-    const admData = await tryGet(['/api/admissions']);
-    const admissions = unwrap(admData);
-
-    // Only accepted admissions
-    const acceptedAdmissions = admissions.filter(a =>
-        String(a.status).toLowerCase() === "accepted"
-    );
-
-    // Card count
-    document.getElementById("statAdmissions").textContent =
-        acceptedAdmissions.length;
-
-    // Table
-    renderAdmissions(acceptedAdmissions.slice(0, 10));
-
-    } catch (err) {
-    console.error("Admissions:", err);
-    document.getElementById("statAdmissions").textContent = "0";
-    renderAdmissions([]);
-   }  
-      // Staff
-     try {
-      const staffData = await apiGet('/api/staff');
-      const staff = unwrap(staffData);
-
-      document.getElementById('statStaff').textContent = staff.length;
-     } catch (err) {
-      console.error('Failed to load staff:', err);
-
-      document.getElementById('statStaff').textContent = '0';
-     }
-      // Fees
-      try {
-        var feeData = await tryGet(['/api/payments/summary', '/api/finance/summary', '/api/bills?limit=500']);
-        if (feeData && feeData.totalCollected != null) {
-          document.getElementById('statFees').textContent =
-            'KSh ' + Number(feeData.totalCollected).toLocaleString('en-KE');
-        } else if (feeData && feeData.yearToDate != null) {
-          document.getElementById('statFees').textContent =
-            'KSh ' + Number(feeData.yearToDate).toLocaleString('en-KE');
-        } else {
-          var bills = unwrap(feeData);
-          var collected = bills.reduce(function (sum, b) {
-            return sum + Number(b.amountPaid || b.paid || 0);
-          }, 0);
-          document.getElementById('statFees').textContent =
-            collected > 0 ? 'KSh ' + collected.toLocaleString('en-KE') : 'KSh —';
-        }
-      } catch (_) {
-        document.getElementById('statFees').textContent = 'KSh —';
-      }
-    }
-
-    document.getElementById('burger').addEventListener('click', function () {
-      document.getElementById('sidebar').classList.toggle('open');
-    });
-
-    function logout() {
-      if (!confirm('Log out of Admin Panel?')) return false;
-      localStorage.removeItem('token');
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminName');
-      window.location.href = '/Portal/admin/login.html';
-      return true;
-    }
-
-    var toastTimer;
-    function showToast(msg) {
-      var t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
-    }
-
-    loadDashboard();
-  </script>
+  <script src="/portal/admin/dashboard-overview.js"></script>
 </body>
 </html>

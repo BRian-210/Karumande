@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admission Applications | Karumande Link School Admin</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .admission-dialog { width: min(680px, calc(100% - 28px)); max-height: min(82vh, 760px); margin: auto; padding: 0; overflow: auto; border: 1px solid #dfe7ef; border-radius: 18px; color: #17324f; background: #fff; box-shadow: 0 26px 80px rgba(16, 43, 73, .25); }
+    .admission-dialog::backdrop { background: rgba(11, 31, 53, .55); backdrop-filter: blur(3px); }
+    .admission-dialog-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #e8edf2; background: rgba(255,255,255,.96); }
+    .admission-dialog-header p { margin: 0 0 3px; color: #61809b; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .admission-dialog-header h2 { margin: 0; font-size: 20px; }
+    .admission-dialog-close { width: 38px; height: 38px; border: 1px solid #e1e8ef; border-radius: 11px; color: #315477; background: #f8fafc; font-size: 22px; cursor: pointer; }
+    .admission-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; padding: 8px 24px 24px; }
+    .admission-detail { min-width: 0; padding: 14px 0; border-bottom: 1px solid #edf1f5; }
+    .admission-detail dt { margin-bottom: 4px; color: #718196; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .admission-detail dd { margin: 0; color: #17324f; font-size: 14px; overflow-wrap: anywhere; }
+    .admission-detail a { color: #1558a6; font-weight: 650; }
+    @media (max-width: 520px) { .admission-dialog-header { padding: 17px; } .admission-details { grid-template-columns: 1fr; padding: 5px 17px 18px; } }
+  </style>
+</head>
+<body class="portal-admin-page">
+
+  <div class="container">
+    <header class="admin-header">
+      <h1>Admission Applications</h1>
+      <div class="filters">
+        <select id="statusFilter">
+          <option value="all">All Applications</option>
+          <option value="pending" selected>Pending Review</option>
+          <option value="accepted">Accepted</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <a href="/portal/admin/recent-admissions.html" class="btn btn-view" style="display:inline-flex;align-items:center;margin-left:8px;">
+          <i class="fa-solid fa-clock-rotate-left" style="margin-right:8px;font-size:0.95rem"></i>
+          Recent Admissions
+        </a>
+      </div>
+    </header>
+
+    <div class="table-container">
+      <div id="loading" class="loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <div>Loading applications...</div>
+      </div>
+
+      <table id="applicationsTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Parent</th>
+            <th>Phone</th>
+            <th>Class Applied</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="applicationsBody"></tbody>
+      </table>
+
+      <div id="empty" class="empty" style="display: none;">
+        <i class="fa-solid fa-inbox fa-3x"></i>
+        <p>No applications found.</p>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="admissionDialog" class="admission-dialog" aria-labelledby="admissionDialogTitle">
+    <div class="admission-dialog-header">
+      <div><p>Admission application</p><h2 id="admissionDialogTitle">Application details</h2></div>
+      <button id="closeAdmissionDialog" class="admission-dialog-close" type="button" aria-label="Close application details">&times;</button>
+    </div>
+    <dl id="admissionDetails" class="admission-details"></dl>
+  </dialog>
+
+    <script src="/portal/admin/icons-replace.js" defer></script>
+    <script src="/portal/admin/admissions.js" defer></script>
+
+</body>
+</html>

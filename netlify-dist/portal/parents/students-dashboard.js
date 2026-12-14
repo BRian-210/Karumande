@@ -1,14 +1,15 @@
 const token = localStorage.getItem('token');
 if (!token) {
-  window.location.href = '/parents/login.html';
+  window.location.href = '/portal/login.html';
 }
 
 let currentStudent = null;
+let availableStudents = [];
 
 function logout() {
   if (confirm('Are you sure you want to log out?')) {
     localStorage.removeItem('token');
-    window.location.href = '/parents/login.html';
+    window.location.href = '/portal/login.html';
   }
 }
 
@@ -16,23 +17,27 @@ function logout() {
 document.addEventListener('DOMContentLoaded', loadStudentData);
 document.addEventListener('DOMContentLoaded', loadDashboardAnnouncements);
 document.addEventListener('DOMContentLoaded', setupMenu);
+document.addEventListener('DOMContentLoaded', setupStudentSelector);
 
-async function loadStudentData() {
+function setupStudentSelector() {
+  document.getElementById('childSelect')?.addEventListener('change', (event) => {
+    const studentId = event.target.value;
+    if (!studentId) return;
+    localStorage.setItem('parentStudentId', studentId);
+    loadStudentData(studentId);
+  });
+}
+
+async function loadStudentData(selectedStudentId) {
   try {
     // First get the current user's students
     const studentsRes = await fetch('/api/students', {
       headers: { Authorization: `Bearer ${token}` }
     });
 
-    if (!studentsRes.ok) {
-      const errorText = await studentsRes.text();
-      console.error('Students API response:', studentsRes.status, errorText);
-      throw new Error(`Failed to load students: ${studentsRes.status} ${errorText}`);
-    }
-
     if (studentsRes.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/parents/login.html';
+      window.location.href = '/portal/login.html';
       return;
     }
 
@@ -44,18 +49,34 @@ async function loadStudentData() {
 
     const studentsData = await studentsRes.json();
     const students = studentsData.data || studentsData;
+    availableStudents = Array.isArray(students) ? students : [];
 
-    if (!students || students.length === 0) {
+    if (!availableStudents.length) {
       showMessage('No students found associated with this account. Please contact the school administration.', 'error');
       // Hide loading states
       document.getElementById('feesTableBody').innerHTML = '<tr><td colspan="5" style="text-align: center;">No students found</td></tr>';
       document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="5" style="text-align: center;">No students found</td></tr>';
+      document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="3" style="text-align: center;">No students found</td></tr>';
       return;
     }
 
-    // For now, load the first student's data (in future could have multiple students)
-    const studentId = students[0]._id;
-    currentStudent = students[0];
+    const selector = document.getElementById('childSelector');
+    const childSelect = document.getElementById('childSelect');
+    if (childSelect) {
+      childSelect.replaceChildren(...availableStudents.map((student) => {
+        const option = document.createElement('option');
+        option.value = student.id || student._id;
+        option.textContent = `${student.name} · ${student.classLevel || 'Class not set'}`;
+        return option;
+      }));
+      if (selector) selector.style.display = availableStudents.length > 1 ? 'block' : 'none';
+    }
+
+    const savedStudentId = selectedStudentId || localStorage.getItem('parentStudentId');
+    currentStudent = availableStudents.find((student) => String(student.id || student._id) === String(savedStudentId)) || availableStudents[0];
+    const studentId = currentStudent.id || currentStudent._id;
+    if (childSelect) childSelect.value = studentId;
+    localStorage.setItem('parentStudentId', studentId);
 
     // Load dashboard data for this student
     const dashboardRes = await fetch(`/api/students/dashboard/${studentId}`, {
@@ -72,6 +93,7 @@ async function loadStudentData() {
     updateStudentInfo(dashboardData);
     updateFeesTable(dashboardData.fees);
     updateResultsTable(dashboardData.results);
+    updateAttendanceTable(dashboardData.attendance);
     updatePaymentSection(dashboardData);
 
   } catch (err) {
@@ -98,41 +120,39 @@ function updateStudentInfo(data) {
 function updateFeesTable(fees) {
   const tbody = document.getElementById('feesTableBody');
 
-  if (!fees.bills || fees.bills.length === 0) {
+  if (!fees?.bills || fees.bills.length === 0) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No fee records found</td></tr>';
     return;
   }
 
-  // Group bills by term
-  const termGroups = {};
-  fees.bills.forEach(bill => {
-    if (!termGroups[bill.term]) {
-      termGroups[bill.term] = { total: 0, bills: [] };
-    }
-    termGroups[bill.term].total += bill.amount;
-    termGroups[bill.term].bills.push(bill);
-  });
-
-  const rows = Object.entries(termGroups).map(([term, data]) => {
-    const paidForTerm = fees.payments
-      .filter(p => p.status === 'completed')
-      .reduce((sum, p) => sum + p.amount, 0);
-
-    const balance = data.total - paidForTerm;
-    const status = balance <= 0 ? 'paid' : balance < data.total * 0.5 ? 'partial' : 'unpaid';
-
-    return `
-      <tr>
-        <td>${term}</td>
-        <td>KES ${data.total.toLocaleString()}</td>
-        <td>KES ${paidForTerm.toLocaleString()}</td>
-        <td>KES ${balance.toLocaleString()}</td>
-        <td><span class="badge ${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td>
-      </tr>
-    `;
+  const rows = fees.bills.map((bill) => {
+    const amount = Number(bill.amount || 0);
+    const paid = Number(bill.amountPaid || 0);
+    const balance = Number(bill.balance ?? Math.max(amount - paid, 0));
+    const status = ['paid', 'partial', 'pending'].includes(bill.status)
+      ? bill.status
+      : balance <= 0 ? 'paid' : paid > 0 ? 'partial' : 'pending';
+    return `<tr><td>${escapeHtml(bill.term || 'Fees')}</td><td>KES ${amount.toLocaleString()}</td><td>KES ${paid.toLocaleString()}</td><td>KES ${balance.toLocaleString()}</td><td><span class="badge ${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td></tr>`;
   });
 
   tbody.innerHTML = rows.join('');
+}
+
+function updateAttendanceTable(records) {
+  const tbody = document.getElementById('attendanceTableBody');
+  if (!tbody) return;
+  if (!Array.isArray(records) || records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No attendance records found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = records.map((record) => {
+    const parts = String(record.date || '').slice(0, 10).split('-').map(Number);
+    const date = parts.length === 3 && parts.every(Number.isFinite)
+      ? new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString()
+      : '—';
+    const status = ['present', 'absent', 'late', 'excused'].includes(record.status) ? record.status : 'unknown';
+    return `<tr><td>${escapeHtml(date)}</td><td><span class="badge ${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td><td>${escapeHtml(record.notes || '—')}</td></tr>`;
+  }).join('');
 }
 
 function updateResultsTable(results) {
@@ -180,7 +200,13 @@ function updatePaymentSection(data) {
   document.getElementById('fortuneAccount').textContent = `70643#${accountRef}`;
 
   // Set up payment button
-  document.getElementById('payBtn').addEventListener('click', () => initiatePayment(data.student.id));
+  document.getElementById('payBtn').onclick = () => initiatePayment(data.student.id);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
 }
 
 async function initiatePayment(studentId) {
